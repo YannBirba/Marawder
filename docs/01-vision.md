@@ -6,7 +6,7 @@ Une séance photo produit des centaines, parfois des milliers de RAW de 25 à 60
 
 ## La promesse
 
-Brancher sa carte, envoyer, trier au pouce dans le canapé, finir au clavier sur grand écran. Le tri est le même partout.
+Brancher sa carte, trier tout de suite au pouce, finir au clavier sur grand écran. L'envoi se fait pendant ce temps. Le tri est le même partout.
 
 ## Pour qui
 
@@ -26,16 +26,17 @@ Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêm
 |---|---|
 | Plateformes | iOS, Android, Windows, macOS, Linux |
 | Sources | Carte SD ou boîtier en USB-C, RAW du téléphone, dossier d'un ordinateur |
-| Tri | Swipe, clavier, notes, annulation, rafales regroupées, comparaison de 2 à 4 photos |
+| Tri | Avant, pendant ou après l'envoi. Swipe, clavier, notes, annulation, rafales regroupées, comparaison de 2 à 4 photos |
+| Retouche | Exposition, balance des blancs, recadrage, puis export JPEG |
 | IA | Contrôle rapide dans l'app, analyse plus fine sur le serveur (optionnelle) |
 | Stockage | Dossiers rangés par Revelio, dossiers existants, ou les deux |
 | Sorties | XMP pour Lightroom et autres, nettoyage, galerie partagée, envoi vers Immich |
-| À confirmer | Retouche de base dans l'app (voir [questions ouvertes](05-decisions.md#questions-ouvertes)) |
+| Serveur | Du petit serveur au mini-PC, avec des fonctions activées selon les performances |
 
 ## Hors V1
 
 - Transfert par le Wi-Fi du boîtier : chaque marque a son protocole.
-- Remplacer Lightroom ou Immich : Revelio s'arrête après le tri.
+- Remplacer Lightroom ou Immich. La retouche se limite à trois réglages, pour partager vite.
 - Vidéo.
 
 ## L'écran de tri

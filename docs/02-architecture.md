@@ -4,13 +4,13 @@
 
 ```
  App Flutter (iOS, Android, Windows, macOS, Linux)
-   base locale SQLite + aperçus en cache
+   base locale SQLite, aperçus, LibRaw
         │ HTTPS
         ▼
  Serveur Laravel ───────── PostgreSQL
    API, comptes, partage     données + file de tâches
         │
-        ├── Worker Laravel : métadonnées, aperçus, XMP, exports
+        ├── Worker Laravel : métadonnées, aperçus, XMP, retouche, exports
         │
         ├── Vision (Python, optionnel) : analyse des aperçus
         │
@@ -33,13 +33,39 @@ Tout s'installe avec un seul fichier Docker Compose. Sans le conteneur Vision, l
 | Métadonnées et XMP | ExifTool | Modifie un XMP existant sans perdre les autres champs |
 | Analyse d'image | Python, OpenCV, ONNX Runtime | Outils mûrs ; conteneur isolé, sans accès à la base |
 
+## Niveaux de serveur
+
+L'objectif est de tourner sur le plus petit matériel possible, puis d'activer des fonctions quand la machine le permet. Les chiffres ci-dessous sont des **hypothèses à mesurer à l'étape 0**.
+
+| Niveau | Matériel visé | Fonctions |
+|---|---|---|
+| Essentiel | 2 cœurs, 2 Go de mémoire | Envoi, tri, rafales, comparaison, XMP, corbeille, partage, Immich, IA de l'app |
+| Standard | 4 cœurs, 4 Go | + retouche, + analyse des visages en tâche de fond |
+| Confort | 4 cœurs récents, 8 Go | + analyses en parallèle, modèles plus fins |
+
+- Processeurs 64 bits seulement (x86-64 et ARM64).
+- **Le niveau est mesuré, pas deviné.** Au premier démarrage, un test développe un RAW de référence, analyse quelques aperçus et mesure le disque. On peut le relancer après un changement de matériel.
+- Le test **propose**, l'administrateur décide. Il peut forcer une fonction en sachant qu'elle sera lente.
+- Une fonction indisponible reste visible dans l'app, avec la raison. Elle ne disparaît pas sans explication.
+
+Le niveau Essentiel est réaliste parce que l'app prépare elle-même les aperçus. Le serveur ne les calcule que pour les bibliothèques externes, une photo à la fois.
+
 ## Envoi des photos
 
-1. L'app liste les fichiers et envoie au serveur nom, taille et empreinte SHA-256.
-2. Le serveur répond lesquels il possède déjà. Ils ne sont pas renvoyés.
-3. L'app envoie chaque fichier dans **une seule requête**, plusieurs en parallèle.
-4. Le serveur vérifie l'empreinte, puis déplace le fichier à sa place définitive d'un coup.
-5. Un worker extrait métadonnées et aperçus. La photo devient triable.
+1. L'app lit les fichiers, en extrait les aperçus et calcule leur empreinte SHA-256. **Le tri peut commencer.**
+2. Elle annonce les photos au serveur, qui répond lesquelles il possède déjà.
+3. Elle envoie d'abord les aperçus, légers. Les autres appareils peuvent alors trier aussi.
+4. Elle envoie ensuite les RAW, chacun dans **une seule requête**, plusieurs en parallèle.
+5. Le serveur vérifie l'empreinte, puis déplace le fichier à sa place définitive d'un coup.
+
+**Que faut-il envoyer ?** C'est un réglage, modifiable à chaque import :
+
+| Mode | Comportement |
+|---|---|
+| Tout envoyer (par défaut) | Les RAW partent tout de suite, même les rejets |
+| Seulement les photos gardées | Un RAW part dès que la photo est gardée ; les rejets restent sur la carte |
+
+Avec le second mode, une photo rejetée ou non triée **n'existe que sur la carte**. L'app affiche donc leur nombre à la fin et prévient de ne pas formater la carte trop tôt. Revelio n'efface jamais rien sur une carte.
 
 **Pourquoi pas d'envoi découpé (tus) ?** Un RAW pèse 25 à 60 Mo : une coupure fait perdre au pire un fichier par envoi en cours, pas la séance. Sur iOS, un envoi découpé peut en plus se mettre en pause quand l'app passe en arrière-plan ([retour d'un développeur](https://github.com/tus/TUSKit/issues/193)). La reprise se fait donc au niveau du lot.
 
@@ -57,7 +83,7 @@ Tout s'installe avec un seul fichier Docker Compose. Sans le conteneur Vision, l
 | Environ 2 048 px | Tri plein écran |
 | Taille réelle | Zoom 100 %, chargé à la demande |
 
-Le serveur utilise le JPEG intégré au RAW. S'il est absent ou trop petit, LibRaw décode le fichier. L'app télécharge à l'avance les 20 photos suivantes.
+L'app, ou le serveur pour une bibliothèque externe, utilise le JPEG intégré au RAW. S'il est absent ou trop petit, LibRaw décode le fichier. L'app charge à l'avance les 20 photos suivantes.
 
 ## Tri hors ligne et synchronisation
 
@@ -71,8 +97,8 @@ Ce choix simple est acceptable, car aucune décision ne supprime de fichier.
 
 | Où | Quoi | Quand |
 |---|---|---|
-| App | Netteté et exposition, par calcul simple sur l'aperçu | Avant ou pendant l'envoi |
-| Serveur | Visages, netteté des visages, yeux fermés, meilleure photo d'une rafale | Après l'envoi, en tâche de fond |
+| App | Netteté et exposition, par calcul simple sur l'aperçu | Dès la lecture de la carte |
+| Serveur, dès le niveau Standard | Visages, netteté des visages, yeux fermés, meilleure photo d'une rafale | Dès l'arrivée des aperçus, en tâche de fond |
 
 - Si les deux résultats existent, celui du serveur est affiché.
 - Une suggestion ne modifie jamais une décision.
@@ -81,6 +107,16 @@ Ce choix simple est acceptable, car aucune décision ne supprime de fichier.
 - Yeux fermés : **modèle à trouver**. Aucun candidat sous licence libre n'est encore validé.
 
 Les photos ne quittent jamais le serveur de l'utilisateur pour être analysées.
+
+## Retouche
+
+Trois réglages : exposition, balance des blancs, recadrage (avec redressement).
+
+- Le RAW n'est jamais modifié. Les réglages sont enregistrés à part et réversibles.
+- L'app montre un rendu approché sur l'aperçu, donc immédiat.
+- Le serveur développe le RAW avec LibRaw pour l'export JPEG, une photo à la fois. Le RAW doit donc avoir été envoyé.
+- Le résultat final peut différer légèrement du rendu approché. L'app montre le JPEG final avant tout partage.
+- Les réglages ne sont pas écrits dans le XMP : chaque logiciel les interprète à sa façon.
 
 ## Stockage
 

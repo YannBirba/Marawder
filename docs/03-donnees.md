@@ -4,7 +4,7 @@
 
 ```
 utilisateur ──< membre >── bibliothèque ──< séance ──< photo ──< fichier
-                                              │          ├── décision
+                                              │          ├── décision, retouche
                                               └─< rafale ├──< analyse
                                                          └──< export, partage
 ```
@@ -18,6 +18,7 @@ utilisateur ──< membre >── bibliothèque ──< séance ──< photo �
 | `photos` | Une prise de vue | séance, rafale, date de prise, boîtier, état |
 | `photo_files` | Fichiers d'une prise | rôle (`raw`, `jpeg`, `xmp`), chemin, taille, SHA-256 |
 | `decisions` | Résultat du tri | verdict, note, libellé, auteur, date, révision |
+| `edits` | Retouche | exposition, température, teinte, cadre, angle |
 | `stacks` | Rafale | séance, photo choisie |
 | `analyses` | Résultat de l'IA | source (`app`, `server`), version du modèle, scores, raisons |
 | `exports`, `export_items` | Sorties et leur avancement | type, état par photo |
@@ -33,7 +34,9 @@ Il y a **une décision par photo**, partagée par les membres de la bibliothèqu
 |---|---|
 | Un chemin n'apparaît qu'une fois par bibliothèque | `UNIQUE (library_id, path)` |
 | Une seule décision par photo | `photo_id` comme clé primaire de `decisions` |
+| Une seule retouche par photo | `photo_id` comme clé primaire de `edits` |
 | Une note va de 0 à 5 | `CHECK` |
+| Un recadrage reste dans l'image | `CHECK` |
 | Verdict parmi `undecided`, `keep`, `reject` | `CHECK` |
 | Une photo est exportée une fois par export | `UNIQUE (export_id, photo_id)` |
 | Une analyse par source et version de modèle | `UNIQUE (photo_id, source, model_version)` |
@@ -48,12 +51,13 @@ Il y a **une décision par photo**, partagée par les membres de la bibliothèqu
 
 | État | Signification | États suivants |
 |---|---|---|
-| Annoncée | L'app a déclaré le fichier, pas encore reçu | Reçue |
-| Reçue | Fichier vérifié et rangé | Prête, échec |
-| Échec | Aperçu ou métadonnées impossibles à lire ; fichier conservé | Prête, corbeille |
-| Prête | Triable | Corbeille |
+| Annoncée | Déclarée par l'app, triable, RAW pas encore reçu | Reçue, non envoyée |
+| Non envoyée | L'import est terminé et l'utilisateur a choisi de ne pas envoyer ce RAW | Reçue, si elle est finalement gardée |
+| Reçue | RAW vérifié et rangé | Corbeille |
 | Corbeille | En attente d'effacement | État d'avant (restauration), effacée |
 | Effacée | Fichiers et ligne supprimés | Aucun |
 
+- **Le tri ne dépend pas de l'état.** Une photo se trie dès qu'un aperçu existe, même si son RAW n'est pas arrivé.
+- **Un aperçu impossible à lire n'est pas un état.** L'échec est noté à part, le RAW est conservé et l'opération peut être relancée.
 - **Rejetée n'est pas en corbeille.** Rejeter est une décision ; mettre à la corbeille est une action confirmée.
 - L'effacement supprime les fichiers, puis la ligne en base. Interrompu, il reprend sans dommage.

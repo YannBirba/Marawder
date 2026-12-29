@@ -11,6 +11,16 @@
 | 2026-12-29 | Pas de Blood pour l'instant | Voir ci-dessous |
 | 2026-12-29 | Toutes les fonctions dans la V1 | Choix du projet ; livrées par étapes |
 | 2026-12-29 | IA dans l'app et sur le serveur | Contrôle rapide d'un côté, analyse fine de l'autre |
+| 2026-12-29 | Retouche de base dans la V1 | Exposition, balance des blancs, recadrage, export JPEG |
+| 2026-12-29 | Tri possible avant l'envoi | Gain de temps ; envoi des seules photos gardées en option |
+| 2026-12-29 | Serveur AGPL-3.0, app MIT | Serveur protégé d'une reprise fermée, app simple à publier sur les stores |
+| 2026-12-29 | Viser le plus petit serveur possible | Fonctions activées selon les performances mesurées |
+
+### Ce que la double licence implique
+
+- Un seul dépôt, avec `server/` et `vision/` sous AGPL-3.0, et `app/` sous MIT. Chaque dossier a son fichier `LICENSE`.
+- Aucun code du serveur ne doit être copié dans l'app. Les deux ne partagent que la description de l'API, placée sous MIT.
+- LibRaw est inclus dans l'app. Ses deux licences, LGPL 2.1 et CDDL 1.0, sont au choix : à examiner pour iOS avant l'étape 1.
 
 ### Pourquoi pas Blood
 
@@ -30,6 +40,9 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Conflit entre appareils | La décision la plus récente l'emporte |
 | Bibliothèque externe | Lecture seule par défaut |
 | Conteneur Vision | En Python, optionnel |
+| Niveaux de serveur | Essentiel, Standard, Confort, proposés par un test de performances |
+| Mode d'envoi par défaut | Tout envoyer |
+| Retouches et XMP | Réglages non écrits dans le XMP |
 
 ## Risques
 
@@ -38,7 +51,10 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | V1 très large | Sortie tardive | Étapes utilisables une par une |
 | Envoi en arrière-plan limité par iOS | Envois lents ou interrompus | Prototype à l'étape 0, mode « app ouverte » en repli |
 | Carte plus grosse que l'espace libre du téléphone | Copie préalable impossible | Mode direct, carte branchée |
-| LibRaw à compiler pour 5 plateformes | Pas de contrôle avant envoi | Repli : aperçus extraits par le serveur seulement |
+| LibRaw à compiler pour 5 plateformes | Pas de tri avant envoi, serveur plus sollicité | Premier prototype de l'étape 0. Repli : aperçus extraits par le serveur |
+| Photos rejetées restées sur la carte seulement | Perte si la carte est formatée | Tout envoyer par défaut, compte affiché et avertissement |
+| Rendu final différent du rendu dans l'app | Mauvaise surprise au partage | JPEG final montré avant partage |
+| Niveau Essentiel trop optimiste | Serveur lent ou saturé | Mesures à l'étape 0 avant toute annonce |
 | Aucun bon modèle « yeux fermés » libre | Fonction absente | Entraîner un petit modèle ou reporter |
 | XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
 | Boîtier trop récent pour LibRaw | Pas d'aperçu | Fichier conservé, mise à jour de LibRaw |
@@ -47,13 +63,11 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 
 ## Questions ouvertes
 
-1. **Retouche dans l'app :** incluse dans la V1 ? Jusqu'où ?
-2. **Licence :** AGPL, MIT ou autre ? À vérifier avec LibRaw et l'App Store.
-3. **Version navigateur :** nécessaire en plus des apps ?
-4. **Matériel minimum :** Raspberry Pi, NAS d'entrée de gamme ou mini-PC ?
-5. **Rejets avant envoi :** peut-on trier sur le téléphone et ne pas envoyer les rejets ?
-6. **Nom :** un éditeur RAW pour Mac s'appelle déjà [RevelRaw](https://alternativeto.net/software/revelraw/about/). Garde-t-on Revelio ?
-7. **Langues :** documentation et interface en français, en anglais ou les deux ?
+1. **Niveaux de serveur :** le découpage en trois niveaux convient-il ?
+2. **Version navigateur :** nécessaire en plus des apps ?
+3. **Appareils de test :** quels téléphones, ordinateurs et boîtiers sont disponibles ?
+4. **Nom :** un éditeur RAW pour Mac s'appelle déjà [RevelRaw](https://alternativeto.net/software/revelraw/about/). Garde-t-on Revelio ?
+5. **Langues :** documentation et interface en français, en anglais ou les deux ?
 
 ## À vérifier
 

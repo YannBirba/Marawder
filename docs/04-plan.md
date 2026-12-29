@@ -8,7 +8,8 @@ De petits prototypes jetables, à tester sur de vrais appareils.
 
 - [ ] Envoyer 200 RAW en arrière-plan, écran éteint, sur iOS et Android
 - [ ] Lire une carte SD en USB-C sur iOS et Android
-- [ ] Extraire l'aperçu d'un RAW dans l'app avec LibRaw sur les 5 plateformes
+- [ ] Extraire les aperçus de 500 RAW dans l'app avec LibRaw, sur les 5 plateformes, directement depuis une carte. **Point le plus important :** le tri avant envoi et les petits serveurs en dépendent
+- [ ] Mesurer le serveur sur trois machines pour fixer les niveaux : mémoire au repos, développement d'un RAW, analyse d'un aperçu
 - [ ] Faire défiler 500 aperçus au swipe sans saccade sur un téléphone moyen
 - [ ] Relire nos XMP dans Lightroom Classic, Capture One et darktable, y compris pour un DNG
 - [ ] Trouver un modèle « yeux fermés » sous licence compatible
@@ -18,12 +19,13 @@ De petits prototypes jetables, à tester sur de vrais appareils.
 ## Étape 1 : la boucle de base
 
 - [ ] Docker Compose, premier compte, connexion d'un appareil
-- [ ] Bibliothèque gérée, envoi depuis téléphone et ordinateur
-- [ ] Aperçus et métadonnées
+- [ ] Lecture d'une carte, d'un dossier et de la photothèque du téléphone, aperçus dans l'app
+- [ ] Bibliothèque gérée, envoi des aperçus puis des RAW
+- [ ] Choix « tout envoyer » ou « seulement les photos gardées »
 - [ ] Tri au swipe et au clavier, notes, annulation
 - [ ] Tri hors ligne et synchronisation
 
-**Fini quand :** une séance de 500 photos est envoyée depuis un téléphone et triée moitié sur téléphone, moitié sur ordinateur, sans perte.
+**Fini quand :** une séance de 500 photos est triée depuis la carte, moitié sur téléphone, moitié sur ordinateur, et arrive sans perte sur un serveur de niveau Essentiel.
 
 ## Étape 2 : les premières sorties
 
@@ -43,6 +45,7 @@ De petits prototypes jetables, à tester sur de vrais appareils.
 
 - [ ] Netteté et exposition dans l'app
 - [ ] Conteneur Vision : visages, yeux fermés, meilleure photo d'une rafale
+- [ ] Test de performances et niveaux de serveur
 - [ ] Raisons affichées et suggestions désactivables
 - [ ] Jeu de photos de test annotées, pour mesurer les erreurs
 
@@ -55,15 +58,21 @@ De petits prototypes jetables, à tester sur de vrais appareils.
 
 **Fini quand :** une photothèque de 50 000 photos est indexée sans qu'aucun fichier soit modifié.
 
-## Étape 6 : partage et comptes
+## Étape 6 : la retouche
+
+- [ ] Exposition, balance des blancs, recadrage
+- [ ] Rendu immédiat dans l'app, développement sur le serveur, export JPEG
+
+**Fini quand :** le JPEG final est assez proche du rendu dans l'app pour ne pas surprendre, sur un jeu de photos de plusieurs marques.
+
+## Étape 7 : partage et comptes
 
 - [ ] Galerie partagée
 - [ ] Invitations et rôles
-- [ ] Retouche de base, si elle est confirmée
 
 **Fini quand :** un proche ouvre une galerie sans compte et ne peut accéder à rien d'autre.
 
-## Étape 7 : publication
+## Étape 8 : publication
 
 - [ ] Installation, mise à jour et sauvegarde documentées
 - [ ] Revue de sécurité
