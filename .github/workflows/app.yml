@@ -1,0 +1,32 @@
+name: app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [app/**, .github/workflows/app.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  raw_preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: app/packages/raw_preview
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          cache: true
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
