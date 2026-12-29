@@ -8,7 +8,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 
 - [ ] Envoyer 200 RAW en arrière-plan, écran éteint, sur Android
 - [ ] Lire une carte SD en USB-C sur Android
-- [ ] Réunir des fichiers de test CR2, CR3, NEF, ARW et DNG de téléphone, avec le droit de les publier
+- [ ] Réunir des fichiers de test CR2, CR3, NEF, ARW et DNG de téléphone, avec le droit de les publier, en commençant par Canon
 - [ ] Extraire les aperçus de 500 RAW dans l'app avec LibRaw, sur Android, Windows et Linux, directement depuis une carte. **Point le plus important :** le tri avant envoi et les petits serveurs en dépendent
 - [ ] Mesurer le serveur sur plusieurs machines pour fixer les seuils : mémoire au repos, développement d'un RAW, analyse d'un aperçu
 - [ ] Faire défiler 500 aperçus au swipe sans saccade sur un téléphone moyen

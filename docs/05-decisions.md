@@ -24,6 +24,8 @@
 | 2026-12-29 | A star keeps an undecided photo | Nobody rates a photo they want to discard |
 | 2026-12-29 | Shoots suggested by the app | Fewer steps at import, and everything can be corrected |
 | 2026-12-29 | Summary screen at the end of sorting | The user picks what happens next; nothing starts on its own |
+| 2026-12-29 | One shared sorting per shoot | Everyone sees and edits the same decisions; the most recent one wins |
+| 2026-12-29 | Canon files tested first | The project owner's camera; other brands start from public samples |
 | 2026-12-29 | Change the project name | Revelio is too close to RevelRaw, and already used by several apps |
 
 ### What the dual license implies
@@ -50,8 +52,6 @@ These choices are part of the plan, but come from writing it rather than from an
 |---|---|
 | Database | PostgreSQL alone, without Redis |
 | Upload | One request per file, no chunking |
-| Decision | One per photo, shared across the library |
-| Conflict between devices | The most recent decision wins |
 | External library | Read-only by default |
 | Vision container | In Python, optional |
 | Heavy feature thresholds | Editing 20 s, faces 2 s, eyes 1 s: assumptions to measure |
@@ -84,7 +84,7 @@ These choices are part of the plan, but come from writing it rather than from an
 ## Open questions
 
 1. **Name:** a play on "RAW" and a Harry Potter spell, or a spell name. Exact spell names look risky: a trademark directory lists a Warner Bros. filing for ALOHOMORA that covers software, among other goods. To be confirmed in the official registers.
-2. **Test files:** which camera does the project owner use, so we can start with its files?
+2. **Test files:** does the owner's Canon camera record CR2 or CR3 files?
 
 ## To check
 

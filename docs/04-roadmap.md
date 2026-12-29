@@ -8,7 +8,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 
 - [ ] Upload 200 RAW files in the background, screen off, on Android
 - [ ] Read an SD card over USB-C on Android
-- [ ] Gather CR2, CR3, NEF, ARW and phone DNG test files, with the right to publish them
+- [ ] Gather CR2, CR3, NEF, ARW and phone DNG test files, with the right to publish them, starting with Canon
 - [ ] Extract previews from 500 RAW files in the app with LibRaw, on Android, Windows and Linux, straight from a card. **Most important item:** sorting before upload and small servers depend on it
 - [ ] Measure the server on several machines to set the thresholds: idle memory, developing a RAW file, analyzing a preview
 - [ ] Swipe through 500 previews without stutter on a mid-range phone
