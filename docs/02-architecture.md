@@ -8,7 +8,8 @@
         │ HTTPS
         ▼
  Serveur Laravel ───────── PostgreSQL
-   API, comptes, partage     données + file de tâches
+   API, administration,      données + file de tâches
+   galeries partagées
         │
         ├── Worker Laravel : métadonnées, aperçus, XMP, retouche, exports
         │
@@ -33,22 +34,46 @@ Tout s'installe avec un seul fichier Docker Compose. Sans le conteneur Vision, l
 | Métadonnées et XMP | ExifTool | Modifie un XMP existant sans perdre les autres champs |
 | Analyse d'image | Python, OpenCV, ONNX Runtime | Outils mûrs ; conteneur isolé, sans accès à la base |
 
-## Niveaux de serveur
+## Fonctions selon le matériel
 
-L'objectif est de tourner sur le plus petit matériel possible, puis d'activer des fonctions quand la machine le permet. Les chiffres ci-dessous sont des **hypothèses à mesurer à l'étape 0**.
+L'objectif est de tourner sur le plus petit matériel possible : 2 cœurs 64 bits (x86-64 ou ARM64) et 2 Go de mémoire. Les fonctions légères marchent partout. Chaque fonction lourde a son propre test et son propre interrupteur.
 
-| Niveau | Matériel visé | Fonctions |
+**Toujours actives :** envoi, tri, rafales, comparaison, XMP, corbeille, galeries, Immich, IA de l'app.
+
+**Testées une par une** (seuils à fixer par des mesures à l'étape 0) :
+
+| Fonction | Ce que le test mesure | Recommandée si |
 |---|---|---|
-| Essentiel | 2 cœurs, 2 Go de mémoire | Envoi, tri, rafales, comparaison, XMP, corbeille, partage, Immich, IA de l'app |
-| Standard | 4 cœurs, 4 Go | + retouche, + analyse des visages en tâche de fond |
-| Confort | 4 cœurs récents, 8 Go | + analyses en parallèle, modèles plus fins |
+| Retouche et export JPEG | Développer un RAW de référence | Moins de 20 s et mémoire suffisante |
+| Analyse des visages | Analyser un aperçu | Moins de 2 s |
+| Yeux fermés, meilleure photo d'une rafale | Analyser un visage | Moins de 1 s, et visages actifs |
+| Tâches en parallèle | Cœurs et mémoire libres | Nombre calculé, 1 au minimum |
 
-- Processeurs 64 bits seulement (x86-64 et ARM64).
-- **Le niveau est mesuré, pas deviné.** Au premier démarrage, un test développe un RAW de référence, analyse quelques aperçus et mesure le disque. On peut le relancer après un changement de matériel.
-- Le test **propose**, l'administrateur décide. Il peut forcer une fonction en sachant qu'elle sera lente.
-- Une fonction indisponible reste visible dans l'app, avec la raison. Elle ne disparaît pas sans explication.
+Pour une bibliothèque externe, le test ne bloque rien : il estime la durée de la première indexation.
 
-Le niveau Essentiel est réaliste parce que l'app prépare elle-même les aperçus. Le serveur ne les calcule que pour les bibliothèques externes, une photo à la fois.
+Chaque interrupteur a trois positions :
+
+| Position | Effet |
+|---|---|
+| Automatique (par défaut) | Suit le résultat du test |
+| Activée | Forcée, avec la durée mesurée affichée |
+| Désactivée | Coupée, même si la machine suffit |
+
+- Le test tourne au premier démarrage, et à la demande après un changement de matériel.
+- Une fonction coupée reste visible dans l'app, avec la raison.
+- Forcer une fonction ne doit pas faire tomber le reste : les tâches lourdes ont une limite de mémoire et passent après l'envoi et le tri.
+
+Un petit serveur est réaliste parce que l'app prépare elle-même les aperçus. Le serveur ne les calcule que pour les bibliothèques externes.
+
+## Administration web
+
+Une page web servie par Laravel, réservée aux administrateurs. Le tri n'y est pas possible.
+
+- Première installation et création du compte administrateur
+- Comptes, invitations et appareils connectés
+- Bibliothèques et leurs droits d'écriture
+- Interrupteurs des fonctions et test de performances
+- État du serveur : espace disque, tâches en attente, échecs avec bouton « Réessayer »
 
 ## Envoi des photos
 
@@ -98,7 +123,7 @@ Ce choix simple est acceptable, car aucune décision ne supprime de fichier.
 | Où | Quoi | Quand |
 |---|---|---|
 | App | Netteté et exposition, par calcul simple sur l'aperçu | Dès la lecture de la carte |
-| Serveur, dès le niveau Standard | Visages, netteté des visages, yeux fermés, meilleure photo d'une rafale | Dès l'arrivée des aperçus, en tâche de fond |
+| Serveur, si la fonction est active | Visages, netteté des visages, yeux fermés, meilleure photo d'une rafale | Dès l'arrivée des aperçus, en tâche de fond |
 
 - Si les deux résultats existent, celui du serveur est affiché.
 - Une suggestion ne modifie jamais une décision.
@@ -150,7 +175,7 @@ Un XMP existant est complété, jamais remplacé.
 ## Accès et sécurité
 
 - Le premier compte créé est administrateur. Il invite les autres, sans inscription publique.
-- Chaque appareil a son propre jeton, révocable (Laravel Sanctum).
+- Chaque appareil a son propre jeton, révocable (Laravel Sanctum). L'administration web utilise une session classique.
 - Rôles par bibliothèque : **propriétaire** (réglages, suppression), **trieur** (envoi, décisions), **lecteur**.
 - Chaque accès à une photo, un aperçu ou un export vérifie l'appartenance à la bibliothèque.
 - Les chemins de fichiers sont toujours calculés par le serveur, jamais repris de l'app.
@@ -173,6 +198,6 @@ Un XMP existant est complété, jamais remplacé.
 
 ## Suivi
 
-- Page « État du serveur » dans l'app : espace disque, tâches en attente, échecs avec bouton « Réessayer ».
+- Page « État du serveur » dans l'administration web.
 - Journaux en JSON, avec un identifiant qui relie la requête à ses tâches.
 - `/health` vérifie la base, l'écriture sur le disque et l'âge de la plus vieille tâche en attente.

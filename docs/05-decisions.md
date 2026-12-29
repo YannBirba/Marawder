@@ -14,7 +14,9 @@
 | 2026-12-29 | Retouche de base dans la V1 | Exposition, balance des blancs, recadrage, export JPEG |
 | 2026-12-29 | Tri possible avant l'envoi | Gain de temps ; envoi des seules photos gardées en option |
 | 2026-12-29 | Serveur AGPL-3.0, app MIT | Serveur protégé d'une reprise fermée, app simple à publier sur les stores |
-| 2026-12-29 | Viser le plus petit serveur possible | Fonctions activées selon les performances mesurées |
+| 2026-12-29 | Viser le plus petit serveur possible | Toucher un maximum d'auto-hébergeurs |
+| 2026-12-29 | Fonctions lourdes activées une par une | Plus précis que des niveaux ; chaque fonction a son test et son interrupteur |
+| 2026-12-29 | Web limité à l'administration et aux galeries | Le tri reste dans les apps |
 
 ### Ce que la double licence implique
 
@@ -40,7 +42,7 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Conflit entre appareils | La décision la plus récente l'emporte |
 | Bibliothèque externe | Lecture seule par défaut |
 | Conteneur Vision | En Python, optionnel |
-| Niveaux de serveur | Essentiel, Standard, Confort, proposés par un test de performances |
+| Seuils des fonctions lourdes | Retouche 20 s, visages 2 s, yeux 1 s : hypothèses à mesurer |
 | Mode d'envoi par défaut | Tout envoyer |
 | Retouches et XMP | Réglages non écrits dans le XMP |
 
@@ -54,7 +56,8 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | LibRaw à compiler pour 5 plateformes | Pas de tri avant envoi, serveur plus sollicité | Premier prototype de l'étape 0. Repli : aperçus extraits par le serveur |
 | Photos rejetées restées sur la carte seulement | Perte si la carte est formatée | Tout envoyer par défaut, compte affiché et avertissement |
 | Rendu final différent du rendu dans l'app | Mauvaise surprise au partage | JPEG final montré avant partage |
-| Niveau Essentiel trop optimiste | Serveur lent ou saturé | Mesures à l'étape 0 avant toute annonce |
+| Minimum de 2 cœurs et 2 Go trop optimiste | Serveur lent ou saturé | Mesures à l'étape 0 avant toute annonce |
+| Ni Mac ni iPhone pour tester | iOS et macOS non vérifiés, dont l'envoi en arrière-plan | À trancher : testeurs, matériel ou sortie décalée |
 | Aucun bon modèle « yeux fermés » libre | Fonction absente | Entraîner un petit modèle ou reporter |
 | XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
 | Boîtier trop récent pour LibRaw | Pas d'aperçu | Fichier conservé, mise à jour de LibRaw |
@@ -63,11 +66,10 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 
 ## Questions ouvertes
 
-1. **Niveaux de serveur :** le découpage en trois niveaux convient-il ?
-2. **Version navigateur :** nécessaire en plus des apps ?
-3. **Appareils de test :** quels téléphones, ordinateurs et boîtiers sont disponibles ?
-4. **Nom :** un éditeur RAW pour Mac s'appelle déjà [RevelRaw](https://alternativeto.net/software/revelraw/about/). Garde-t-on Revelio ?
-5. **Langues :** documentation et interface en français, en anglais ou les deux ?
+1. **iOS et macOS :** comment les tester sans Mac ni iPhone ?
+2. **Boîtiers de test :** quelles marques et quels formats RAW en priorité ?
+3. **Nom :** un éditeur RAW pour Mac s'appelle déjà [RevelRaw](https://alternativeto.net/software/revelraw/about/). Garde-t-on Revelio ?
+4. **Langues :** documentation et interface en français, en anglais ou les deux ?
 
 ## À vérifier
 

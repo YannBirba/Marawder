@@ -31,12 +31,14 @@ Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêm
 | IA | Contrôle rapide dans l'app, analyse plus fine sur le serveur (optionnelle) |
 | Stockage | Dossiers rangés par Revelio, dossiers existants, ou les deux |
 | Sorties | XMP pour Lightroom et autres, nettoyage, galerie partagée, envoi vers Immich |
-| Serveur | Du petit serveur au mini-PC, avec des fonctions activées selon les performances |
+| Serveur | Du petit serveur au mini-PC, chaque fonction lourde étant activée selon les performances |
+| Web | Administration du serveur et galeries partagées ; le tri reste dans les apps |
 
 ## Hors V1
 
 - Transfert par le Wi-Fi du boîtier : chaque marque a son protocole.
 - Remplacer Lightroom ou Immich. La retouche se limite à trois réglages, pour partager vite.
+- Tri dans le navigateur.
 - Vidéo.
 
 ## L'écran de tri

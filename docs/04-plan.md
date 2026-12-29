@@ -4,12 +4,12 @@ Toutes les fonctions choisies sont dans la V1. L'ordre suit deux règles : lever
 
 ## Étape 0 : lever les risques
 
-De petits prototypes jetables, à tester sur de vrais appareils.
+De petits prototypes jetables, à tester sur de vrais appareils. Android, Windows et Linux sont testables dès maintenant. iOS et macOS demandent un Mac et un iPhone, qui manquent aujourd'hui (voir les [risques](05-decisions.md#risques)).
 
 - [ ] Envoyer 200 RAW en arrière-plan, écran éteint, sur iOS et Android
 - [ ] Lire une carte SD en USB-C sur iOS et Android
 - [ ] Extraire les aperçus de 500 RAW dans l'app avec LibRaw, sur les 5 plateformes, directement depuis une carte. **Point le plus important :** le tri avant envoi et les petits serveurs en dépendent
-- [ ] Mesurer le serveur sur trois machines pour fixer les niveaux : mémoire au repos, développement d'un RAW, analyse d'un aperçu
+- [ ] Mesurer le serveur sur plusieurs machines pour fixer les seuils : mémoire au repos, développement d'un RAW, analyse d'un aperçu
 - [ ] Faire défiler 500 aperçus au swipe sans saccade sur un téléphone moyen
 - [ ] Relire nos XMP dans Lightroom Classic, Capture One et darktable, y compris pour un DNG
 - [ ] Trouver un modèle « yeux fermés » sous licence compatible
@@ -18,14 +18,14 @@ De petits prototypes jetables, à tester sur de vrais appareils.
 
 ## Étape 1 : la boucle de base
 
-- [ ] Docker Compose, premier compte, connexion d'un appareil
+- [ ] Docker Compose, administration web minimale, premier compte, connexion d'un appareil
 - [ ] Lecture d'une carte, d'un dossier et de la photothèque du téléphone, aperçus dans l'app
 - [ ] Bibliothèque gérée, envoi des aperçus puis des RAW
 - [ ] Choix « tout envoyer » ou « seulement les photos gardées »
 - [ ] Tri au swipe et au clavier, notes, annulation
 - [ ] Tri hors ligne et synchronisation
 
-**Fini quand :** une séance de 500 photos est triée depuis la carte, moitié sur téléphone, moitié sur ordinateur, et arrive sans perte sur un serveur de niveau Essentiel.
+**Fini quand :** une séance de 500 photos est triée depuis la carte, moitié sur téléphone, moitié sur ordinateur, et arrive sans perte sur un serveur de 2 cœurs et 2 Go.
 
 ## Étape 2 : les premières sorties
 
@@ -45,7 +45,7 @@ De petits prototypes jetables, à tester sur de vrais appareils.
 
 - [ ] Netteté et exposition dans l'app
 - [ ] Conteneur Vision : visages, yeux fermés, meilleure photo d'une rafale
-- [ ] Test de performances et niveaux de serveur
+- [ ] Test de performances et interrupteurs par fonction
 - [ ] Raisons affichées et suggestions désactivables
 - [ ] Jeu de photos de test annotées, pour mesurer les erreurs
 
