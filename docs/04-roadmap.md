@@ -21,6 +21,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 
 - [ ] Docker Compose, minimal web administration, first account, connecting a device
 - [ ] Reading a card, a folder and the phone's photo library, with previews in the app
+- [ ] Shoots suggested at import, with rename, merge and split
 - [ ] Managed library, uploading previews then RAW files
 - [ ] Choice between "send everything" and "kept photos only"
 - [ ] Sorting by swipe and keyboard, stars, colors, undo
@@ -31,6 +32,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 
 ## Step 2: the first outputs
 
+- [ ] Summary screen at the end of a shoot
 - [ ] XMP export
 - [ ] Trash, restore, deletion
 

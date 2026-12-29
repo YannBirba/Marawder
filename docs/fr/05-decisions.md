@@ -21,6 +21,10 @@
 | 2026-12-29 | Tous les formats RAW, cinq garantis | CR2, CR3, NEF, ARW et DNG de téléphone testés à chaque version |
 | 2026-12-29 | Verdict, étoiles et couleurs toujours disponibles | Choix du projet, comme dans Lightroom |
 | 2026-12-29 | Dépôt en anglais | Interface et documentation aussi en français |
+| 2026-12-29 | Une étoile garde une photo non triée | Personne ne note une photo à jeter |
+| 2026-12-29 | Séances proposées par l'app | Moins de gestes à l'import, et tout reste corrigeable |
+| 2026-12-29 | Écran de bilan à la fin du tri | L'utilisateur choisit la suite ; rien ne part tout seul |
+| 2026-12-29 | Changer le nom du projet | Revelio est trop proche de RevelRaw, et déjà utilisé par plusieurs apps |
 
 ### Ce que la double licence implique
 
@@ -53,7 +57,7 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Seuils des fonctions lourdes | Retouche 20 s, visages 2 s, yeux 1 s : hypothèses à mesurer |
 | Mode d'envoi par défaut | Tout envoyer |
 | Avancer automatiquement | Après garder ou rejeter, pas après étoiles ou couleur |
-| Étoile sur une photo non triée | La photo est gardée |
+| Pause qui ouvre une nouvelle séance | 3 heures, réglable |
 | Retouches et XMP | Réglages non écrits dans le XMP |
 
 ## Risques
@@ -74,13 +78,14 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
 | Boîtier trop récent pour LibRaw | Pas d'aperçu | Fichier conservé, mise à jour de LibRaw |
 | Limite de taille d'un proxy ou d'un tunnel | Gros RAW refusés | Limites courantes à vérifier et à documenter |
+| Nom tiré de Harry Potter | Litige de marque, changement de nom forcé | Préférer un jeu de mots à une formule exacte, aucune image des films, vérifier les marques avant la publication |
 | Suggestions d'IA peu fiables | Perte de confiance | Mesure des erreurs, désactivation simple |
 
 ## Questions ouvertes
 
-1. **Nom :** un éditeur RAW pour Mac s'appelle déjà [RevelRaw](https://alternativeto.net/software/revelraw/about/). Garde-t-on Revelio ?
+1. **Nom :** un jeu de mots entre « RAW » et une formule de Harry Potter, ou une formule seule. Les formules exactes semblent risquées : un annuaire de marques signale un dépôt de Warner Bros. pour ALOHOMORA, qui couvre entre autres des logiciels. À confirmer dans les registres officiels.
 2. **Fichiers de test :** quel boîtier utilises-tu, pour commencer par ses fichiers ?
 
 ## À vérifier
 
-- Une recherche rapide n'a trouvé aucun outil de tri RAW open source et auto-hébergé. Une recherche plus poussée reste à faire avant de l'affirmer publiquement.
+- Une recherche rapide n'a trouvé aucun outil de tri RAW open source et auto-hébergé. Une recherche plus poussée reste à faire avant de l'affirmer publiquement. Des éditeurs RAW open source existent, comme RapidRAW et RAWmakase : vérifier s'ils proposent le tri.

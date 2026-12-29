@@ -21,6 +21,10 @@
 | 2026-12-29 | All RAW formats, five guaranteed | CR2, CR3, NEF, ARW and phone DNG tested on every release |
 | 2026-12-29 | Verdict, stars and colors always available | Project choice, as in Lightroom |
 | 2026-12-29 | Repository in English | Interface and documentation also in French |
+| 2026-12-29 | A star keeps an undecided photo | Nobody rates a photo they want to discard |
+| 2026-12-29 | Shoots suggested by the app | Fewer steps at import, and everything can be corrected |
+| 2026-12-29 | Summary screen at the end of sorting | The user picks what happens next; nothing starts on its own |
+| 2026-12-29 | Change the project name | Revelio is too close to RevelRaw, and already used by several apps |
 
 ### What the dual license implies
 
@@ -53,7 +57,7 @@ These choices are part of the plan, but come from writing it rather than from an
 | Heavy feature thresholds | Editing 20 s, faces 2 s, eyes 1 s: assumptions to measure |
 | Default upload mode | Send everything |
 | Automatic advance | After keep or reject, not after stars or color |
-| Star on an undecided photo | The photo is kept |
+| Pause that starts a new shoot | 3 hours, adjustable |
 | Edits and XMP | Settings not written to XMP |
 
 ## Risks
@@ -74,13 +78,14 @@ These choices are part of the plan, but come from writing it rather than from an
 | XMP read differently by each program | Sorting lost on export | Real tests and a setting per program |
 | Camera too recent for LibRaw | No preview | File kept, LibRaw updated |
 | Size limit on a proxy or tunnel | Large RAW files refused | Common limits to check and document |
+| Name taken from Harry Potter | Trademark dispute, forced renaming | Prefer a pun over an exact spell name, no imagery from the films, check trademarks before release |
 | Unreliable AI suggestions | Loss of trust | Errors measured, easy to turn off |
 
 ## Open questions
 
-1. **Name:** a RAW editor for Mac is already called [RevelRaw](https://alternativeto.net/software/revelraw/about/). Do we keep Revelio?
+1. **Name:** a play on "RAW" and a Harry Potter spell, or a spell name. Exact spell names look risky: a trademark directory lists a Warner Bros. filing for ALOHOMORA that covers software, among other goods. To be confirmed in the official registers.
 2. **Test files:** which camera does the project owner use, so we can start with its files?
 
 ## To check
 
-- A quick search found no open source, self-hosted RAW sorting tool. A deeper search is needed before claiming so publicly.
+- A quick search found no open source, self-hosted RAW sorting tool. A deeper search is needed before claiming so publicly. Open source RAW editors do exist, such as RapidRAW and RAWmakase: check whether they offer sorting.

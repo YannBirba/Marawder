@@ -21,6 +21,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 
 - [ ] Docker Compose, administration web minimale, premier compte, connexion d'un appareil
 - [ ] Lecture d'une carte, d'un dossier et de la photothèque du téléphone, aperçus dans l'app
+- [ ] Séances proposées à l'import, à renommer, fusionner ou couper
 - [ ] Bibliothèque gérée, envoi des aperçus puis des RAW
 - [ ] Choix « tout envoyer » ou « seulement les photos gardées »
 - [ ] Tri au swipe et au clavier, étoiles, couleurs, annulation
@@ -31,6 +32,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 
 ## Étape 2 : les premières sorties
 
+- [ ] Écran de bilan à la fin d'une séance
 - [ ] Export XMP
 - [ ] Corbeille, restauration, effacement
 

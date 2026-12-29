@@ -43,6 +43,10 @@ Amateur and professional photographers who host their own tools (NAS, mini PC, r
 - Sorting in the browser.
 - Video.
 
+## Importing: shoots suggested by the app
+
+When a card is plugged in, the app splits the photos into shoots wherever there is a long pause between two shots. The user can rename, merge or split them before importing. The pause that starts a new shoot is adjustable, 3 hours by default.
+
 ## The sorting screen
 
 | Action | Touch | Keyboard |
@@ -66,5 +70,13 @@ Every kind of judgment is available at all times, with no mode to switch:
 - On a phone, stars and colors fit on a single bar that can be hidden.
 
 In a burst, picking the best photo offers to reject all the others at once.
+
+## The summary screen
+
+At the end of a shoot, the app shows how many photos are kept, rejected and undecided, then offers the possible next steps: XMP, clean-up, editing, sharing, Immich. Nothing starts without confirmation.
+
+The screen can also be opened before the end, for example to share the photos already kept.
+
+## Speed
 
 **Target to measure:** the next photo appears in under 100 ms when its preview is already on the device.

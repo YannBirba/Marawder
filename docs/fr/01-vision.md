@@ -43,6 +43,10 @@ Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêm
 - Tri dans le navigateur.
 - Vidéo.
 
+## Import : des séances proposées par l'app
+
+Quand une carte est branchée, l'app découpe les photos en séances à chaque longue pause entre deux prises. L'utilisateur peut les renommer, les fusionner ou les couper avant d'importer. La durée de pause qui ouvre une nouvelle séance est réglable, 3 heures par défaut.
+
 ## L'écran de tri
 
 | Action | Tactile | Clavier |
@@ -66,5 +70,13 @@ Tous les jugements sont disponibles en permanence, sans mode à changer :
 - Sur téléphone, étoiles et couleurs tiennent sur une seule barre, que l'on peut masquer.
 
 Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres en une fois.
+
+## L'écran de bilan
+
+À la fin d'une séance, l'app affiche le nombre de photos gardées, rejetées et non triées, puis propose les suites possibles : XMP, nettoyage, retouche, partage, Immich. Rien ne part sans confirmation.
+
+On peut aussi l'ouvrir avant la fin, par exemple pour partager les photos déjà gardées.
+
+## Rapidité
 
 **Objectif à mesurer :** la photo suivante s'affiche en moins de 100 ms quand son aperçu est déjà sur l'appareil.
