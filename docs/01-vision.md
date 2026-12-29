@@ -1,0 +1,58 @@
+# Vision
+
+## Le problème
+
+Une séance photo produit des centaines, parfois des milliers de RAW de 25 à 60 Mo. Les trier demande aujourd'hui un ordinateur, un logiciel lourd et du temps. Sur téléphone, c'est quasiment impossible.
+
+## La promesse
+
+Brancher sa carte, envoyer, trier au pouce dans le canapé, finir au clavier sur grand écran. Le tri est le même partout.
+
+## Pour qui
+
+Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêmes (NAS, mini-PC, serveur loué). Le projet est open source et chacun installe son serveur.
+
+## Principes
+
+1. **Une photo, un geste.** Garder, rejeter ou noter fait passer aussitôt à la suivante.
+2. **Tout s'annule.** Rejeter ne supprime jamais un fichier. La suppression est une étape séparée, avec corbeille.
+3. **L'IA suggère, l'humain décide.** Chaque suggestion donne sa raison : « visage flou », « yeux fermés ».
+4. **Les photos restent à l'utilisateur.** Dossiers lisibles et fichiers XMP standards : tout reste utilisable sans Revelio.
+5. **On trie des aperçus, pas des RAW.** L'app n'attend jamais le chargement d'un fichier de 60 Mo.
+
+## Contenu de la V1
+
+| Domaine | Inclus |
+|---|---|
+| Plateformes | iOS, Android, Windows, macOS, Linux |
+| Sources | Carte SD ou boîtier en USB-C, RAW du téléphone, dossier d'un ordinateur |
+| Tri | Swipe, clavier, notes, annulation, rafales regroupées, comparaison de 2 à 4 photos |
+| IA | Contrôle rapide dans l'app, analyse plus fine sur le serveur (optionnelle) |
+| Stockage | Dossiers rangés par Revelio, dossiers existants, ou les deux |
+| Sorties | XMP pour Lightroom et autres, nettoyage, galerie partagée, envoi vers Immich |
+| À confirmer | Retouche de base dans l'app (voir [questions ouvertes](05-decisions.md#questions-ouvertes)) |
+
+## Hors V1
+
+- Transfert par le Wi-Fi du boîtier : chaque marque a son protocole.
+- Remplacer Lightroom ou Immich : Revelio s'arrête après le tri.
+- Vidéo.
+
+## L'écran de tri
+
+| Action | Tactile | Clavier |
+|---|---|---|
+| Garder | Glisser à droite | `P` |
+| Rejeter | Glisser à gauche | `X` |
+| Passer sans décider | Glisser vers le haut | `→` |
+| Revenir | Glisser vers le bas | `←` |
+| Noter | Barre d'étoiles | `0` à `5` |
+| Zoom 100 % | Double appui | `Z` |
+| Comparer | Bouton dans une rafale | `C` |
+| Annuler | Bouton toujours visible | `Ctrl` ou `Cmd` + `Z` |
+
+`P`, `X` et les chiffres reprennent les habitudes de Lightroom.
+
+Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres en une fois.
+
+**Objectif à mesurer :** la photo suivante s'affiche en moins de 100 ms quand son aperçu est déjà sur l'appareil.
