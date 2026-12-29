@@ -111,12 +111,14 @@ In the second mode, a rejected or undecided photo **exists only on the card**. T
 - **Direct:** the card stays plugged in and the app stays open.
 - **Copy first:** copy to the phone, then upload in the background.
 
-## RAW formats
+## Photo formats
 
 The app accepts everything LibRaw can read. Five formats are **guaranteed**, meaning tested on every release with real files: CR2, CR3, NEF, ARW and phone DNG. Other brands work without a guarantee, and join the list once someone provides test files.
 
 - A phone DNG may contain a preview that is too small, or none at all. The app must then decode the RAW file, which is slower.
 - "High efficiency" NEF files from recent Nikon cameras need checking: the preview may be readable even if the RAW data is not.
+
+**Photos without a RAW file** (JPEG or HEIC) follow the same path: sorting, bursts, upload, editing and sharing. A JPEG recorded together with a RAW file is not sorted separately. HEIC support varies between Android, Windows and Linux and is to be checked in step 0.
 
 ## Previews
 
@@ -211,6 +213,15 @@ An existing XMP file is completed, never replaced.
 - A failed or missing backup shows on the "Server status" page.
 - Restoring is tested automatically: a backup nobody has ever restored proves nothing.
 - XMP files are a second safety net: once exported, the sorting survives even without the database.
+
+## Outbound connections
+
+The server contacts the outside world in two cases only:
+
+- **Updates:** once a day, it asks GitHub for the latest version number. It sends no information about the installation, though GitHub sees the server's IP address, as with any visit. This check can be turned off. Nothing installs by itself: a message appears in the administration.
+- **Immich:** only if the user has set it up.
+
+There are no statistics, not even anonymous ones.
 
 ## Access and security
 

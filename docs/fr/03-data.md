@@ -17,7 +17,7 @@ utilisateur ──< membre >── bibliothèque ──< séance ──< photo �
 | `library_members` | Accès | utilisateur, rôle (`owner`, `sorter`, `viewer`) |
 | `shoots` | Séance | nom, date |
 | `photos` | Une prise de vue | séance, rafale, date de prise, boîtier, état |
-| `photo_files` | Fichiers d'une prise | rôle (`raw`, `jpeg`, `xmp`), chemin, taille, SHA-256 |
+| `photo_files` | Fichiers d'une prise | rôle (`raw`, `jpeg`, `heic`, `xmp`), chemin, taille, SHA-256 |
 | `decisions` | Résultat du tri | verdict, étoiles, couleur, auteur, date, révision |
 | `edits` | Retouche | exposition, température, teinte, cadre, angle |
 | `stacks` | Rafale | séance, photo choisie |

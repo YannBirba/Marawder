@@ -17,7 +17,7 @@ user ──< member >── library ──< shoot ──< photo ──< file
 | `library_members` | Access | user, role (`owner`, `sorter`, `viewer`) |
 | `shoots` | Shoot | name, date |
 | `photos` | One shot | shoot, stack, capture date, camera, state |
-| `photo_files` | Files of a shot | role (`raw`, `jpeg`, `xmp`), path, size, SHA-256 |
+| `photo_files` | Files of a shot | role (`raw`, `jpeg`, `heic`, `xmp`), path, size, SHA-256 |
 | `decisions` | Sorting result | verdict, stars, color, author, date, revision |
 | `edits` | Editing | exposure, temperature, tint, crop, angle |
 | `stacks` | Burst | shoot, chosen photo |

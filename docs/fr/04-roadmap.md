@@ -13,6 +13,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 - [ ] Mesurer le serveur sur plusieurs machines pour fixer les seuils : mémoire au repos, développement d'un RAW, analyse d'un aperçu
 - [ ] Faire défiler 500 aperçus au swipe sans saccade sur un téléphone moyen
 - [ ] Relire nos XMP dans Lightroom Classic, Capture One et darktable, y compris pour un DNG
+- [ ] Lire un fichier HEIC sur Android, Windows et Linux
 - [ ] Trouver un modèle « yeux fermés » sous licence compatible
 
 **Fini quand :** chaque point est validé, ou une solution de repli est notée dans les [décisions](05-decisions.md).
@@ -84,6 +85,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 
 - [ ] Installation, mise à jour et sauvegarde documentées
 - [ ] Revue de sécurité
+- [ ] Vérification quotidienne des nouvelles versions, désactivable
 - [ ] Paquets Windows et Linux, Google Play, APK Android
 - [ ] Documentation en anglais et en français
 - [ ] Test par quelques personnes extérieures

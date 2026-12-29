@@ -30,6 +30,9 @@
 | 2026-12-29 | Connect with a QR code or a password | Quick on a phone, simple on a computer; no single sign-on in v1 |
 | 2026-12-29 | Four notifications | Card safe to format, upload stuck, AI finished, export or share ready |
 | 2026-12-29 | Automatic database backup, documented photo backup | Protects the sorting without rewriting a backup tool |
+| 2026-12-29 | Magical visual style | Project choice: parchment, ink, old map |
+| 2026-12-29 | Photos without RAW are sorted too | The app already sorts JPEG previews, so little extra work |
+| 2026-12-29 | Update check only, no statistics | Security updates get noticed without sending any data |
 
 ### The name
 
@@ -71,6 +74,7 @@ These choices are part of the plan, but come from writing it rather than from an
 | Notifications detected by the server | Background check, no Google service |
 | "My account" page | Open to every user, separate from the administration |
 | Database backups kept | The last 14 |
+| Sorting screen background | Plain dark ink around the photo, parchment elsewhere |
 
 ## Risks
 
@@ -85,6 +89,8 @@ These choices are part of the plan, but come from writing it rather than from an
 | 2 cores and 2 GB is too optimistic | Slow or overloaded server | Measurements in step 0 before any announcement |
 | No Apple hardware during v1 | Unpleasant surprises when moving to iOS and macOS | Avoid platform-specific code, build early for Apple |
 | "High efficiency" NEF files not decoded | No editing for some recent Nikon cameras | Check in step 0; sorting still possible with the preview |
+| Decoration distracts from the photos | Tones judged wrongly, slower sorting | Neutral area around the photo, no animation between photos, tried in the mockup |
+| HEIC not readable everywhere | iPhone photos missing on some computers | Check in step 0; the server can convert the preview |
 | Sorting screen too crowded | Sorting is no longer "super easy" | Mockup to try on a phone before step 1 |
 | No good free "closed eyes" model | Missing feature | Train a small model or postpone |
 | XMP read differently by each program | Sorting lost on export | Real tests and a setting per program |

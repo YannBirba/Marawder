@@ -111,12 +111,14 @@ Avec le second mode, une photo rejetée ou non triée **n'existe que sur la cart
 - **Direct :** la carte reste branchée et l'app ouverte.
 - **Copier d'abord :** copie sur le téléphone, puis envoi en arrière-plan.
 
-## Formats RAW
+## Formats de photo
 
 L'app accepte tout ce que LibRaw sait lire. Cinq formats sont **garantis**, donc testés à chaque version avec des fichiers réels : CR2, CR3, NEF, ARW et DNG de téléphone. Les autres marques fonctionnent sans garantie, et rejoignent la liste quand quelqu'un fournit des fichiers de test.
 
 - Un DNG de téléphone peut contenir un aperçu trop petit, ou aucun. L'app doit alors décoder le RAW, ce qui est plus lent.
 - Les NEF « haute efficacité » des Nikon récents sont à vérifier : l'aperçu peut être lisible sans que le RAW le soit.
+
+**Les photos sans RAW** (JPEG ou HEIC) suivent le même chemin : tri, rafales, envoi, retouche et partage. Un JPEG enregistré en même temps qu'un RAW n'est pas trié à part. La lecture du HEIC varie entre Android, Windows et Linux : à vérifier à l'étape 0.
 
 ## Aperçus
 
@@ -211,6 +213,15 @@ Un XMP existant est complété, jamais remplacé.
 - Une sauvegarde échouée ou absente est signalée sur la page « État du serveur ».
 - La restauration est testée automatiquement : une sauvegarde jamais restaurée ne prouve rien.
 - Les XMP sont une seconde sécurité : une fois exporté, le tri survit même sans la base.
+
+## Connexions sortantes
+
+Le serveur ne contacte l'extérieur que dans deux cas :
+
+- **Mises à jour :** une fois par jour, il demande à GitHub le numéro de la dernière version. Il n'envoie aucune information sur l'installation, mais GitHub voit l'adresse IP du serveur, comme pour toute visite. Cette vérification se désactive. Rien ne s'installe tout seul : un message apparaît dans l'administration.
+- **Immich :** seulement si l'utilisateur l'a configuré.
+
+Il n'y a aucune statistique, même anonyme.
 
 ## Accès et sécurité
 

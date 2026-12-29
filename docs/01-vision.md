@@ -26,6 +26,7 @@ Amateur and professional photographers who host their own tools (NAS, mini PC, r
 |---|---|
 | Platforms | Android, Windows, Linux |
 | RAW formats | Everything LibRaw can read; Canon, Nikon, Sony and phone DNG tested on every release |
+| Photos without RAW | JPEG and HEIC are sorted in the same way |
 | Sources | SD card or camera over USB-C, phone RAW files, a folder on a computer |
 | Sorting | Before, during or after upload. Swipe, keyboard, stars, colors, undo, grouped bursts, comparison of 2 to 4 photos |
 | Editing | Exposure, white balance and crop, then JPEG export |
@@ -72,6 +73,15 @@ Every kind of judgment is available at all times, with no mode to switch:
 - On a phone, stars and colors fit on a single bar that can be hidden.
 
 In a burst, picking the best photo offers to reject all the others at once.
+
+## Look and feel
+
+A magical world: parchment, ink, and animations inspired by an old map that draws itself.
+
+- **Photos come first.** On the sorting screen, the area around the photo is plain dark ink, because a colored background distorts how exposure and tones are judged. Parchment is used for bars, home, import and summary screens.
+- **Animations never slow sorting down.** They play between screens, not between photos, and follow the device's "reduce motion" setting.
+- **An original world.** Apart from the wink in the project's name, nothing is taken from the Harry Potter films or books: no images, characters, fonts or quotes.
+- Text on parchment keeps a readable contrast (WCAG AA).
 
 ## The summary screen
 

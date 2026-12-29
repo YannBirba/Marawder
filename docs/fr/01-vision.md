@@ -26,6 +26,7 @@ Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêm
 |---|---|
 | Plateformes | Android, Windows, Linux |
 | Formats RAW | Tous ceux que LibRaw sait lire ; Canon, Nikon, Sony et DNG de téléphone testés à chaque version |
+| Photos sans RAW | JPEG et HEIC se trient de la même façon |
 | Sources | Carte SD ou boîtier en USB-C, RAW du téléphone, dossier d'un ordinateur |
 | Tri | Avant, pendant ou après l'envoi. Swipe, clavier, étoiles, couleurs, annulation, rafales regroupées, comparaison de 2 à 4 photos |
 | Retouche | Exposition, balance des blancs, recadrage, puis export JPEG |
@@ -72,6 +73,15 @@ Tous les jugements sont disponibles en permanence, sans mode à changer :
 - Sur téléphone, étoiles et couleurs tiennent sur une seule barre, que l'on peut masquer.
 
 Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres en une fois.
+
+## Style visuel
+
+Un univers magique : parchemin, encre et animations inspirées d'une vieille carte qui se dessine toute seule.
+
+- **Les photos d'abord.** Sur l'écran de tri, le tour de la photo est d'une encre sombre et unie, car un fond coloré fausse le jugement de l'exposition et des teintes. Le parchemin habille les barres, l'accueil, l'import et le bilan.
+- **Les animations ne ralentissent jamais le tri.** Elles se jouent entre les écrans, pas entre les photos, et respectent le réglage « réduire les animations » de l'appareil.
+- **Un univers original.** À part le clin d'œil du nom, rien ne vient des films ou des livres Harry Potter : ni image, ni personnage, ni police, ni citation.
+- Le texte sur parchemin garde un contraste lisible (WCAG AA).
 
 ## L'écran de bilan
 

@@ -13,6 +13,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 - [ ] Measure the server on several machines to set the thresholds: idle memory, developing a RAW file, analyzing a preview
 - [ ] Swipe through 500 previews without stutter on a mid-range phone
 - [ ] Read our XMP files back in Lightroom Classic, Capture One and darktable, including for a DNG
+- [ ] Read a HEIC file on Android, Windows and Linux
 - [ ] Find a "closed eyes" model under a compatible license
 
 **Done when:** each item is validated, or a fallback is recorded in the [decisions](05-decisions.md).
@@ -84,6 +85,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 
 - [ ] Installation, updates and backups documented
 - [ ] Security review
+- [ ] Daily check for new versions, which can be turned off
 - [ ] Windows and Linux packages, Google Play, Android APK
 - [ ] Documentation in English and French
 - [ ] Testing by a few outside people

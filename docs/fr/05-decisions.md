@@ -30,6 +30,9 @@
 | 2026-12-29 | Connexion par QR code ou mot de passe | Rapide sur téléphone, simple sur ordinateur ; pas de connexion unique dans la V1 |
 | 2026-12-29 | Quatre notifications | Carte sûre à formater, envoi bloqué, IA terminée, export ou partage prêt |
 | 2026-12-29 | Sauvegarde automatique de la base, documentée pour les photos | Protège le tri sans réécrire un outil de sauvegarde |
+| 2026-12-29 | Style visuel magique | Choix du projet : parchemin, encre, vieille carte |
+| 2026-12-29 | Les photos sans RAW se trient aussi | L'app trie déjà des aperçus JPEG, donc peu de travail en plus |
+| 2026-12-29 | Vérification des mises à jour seulement, aucune statistique | Les correctifs de sécurité sont signalés sans rien envoyer |
 
 ### Le nom
 
@@ -71,6 +74,7 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Notifications détectées par le serveur | Vérification en arrière-plan, sans service Google |
 | Page « Mon compte » | Ouverte à chaque utilisateur, séparée de l'administration |
 | Sauvegardes de la base conservées | Les 14 dernières |
+| Fond de l'écran de tri | Encre sombre et unie autour de la photo, parchemin ailleurs |
 
 ## Risques
 
@@ -85,6 +89,8 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Minimum de 2 cœurs et 2 Go trop optimiste | Serveur lent ou saturé | Mesures à l'étape 0 avant toute annonce |
 | Pas de matériel Apple pendant la V1 | Mauvaises surprises lors du passage à iOS et macOS | Éviter le code propre à une plateforme, compiler tôt pour Apple |
 | NEF « haute efficacité » non décodés | Pas de retouche pour certains Nikon récents | À vérifier à l'étape 0 ; tri possible avec l'aperçu |
+| Le décor distrait des photos | Teintes mal jugées, tri ralenti | Zone neutre autour de la photo, aucune animation entre deux photos, essai dans la maquette |
+| HEIC illisible sur certaines plateformes | Photos d'iPhone absentes sur certains ordinateurs | À vérifier à l'étape 0 ; le serveur peut convertir l'aperçu |
 | Écran de tri trop chargé | Le tri n'est plus « super facile » | Maquette à essayer sur téléphone avant l'étape 1 |
 | Aucun bon modèle « yeux fermés » libre | Fonction absente | Entraîner un petit modèle ou reporter |
 | XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
