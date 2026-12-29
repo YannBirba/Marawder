@@ -17,7 +17,7 @@ Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêm
 1. **Une photo, un geste.** Garder ou rejeter fait passer aussitôt à la suivante.
 2. **Tout s'annule.** Rejeter ne supprime jamais un fichier. La suppression est une étape séparée, avec corbeille.
 3. **L'IA suggère, l'humain décide.** Chaque suggestion donne sa raison : « visage flou », « yeux fermés ».
-4. **Les photos restent à l'utilisateur.** Dossiers lisibles et fichiers XMP standards : tout reste utilisable sans Revelio.
+4. **Les photos restent à l'utilisateur.** Dossiers lisibles et fichiers XMP standards : tout reste utilisable sans Marawder.
 5. **On trie des aperçus, pas des RAW.** L'app n'attend jamais le chargement d'un fichier de 60 Mo.
 
 ## Contenu de la V1
@@ -30,10 +30,12 @@ Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêm
 | Tri | Avant, pendant ou après l'envoi. Swipe, clavier, étoiles, couleurs, annulation, rafales regroupées, comparaison de 2 à 4 photos |
 | Retouche | Exposition, balance des blancs, recadrage, puis export JPEG |
 | IA | Contrôle rapide dans l'app, analyse plus fine sur le serveur (optionnelle) |
-| Stockage | Dossiers rangés par Revelio, dossiers existants, ou les deux |
+| Stockage | Dossiers rangés par Marawder, dossiers existants, ou les deux |
 | Sorties | XMP pour Lightroom et autres, nettoyage, galerie partagée, envoi vers Immich |
 | Serveur | Du petit serveur au mini-PC, chaque fonction lourde étant activée selon les performances |
-| Web | Administration du serveur et galeries partagées ; le tri reste dans les apps |
+| Web | Compte, administration du serveur et galeries partagées ; le tri reste dans les apps |
+| Notifications | Carte sûre à formater, envoi bloqué, IA terminée, export prêt |
+| Sauvegardes | Copie automatique de la base chaque nuit ; photos avec l'outil de l'utilisateur |
 
 ## Hors V1
 

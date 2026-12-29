@@ -65,15 +65,26 @@ Each switch has three positions:
 
 A small server is realistic because the app prepares the previews itself. The server only computes them for external libraries.
 
-## Web administration
+## Web pages
 
-A web page served by Laravel, for administrators only. It does not offer sorting.
+Pages served by Laravel. None of them offers sorting.
+
+**My account**, for every user: password, connected devices, QR code to add a device.
+
+**Administration**, for administrators only:
 
 - First installation and creation of the administrator account
-- Accounts, invitations and connected devices
+- Accounts and invitations
 - Libraries and their write permissions
 - Feature switches and performance test
-- Server status: disk space, pending jobs, failures with a "Retry" button
+- Server status: disk space, pending jobs, last backup, failures with a "Retry" button
+
+## Connecting a device
+
+- **Phone:** scan the QR code shown on the "My account" page. It holds the server address and a code that works once and expires after 5 minutes. The app trades it for its own token.
+- **Computer:** enter the server address, email and password.
+- An invitation is a link that opens "My account": the person picks a password, then connects their devices.
+- Repeated failed attempts are slowed down, for passwords and codes alike.
 
 ## Uploading photos
 
@@ -90,7 +101,7 @@ A web page served by Laravel, for administrators only. It does not offer sorting
 | Send everything (default) | RAW files leave right away, rejected ones included |
 | Kept photos only | A RAW file leaves once the photo is kept; rejected ones stay on the card |
 
-In the second mode, a rejected or undecided photo **exists only on the card**. The app therefore shows how many there are at the end, and warns against formatting the card too early. Revelio never deletes anything from a card.
+In the second mode, a rejected or undecided photo **exists only on the card**. The app therefore shows how many there are at the end, and warns against formatting the card too early. Marawder never deletes anything from a card.
 
 **Why not chunked upload (tus)?** A RAW file is 25 to 60 MB: a dropped connection loses at worst one file per upload in progress, not the whole shoot. Later, on iOS, a chunked upload could also pause when the app goes to the background ([one developer's report](https://github.com/tus/TUSKit/issues/193)). Resuming therefore happens at batch level.
 
@@ -154,7 +165,7 @@ Three settings: exposure, white balance, crop (with straightening).
 
 The four options requested come down to two kinds of library and one output. A server can have several libraries, so "both" needs nothing extra.
 
-| Option | In Revelio |
+| Option | In Marawder |
 |---|---|
 | Organized folders | **Managed** library: `2026/2026-12-29 Wedding/IMG_1234.CR3` |
 | Existing folders | **External** library: indexed in place, never reorganized |
@@ -180,10 +191,31 @@ An existing XMP file is completed, never replaced.
 
 **Immich.** Sent through the API along with the XMP file. This API has already changed between versions, so tested versions will be listed.
 
+## Notifications
+
+| Notification | Sent when | Detected by |
+|---|---|---|
+| Card safe to format | Every RAW file on the card is on the server and its hash has been checked | The app |
+| Upload stuck | No network, server disk full, or card unplugged for a while | The app |
+| AI analysis finished | Suggestions are ready for the whole shoot | The server |
+| Export or share ready | The JPEG files, the transfer to Immich or the gallery are done | The server |
+
+- **"Card safe to format" is a promise.** In "kept photos only" mode, the app never says it while photos exist only on the card. It says instead: "120 photos are safe, 80 exist only on the card".
+- Each notification can be turned off, per device.
+- **No Google service.** Instant push on Android would require going through an outside relay. The app asks the server for news in the background instead, so notifications detected by the server may arrive 15 minutes late or more. On a computer they are immediate while the app is open.
+
+## Backups
+
+- Every night, the server saves a copy of its database in a `backups/` folder next to the photos. The last 14 copies are kept.
+- The user backs up the photos and this folder with their usual tool. The documentation gives examples and the full restore procedure.
+- A failed or missing backup shows on the "Server status" page.
+- Restoring is tested automatically: a backup nobody has ever restored proves nothing.
+- XMP files are a second safety net: once exported, the sorting survives even without the database.
+
 ## Access and security
 
 - The first account created is an administrator. They invite the others; there is no public sign-up.
-- Each device has its own revocable token (Laravel Sanctum). The web administration uses a regular session.
+- Each device has its own revocable token (Laravel Sanctum). Web pages use a regular session.
 - Roles per library: **owner** (settings, deletion), **sorter** (upload, decisions), **viewer**.
 - Every access to a photo, preview or export checks library membership.
 - File paths are always computed by the server, never taken from the app.
@@ -201,11 +233,11 @@ An existing XMP file is completed, never replaced.
 | Disk almost full | Uploads are refused before the disk fills up |
 | Job run twice | Same result; only one job per photo and per type |
 | Export interrupted | Resumes photo by photo |
-| File changed outside Revelio | Detected on the next scan; a missing file is reported and its decision kept |
+| File changed outside Marawder | Detected on the next scan; a missing file is reported and its decision kept |
 | Vision stopped | Sorting works normally, without server suggestions |
 
 ## Monitoring
 
-- "Server status" page in the web administration.
+- "Server status" page in the administration.
 - JSON logs, with an identifier linking a request to its jobs.
-- `/health` checks the database, disk writes and the age of the oldest pending job.
+- `/health` checks the database, disk writes, the age of the oldest pending job and the date of the last backup.

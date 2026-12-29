@@ -26,7 +26,16 @@
 | 2026-12-29 | Écran de bilan à la fin du tri | L'utilisateur choisit la suite ; rien ne part tout seul |
 | 2026-12-29 | Un seul tri commun par séance | Chacun voit et modifie les mêmes décisions ; la plus récente l'emporte |
 | 2026-12-29 | Fichiers Canon testés en premier | Boîtier du porteur du projet ; les autres marques partent d'exemples publics |
-| 2026-12-29 | Changer le nom du projet | Revelio est trop proche de RevelRaw, et déjà utilisé par plusieurs apps |
+| 2026-12-29 | Le projet s'appelle Marawder | Voir ci-dessous |
+| 2026-12-29 | Connexion par QR code ou mot de passe | Rapide sur téléphone, simple sur ordinateur ; pas de connexion unique dans la V1 |
+| 2026-12-29 | Quatre notifications | Carte sûre à formater, envoi bloqué, IA terminée, export ou partage prêt |
+| 2026-12-29 | Sauvegarde automatique de la base, documentée pour les photos | Protège le tri sans réécrire un outil de sauvegarde |
+
+### Le nom
+
+« Marauder » avec RAW au milieu, clin d'œil à la carte du Maraudeur, qui montre tout. Il remplace Revelio, trop proche de [RevelRaw](https://alternativeto.net/software/revelraw/about/) et déjà utilisé par plusieurs apps.
+
+Le 2026-12-29, une recherche rapide n'a trouvé aucun produit de ce nom, ni d'enregistrement pour les domaines .com et .app ou sur npm, PyPI et pub.dev. Les stores et les registres de marques n'ont pas été vérifiés.
 
 ### Ce que la double licence implique
 
@@ -59,6 +68,9 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Avancer automatiquement | Après garder ou rejeter, pas après étoiles ou couleur |
 | Pause qui ouvre une nouvelle séance | 3 heures, réglable |
 | Retouches et XMP | Réglages non écrits dans le XMP |
+| Notifications détectées par le serveur | Vérification en arrière-plan, sans service Google |
+| Page « Mon compte » | Ouverte à chaque utilisateur, séparée de l'administration |
+| Sauvegardes de la base conservées | Les 14 dernières |
 
 ## Risques
 
@@ -78,13 +90,12 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
 | Boîtier trop récent pour LibRaw | Pas d'aperçu | Fichier conservé, mise à jour de LibRaw |
 | Limite de taille d'un proxy ou d'un tunnel | Gros RAW refusés | Limites courantes à vérifier et à documenter |
-| Nom tiré de Harry Potter | Litige de marque, changement de nom forcé | Préférer un jeu de mots à une formule exacte, aucune image des films, vérifier les marques avant la publication |
+| Nom tiré de Harry Potter | Litige de marque, changement de nom forcé | Aucune image ni citation des films, vérifier marques et stores avant la publication |
 | Suggestions d'IA peu fiables | Perte de confiance | Mesure des erreurs, désactivation simple |
 
 ## Questions ouvertes
 
-1. **Nom :** un jeu de mots entre « RAW » et une formule de Harry Potter, ou une formule seule. Les formules exactes semblent risquées : un annuaire de marques signale un dépôt de Warner Bros. pour ALOHOMORA, qui couvre entre autres des logiciels. À confirmer dans les registres officiels.
-2. **Fichiers de test :** le Canon du porteur du projet enregistre-t-il du CR2 ou du CR3 ?
+1. **Fichiers de test :** le Canon du porteur du projet enregistre-t-il du CR2 ou du CR3 ?
 
 ## À vérifier
 

@@ -65,15 +65,26 @@ Chaque interrupteur a trois positions :
 
 Un petit serveur est réaliste parce que l'app prépare elle-même les aperçus. Le serveur ne les calcule que pour les bibliothèques externes.
 
-## Administration web
+## Pages web
 
-Une page web servie par Laravel, réservée aux administrateurs. Le tri n'y est pas possible.
+Des pages servies par Laravel. Aucune ne permet de trier.
+
+**Mon compte**, pour chaque utilisateur : mot de passe, appareils connectés, QR code pour ajouter un appareil.
+
+**Administration**, réservée aux administrateurs :
 
 - Première installation et création du compte administrateur
-- Comptes, invitations et appareils connectés
+- Comptes et invitations
 - Bibliothèques et leurs droits d'écriture
 - Interrupteurs des fonctions et test de performances
-- État du serveur : espace disque, tâches en attente, échecs avec bouton « Réessayer »
+- État du serveur : espace disque, tâches en attente, dernière sauvegarde, échecs avec bouton « Réessayer »
+
+## Connecter un appareil
+
+- **Téléphone :** scanner le QR code de la page « Mon compte ». Il contient l'adresse du serveur et un code valable une seule fois, pendant 5 minutes. L'app l'échange contre son propre jeton.
+- **Ordinateur :** saisir l'adresse du serveur, l'email et le mot de passe.
+- Une invitation est un lien qui ouvre « Mon compte » : la personne choisit un mot de passe, puis connecte ses appareils.
+- Les échecs répétés sont ralentis, pour les mots de passe comme pour les codes.
 
 ## Envoi des photos
 
@@ -90,7 +101,7 @@ Une page web servie par Laravel, réservée aux administrateurs. Le tri n'y est 
 | Tout envoyer (par défaut) | Les RAW partent tout de suite, même les rejets |
 | Seulement les photos gardées | Un RAW part dès que la photo est gardée ; les rejets restent sur la carte |
 
-Avec le second mode, une photo rejetée ou non triée **n'existe que sur la carte**. L'app affiche donc leur nombre à la fin et prévient de ne pas formater la carte trop tôt. Revelio n'efface jamais rien sur une carte.
+Avec le second mode, une photo rejetée ou non triée **n'existe que sur la carte**. L'app affiche donc leur nombre à la fin et prévient de ne pas formater la carte trop tôt. Marawder n'efface jamais rien sur une carte.
 
 **Pourquoi pas d'envoi découpé (tus) ?** Un RAW pèse 25 à 60 Mo : une coupure fait perdre au pire un fichier par envoi en cours, pas la séance. Plus tard, sur iOS, un envoi découpé pourrait en plus se mettre en pause quand l'app passe en arrière-plan ([retour d'un développeur](https://github.com/tus/TUSKit/issues/193)). La reprise se fait donc au niveau du lot.
 
@@ -154,7 +165,7 @@ Trois réglages : exposition, balance des blancs, recadrage (avec redressement).
 
 Les quatre options demandées se ramènent à deux types de bibliothèque et une sortie. Un serveur peut avoir plusieurs bibliothèques, donc « les deux » ne demande rien de plus.
 
-| Option | Dans Revelio |
+| Option | Dans Marawder |
 |---|---|
 | Dossiers rangés | Bibliothèque **gérée** : `2026/2026-12-29 Mariage/IMG_1234.CR3` |
 | Dossiers existants | Bibliothèque **externe** : indexée sur place, jamais réorganisée |
@@ -180,10 +191,31 @@ Un XMP existant est complété, jamais remplacé.
 
 **Immich.** Envoi par l'API avec le XMP. Cette API a déjà changé entre versions : les versions testées seront indiquées.
 
+## Notifications
+
+| Notification | Envoyée quand | Détectée par |
+|---|---|---|
+| Carte sûre à formater | Tous les RAW de la carte sont sur le serveur et leur empreinte est vérifiée | L'app |
+| Envoi bloqué | Plus de réseau, disque du serveur plein ou carte débranchée depuis un moment | L'app |
+| Analyse IA terminée | Les suggestions sont prêtes pour toute la séance | Le serveur |
+| Export ou partage prêt | Les JPEG, l'envoi vers Immich ou la galerie sont terminés | Le serveur |
+
+- **« Carte sûre à formater » est une promesse.** En mode « seulement les photos gardées », l'app ne le dit jamais tant que des photos n'existent que sur la carte. Elle dit à la place : « 120 photos sont en sécurité, 80 n'existent que sur la carte ».
+- Chaque notification se désactive, appareil par appareil.
+- **Aucun service Google.** Une notification instantanée sur Android obligerait à passer par un relais externe. L'app interroge plutôt le serveur en arrière-plan : les notifications détectées par le serveur peuvent donc arriver avec 15 minutes de retard ou plus. Sur ordinateur, elles sont immédiates tant que l'app est ouverte.
+
+## Sauvegardes
+
+- Chaque nuit, le serveur enregistre une copie de sa base dans un dossier `backups/`, à côté des photos. Les 14 dernières copies sont conservées.
+- L'utilisateur sauvegarde les photos et ce dossier avec son outil habituel. La documentation donne des exemples et la procédure complète de restauration.
+- Une sauvegarde échouée ou absente est signalée sur la page « État du serveur ».
+- La restauration est testée automatiquement : une sauvegarde jamais restaurée ne prouve rien.
+- Les XMP sont une seconde sécurité : une fois exporté, le tri survit même sans la base.
+
 ## Accès et sécurité
 
 - Le premier compte créé est administrateur. Il invite les autres, sans inscription publique.
-- Chaque appareil a son propre jeton, révocable (Laravel Sanctum). L'administration web utilise une session classique.
+- Chaque appareil a son propre jeton, révocable (Laravel Sanctum). Les pages web utilisent une session classique.
 - Rôles par bibliothèque : **propriétaire** (réglages, suppression), **trieur** (envoi, décisions), **lecteur**.
 - Chaque accès à une photo, un aperçu ou un export vérifie l'appartenance à la bibliothèque.
 - Les chemins de fichiers sont toujours calculés par le serveur, jamais repris de l'app.
@@ -201,11 +233,11 @@ Un XMP existant est complété, jamais remplacé.
 | Disque presque plein | Les envois sont refusés avant de saturer le disque |
 | Tâche exécutée deux fois | Même résultat ; une seule tâche par photo et par type |
 | Export interrompu | Reprise photo par photo |
-| Fichier modifié hors de Revelio | Détecté au scan suivant ; un fichier absent est signalé, sa décision conservée |
+| Fichier modifié hors de Marawder | Détecté au scan suivant ; un fichier absent est signalé, sa décision conservée |
 | Vision arrêté | Tri normal, sans suggestions du serveur |
 
 ## Suivi
 
-- Page « État du serveur » dans l'administration web.
+- Page « État du serveur » dans l'administration.
 - Journaux en JSON, avec un identifiant qui relie la requête à ses tâches.
-- `/health` vérifie la base, l'écriture sur le disque et l'âge de la plus vieille tâche en attente.
+- `/health` vérifie la base, l'écriture sur le disque, l'âge de la plus vieille tâche en attente et la date de la dernière sauvegarde.

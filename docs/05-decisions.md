@@ -26,7 +26,16 @@
 | 2026-12-29 | Summary screen at the end of sorting | The user picks what happens next; nothing starts on its own |
 | 2026-12-29 | One shared sorting per shoot | Everyone sees and edits the same decisions; the most recent one wins |
 | 2026-12-29 | Canon files tested first | The project owner's camera; other brands start from public samples |
-| 2026-12-29 | Change the project name | Revelio is too close to RevelRaw, and already used by several apps |
+| 2026-12-29 | The project is called Marawder | See below |
+| 2026-12-29 | Connect with a QR code or a password | Quick on a phone, simple on a computer; no single sign-on in v1 |
+| 2026-12-29 | Four notifications | Card safe to format, upload stuck, AI finished, export or share ready |
+| 2026-12-29 | Automatic database backup, documented photo backup | Protects the sorting without rewriting a backup tool |
+
+### The name
+
+"Marauder" with RAW in the middle, a nod to the Marauder's Map, which shows everything. It replaces Revelio, too close to [RevelRaw](https://alternativeto.net/software/revelraw/about/) and already used by several apps.
+
+On 2026-12-29, a quick search found no product with this name, and no registration for the .com and .app domains or on npm, PyPI and pub.dev. App stores and trademark registers have not been checked.
 
 ### What the dual license implies
 
@@ -59,6 +68,9 @@ These choices are part of the plan, but come from writing it rather than from an
 | Automatic advance | After keep or reject, not after stars or color |
 | Pause that starts a new shoot | 3 hours, adjustable |
 | Edits and XMP | Settings not written to XMP |
+| Notifications detected by the server | Background check, no Google service |
+| "My account" page | Open to every user, separate from the administration |
+| Database backups kept | The last 14 |
 
 ## Risks
 
@@ -78,13 +90,12 @@ These choices are part of the plan, but come from writing it rather than from an
 | XMP read differently by each program | Sorting lost on export | Real tests and a setting per program |
 | Camera too recent for LibRaw | No preview | File kept, LibRaw updated |
 | Size limit on a proxy or tunnel | Large RAW files refused | Common limits to check and document |
-| Name taken from Harry Potter | Trademark dispute, forced renaming | Prefer a pun over an exact spell name, no imagery from the films, check trademarks before release |
+| Name taken from Harry Potter | Trademark dispute, forced renaming | No imagery or wording from the films, check trademarks and stores before release |
 | Unreliable AI suggestions | Loss of trust | Errors measured, easy to turn off |
 
 ## Open questions
 
-1. **Name:** a play on "RAW" and a Harry Potter spell, or a spell name. Exact spell names look risky: a trademark directory lists a Warner Bros. filing for ALOHOMORA that covers software, among other goods. To be confirmed in the official registers.
-2. **Test files:** does the owner's Canon camera record CR2 or CR3 files?
+1. **Test files:** does the owner's Canon camera record CR2 or CR3 files?
 
 ## To check
 

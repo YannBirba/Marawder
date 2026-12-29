@@ -19,7 +19,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 
 ## Étape 1 : la boucle de base
 
-- [ ] Docker Compose, administration web minimale, premier compte, connexion d'un appareil
+- [ ] Docker Compose, administration web minimale, premier compte, connexion d'un appareil par QR code ou mot de passe
 - [ ] Lecture d'une carte, d'un dossier et de la photothèque du téléphone, aperçus dans l'app
 - [ ] Séances proposées à l'import, à renommer, fusionner ou couper
 - [ ] Bibliothèque gérée, envoi des aperçus puis des RAW
@@ -27,6 +27,8 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 - [ ] Tri au swipe et au clavier, étoiles, couleurs, annulation
 - [ ] Interface en anglais et en français
 - [ ] Tri hors ligne et synchronisation
+- [ ] Notifications « Carte sûre à formater » et « Envoi bloqué »
+- [ ] Sauvegarde de la base chaque nuit, avec restauration testée
 
 **Fini quand :** une séance de 500 photos est triée depuis la carte, moitié sur téléphone, moitié sur ordinateur, et arrive sans perte sur un serveur de 2 cœurs et 2 Go.
 
@@ -51,6 +53,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 - [ ] Conteneur Vision : visages, yeux fermés, meilleure photo d'une rafale
 - [ ] Test de performances et interrupteurs par fonction
 - [ ] Raisons affichées et suggestions désactivables
+- [ ] Notification « Analyse IA terminée »
 - [ ] Jeu de photos de test annotées, pour mesurer les erreurs
 
 **Fini quand :** le taux d'erreur est mesuré et publié, et le tri marche aussi bien sans Vision.
@@ -66,6 +69,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 
 - [ ] Exposition, balance des blancs, recadrage
 - [ ] Rendu immédiat dans l'app, développement sur le serveur, export JPEG
+- [ ] Notification « Export prêt »
 
 **Fini quand :** le JPEG final est assez proche du rendu dans l'app pour ne pas surprendre, sur un jeu de photos de plusieurs marques.
 

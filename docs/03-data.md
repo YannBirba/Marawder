@@ -12,6 +12,7 @@ user ──< member >── library ──< shoot ──< photo ──< file
 | Table | Role | Key fields |
 |---|---|---|
 | `users` | Accounts | email, admin |
+| `pairing_codes` | QR codes to connect a device | user, code hash, expiry, used on |
 | `libraries` | Library | kind (`managed`, `external`), root, XMP style, trash delay, write permissions |
 | `library_members` | Access | user, role (`owner`, `sorter`, `viewer`) |
 | `shoots` | Shoot | name, date |

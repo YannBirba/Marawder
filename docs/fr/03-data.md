@@ -12,6 +12,7 @@ utilisateur ──< membre >── bibliothèque ──< séance ──< photo �
 | Table | Rôle | Champs clés |
 |---|---|---|
 | `users` | Comptes | email, admin |
+| `pairing_codes` | QR codes pour connecter un appareil | utilisateur, empreinte du code, expiration, utilisé le |
 | `libraries` | Bibliothèque | type (`managed`, `external`), racine, style XMP, délai de corbeille, droits d'écriture |
 | `library_members` | Accès | utilisateur, rôle (`owner`, `sorter`, `viewer`) |
 | `shoots` | Séance | nom, date |

@@ -17,7 +17,7 @@ Amateur and professional photographers who host their own tools (NAS, mini PC, r
 1. **One photo, one gesture.** Keeping or rejecting a photo moves straight to the next one.
 2. **Everything can be undone.** Rejecting never deletes a file. Deletion is a separate step, with a trash.
 3. **AI suggests, people decide.** Every suggestion gives its reason: "blurry face", "eyes closed".
-4. **Photos stay yours.** Readable folders and standard XMP files: everything remains usable without Revelio.
+4. **Photos stay yours.** Readable folders and standard XMP files: everything remains usable without Marawder.
 5. **You sort previews, not RAW files.** The app never waits for a 60 MB file to load.
 
 ## What v1 contains
@@ -30,10 +30,12 @@ Amateur and professional photographers who host their own tools (NAS, mini PC, r
 | Sorting | Before, during or after upload. Swipe, keyboard, stars, colors, undo, grouped bursts, comparison of 2 to 4 photos |
 | Editing | Exposure, white balance and crop, then JPEG export |
 | AI | Quick check in the app, finer analysis on the server (optional) |
-| Storage | Folders organized by Revelio, existing folders, or both |
+| Storage | Folders organized by Marawder, existing folders, or both |
 | Outputs | XMP for Lightroom and others, clean-up, shared gallery, sending to Immich |
 | Server | From a small server to a mini PC, with each heavy feature enabled according to performance |
-| Web | Server administration and shared galleries; sorting stays in the apps |
+| Web | Account, server administration and shared galleries; sorting stays in the apps |
+| Notifications | Card safe to format, upload stuck, AI finished, export ready |
+| Backups | Automatic nightly copy of the database; photos through the user's own tool |
 
 ## Not in v1
 
