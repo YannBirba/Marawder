@@ -1,15 +1,17 @@
 # Revelio
 
-Trier ses photos RAW facilement, depuis n'importe quel appareil, sur son propre serveur.
+Sort your RAW photos with ease, from any device, on your own server.
 
-On envoie ses photos depuis un téléphone ou un ordinateur, on garde ou on rejette d'un geste, puis on choisit la suite : Lightroom, rangement, partage ou Immich.
+Send photos from a phone or a computer, keep or reject each one with a single gesture, then choose what happens next: Lightroom, clean-up, sharing or Immich.
 
-**État : cadrage.** Il n'y a pas encore de code.
+**Status: planning.** There is no code yet.
 
-| Document | Contenu |
+| Document | Contents |
 |---|---|
-| [Vision](docs/01-vision.md) | Pour qui, pourquoi, ce que contient la V1 |
-| [Architecture](docs/02-architecture.md) | Serveur, app, envoi, IA, stockage |
-| [Données](docs/03-donnees.md) | Entités, règles, cycle de vie d'une photo |
-| [Plan](docs/04-plan.md) | Étapes jusqu'à la V1 |
-| [Décisions](docs/05-decisions.md) | Choix faits, risques, questions ouvertes |
+| [Vision](docs/01-vision.md) | Who it is for, why, and what v1 contains |
+| [Architecture](docs/02-architecture.md) | Server, app, upload, AI, storage |
+| [Data](docs/03-data.md) | Entities, rules, life cycle of a photo |
+| [Roadmap](docs/04-roadmap.md) | Steps to v1 |
+| [Decisions](docs/05-decisions.md) | Choices made, risks, open questions |
+
+🇫🇷 [Documentation en français](docs/fr/README.md)

@@ -4,11 +4,12 @@ Toutes les fonctions choisies sont dans la V1. L'ordre suit deux règles : lever
 
 ## Étape 0 : lever les risques
 
-De petits prototypes jetables, à tester sur de vrais appareils. Android, Windows et Linux sont testables dès maintenant. iOS et macOS demandent un Mac et un iPhone, qui manquent aujourd'hui (voir les [risques](05-decisions.md#risques)).
+De petits prototypes jetables, à tester sur de vrais appareils Android, Windows et Linux.
 
-- [ ] Envoyer 200 RAW en arrière-plan, écran éteint, sur iOS et Android
-- [ ] Lire une carte SD en USB-C sur iOS et Android
-- [ ] Extraire les aperçus de 500 RAW dans l'app avec LibRaw, sur les 5 plateformes, directement depuis une carte. **Point le plus important :** le tri avant envoi et les petits serveurs en dépendent
+- [ ] Envoyer 200 RAW en arrière-plan, écran éteint, sur Android
+- [ ] Lire une carte SD en USB-C sur Android
+- [ ] Réunir des fichiers de test CR2, CR3, NEF, ARW et DNG de téléphone, avec le droit de les publier
+- [ ] Extraire les aperçus de 500 RAW dans l'app avec LibRaw, sur Android, Windows et Linux, directement depuis une carte. **Point le plus important :** le tri avant envoi et les petits serveurs en dépendent
 - [ ] Mesurer le serveur sur plusieurs machines pour fixer les seuils : mémoire au repos, développement d'un RAW, analyse d'un aperçu
 - [ ] Faire défiler 500 aperçus au swipe sans saccade sur un téléphone moyen
 - [ ] Relire nos XMP dans Lightroom Classic, Capture One et darktable, y compris pour un DNG
@@ -22,7 +23,8 @@ De petits prototypes jetables, à tester sur de vrais appareils. Android, Window
 - [ ] Lecture d'une carte, d'un dossier et de la photothèque du téléphone, aperçus dans l'app
 - [ ] Bibliothèque gérée, envoi des aperçus puis des RAW
 - [ ] Choix « tout envoyer » ou « seulement les photos gardées »
-- [ ] Tri au swipe et au clavier, notes, annulation
+- [ ] Tri au swipe et au clavier, étoiles, couleurs, annulation
+- [ ] Interface en anglais et en français
 - [ ] Tri hors ligne et synchronisation
 
 **Fini quand :** une séance de 500 photos est triée depuis la carte, moitié sur téléphone, moitié sur ordinateur, et arrive sans perte sur un serveur de 2 cœurs et 2 Go.
@@ -76,7 +78,16 @@ De petits prototypes jetables, à tester sur de vrais appareils. Android, Window
 
 - [ ] Installation, mise à jour et sauvegarde documentées
 - [ ] Revue de sécurité
-- [ ] Paquets Windows, macOS et Linux, App Store, Google Play
+- [ ] Paquets Windows et Linux, Google Play, APK Android
+- [ ] Documentation en anglais et en français
 - [ ] Test par quelques personnes extérieures
 
 **Fini quand :** quelqu'un qui ne connaît pas le projet l'installe seul avec la documentation.
+
+## Après la V1 : iOS et macOS
+
+- [ ] Compiler l'app pour iOS et macOS à chaque changement, dès que l'intégration continue le permet
+- [ ] Refaire les prototypes de l'étape 0 sur iPhone et Mac
+- [ ] Paquet macOS et App Store
+
+**Commence quand :** un testeur équipé ou du matériel est disponible, avec un compte développeur Apple.

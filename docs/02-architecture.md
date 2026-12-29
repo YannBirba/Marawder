@@ -1,203 +1,211 @@
 # Architecture
 
-## Vue d'ensemble
+## Overview
 
 ```
- App Flutter (iOS, Android, Windows, macOS, Linux)
-   base locale SQLite, aperçus, LibRaw
+ Flutter app (Android, Windows, Linux; iOS and macOS later)
+   local SQLite database, previews, LibRaw
         │ HTTPS
         ▼
- Serveur Laravel ───────── PostgreSQL
-   API, administration,      données + file de tâches
-   galeries partagées
+ Laravel server ────────── PostgreSQL
+   API, administration,      data + job queue
+   shared galleries
         │
-        ├── Worker Laravel : métadonnées, aperçus, XMP, retouche, exports
+        ├── Laravel worker: metadata, previews, XMP, editing, exports
         │
-        ├── Vision (Python, optionnel) : analyse des aperçus
+        ├── Vision (Python, optional): preview analysis
         │
-        └── Disque : originaux, XMP, aperçus
+        └── Disk: originals, XMP, previews
 ```
 
-Tout s'installe avec un seul fichier Docker Compose. Sans le conteneur Vision, le reste fonctionne normalement.
+Everything installs from a single Docker Compose file. Without the Vision container, the rest works normally.
 
-**Charge visée :** 1 à 10 utilisateurs, des séances de 500 à 3 000 photos, soit 12 à 180 Go par séance. Le point sensible est le débit disque et réseau, pas le nombre de requêtes.
+**Target load:** 1 to 10 users, shoots of 500 to 3,000 photos, or 12 to 180 GB per shoot. The bottleneck is disk and network throughput, not the number of requests.
 
-## Choix techniques
+## Technical choices
 
-| Brique | Choix | Raison |
+| Part | Choice | Reason |
 |---|---|---|
-| App | Flutter | Une base de code pour les 5 plateformes, gestes et images fluides |
-| Serveur | Laravel | Choix du porteur du projet : API, files de tâches et comptes déjà fournis |
-| Base | PostgreSQL | Contraintes solides et écritures simultanées des workers |
-| File de tâches | Pilote base de données de Laravel | Évite Redis ; largement suffisant pour cette charge |
-| Lecture des RAW | LibRaw | Aperçus intégrés et décodage, sous licence LGPL 2.1 ou CDDL 1.0 |
-| Métadonnées et XMP | ExifTool | Modifie un XMP existant sans perdre les autres champs |
-| Analyse d'image | Python, OpenCV, ONNX Runtime | Outils mûrs ; conteneur isolé, sans accès à la base |
+| App | Flutter | One codebase for all 5 platforms, smooth gestures and images |
+| Server | Laravel | Project owner's choice: API, job queues and accounts are built in |
+| Database | PostgreSQL | Strong constraints and concurrent writes from workers |
+| Job queue | Laravel's database driver | Avoids Redis; more than enough for this load |
+| RAW reading | LibRaw | Embedded previews and decoding, under LGPL 2.1 or CDDL 1.0 |
+| Metadata and XMP | ExifTool | Updates an existing XMP file without losing the other fields |
+| Image analysis | Python, OpenCV, ONNX Runtime | Mature tools; isolated container with no database access |
 
-## Fonctions selon le matériel
+## Features and hardware
 
-L'objectif est de tourner sur le plus petit matériel possible : 2 cœurs 64 bits (x86-64 ou ARM64) et 2 Go de mémoire. Les fonctions légères marchent partout. Chaque fonction lourde a son propre test et son propre interrupteur.
+The goal is to run on the smallest hardware possible: 2 64-bit cores (x86-64 or ARM64) and 2 GB of memory. Light features work everywhere. Each heavy feature has its own test and its own switch.
 
-**Toujours actives :** envoi, tri, rafales, comparaison, XMP, corbeille, galeries, Immich, IA de l'app.
+**Always on:** upload, sorting, bursts, comparison, XMP, trash, galleries, Immich, in-app AI.
 
-**Testées une par une** (seuils à fixer par des mesures à l'étape 0) :
+**Tested one by one** (thresholds to be set from measurements in step 0):
 
-| Fonction | Ce que le test mesure | Recommandée si |
+| Feature | What the test measures | Recommended if |
 |---|---|---|
-| Retouche et export JPEG | Développer un RAW de référence | Moins de 20 s et mémoire suffisante |
-| Analyse des visages | Analyser un aperçu | Moins de 2 s |
-| Yeux fermés, meilleure photo d'une rafale | Analyser un visage | Moins de 1 s, et visages actifs |
-| Tâches en parallèle | Cœurs et mémoire libres | Nombre calculé, 1 au minimum |
+| Editing and JPEG export | Developing a reference RAW file | Under 20 s, with enough memory |
+| Face analysis | Analyzing one preview | Under 2 s |
+| Closed eyes, best photo in a burst | Analyzing one face | Under 1 s, and face analysis is on |
+| Parallel jobs | Free cores and memory | Computed number, at least 1 |
 
-Pour une bibliothèque externe, le test ne bloque rien : il estime la durée de la première indexation.
+For an external library, the test blocks nothing: it estimates how long the first indexing will take.
 
-Chaque interrupteur a trois positions :
+Each switch has three positions:
 
-| Position | Effet |
+| Position | Effect |
 |---|---|
-| Automatique (par défaut) | Suit le résultat du test |
-| Activée | Forcée, avec la durée mesurée affichée |
-| Désactivée | Coupée, même si la machine suffit |
+| Automatic (default) | Follows the test result |
+| On | Forced, with the measured time shown |
+| Off | Disabled, even if the machine is fast enough |
 
-- Le test tourne au premier démarrage, et à la demande après un changement de matériel.
-- Une fonction coupée reste visible dans l'app, avec la raison.
-- Forcer une fonction ne doit pas faire tomber le reste : les tâches lourdes ont une limite de mémoire et passent après l'envoi et le tri.
+- The test runs on first start, and on demand after a hardware change.
+- A disabled feature stays visible in the app, with the reason.
+- Forcing a feature must not bring down the rest: heavy jobs have a memory limit and run after upload and sorting.
 
-Un petit serveur est réaliste parce que l'app prépare elle-même les aperçus. Le serveur ne les calcule que pour les bibliothèques externes.
+A small server is realistic because the app prepares the previews itself. The server only computes them for external libraries.
 
-## Administration web
+## Web administration
 
-Une page web servie par Laravel, réservée aux administrateurs. Le tri n'y est pas possible.
+A web page served by Laravel, for administrators only. It does not offer sorting.
 
-- Première installation et création du compte administrateur
-- Comptes, invitations et appareils connectés
-- Bibliothèques et leurs droits d'écriture
-- Interrupteurs des fonctions et test de performances
-- État du serveur : espace disque, tâches en attente, échecs avec bouton « Réessayer »
+- First installation and creation of the administrator account
+- Accounts, invitations and connected devices
+- Libraries and their write permissions
+- Feature switches and performance test
+- Server status: disk space, pending jobs, failures with a "Retry" button
 
-## Envoi des photos
+## Uploading photos
 
-1. L'app lit les fichiers, en extrait les aperçus et calcule leur empreinte SHA-256. **Le tri peut commencer.**
-2. Elle annonce les photos au serveur, qui répond lesquelles il possède déjà.
-3. Elle envoie d'abord les aperçus, légers. Les autres appareils peuvent alors trier aussi.
-4. Elle envoie ensuite les RAW, chacun dans **une seule requête**, plusieurs en parallèle.
-5. Le serveur vérifie l'empreinte, puis déplace le fichier à sa place définitive d'un coup.
+1. The app reads the files, extracts their previews and computes their SHA-256 hash. **Sorting can start.**
+2. It announces the photos to the server, which answers with the ones it already has.
+3. It sends the lightweight previews first. Other devices can then sort too.
+4. It then sends the RAW files, each in **a single request**, several in parallel.
+5. The server checks the hash, then moves the file to its final location in one step.
 
-**Que faut-il envoyer ?** C'est un réglage, modifiable à chaque import :
+**What should be sent?** This is a setting that can be changed for each import:
 
-| Mode | Comportement |
+| Mode | Behavior |
 |---|---|
-| Tout envoyer (par défaut) | Les RAW partent tout de suite, même les rejets |
-| Seulement les photos gardées | Un RAW part dès que la photo est gardée ; les rejets restent sur la carte |
+| Send everything (default) | RAW files leave right away, rejected ones included |
+| Kept photos only | A RAW file leaves once the photo is kept; rejected ones stay on the card |
 
-Avec le second mode, une photo rejetée ou non triée **n'existe que sur la carte**. L'app affiche donc leur nombre à la fin et prévient de ne pas formater la carte trop tôt. Revelio n'efface jamais rien sur une carte.
+In the second mode, a rejected or undecided photo **exists only on the card**. The app therefore shows how many there are at the end, and warns against formatting the card too early. Revelio never deletes anything from a card.
 
-**Pourquoi pas d'envoi découpé (tus) ?** Un RAW pèse 25 à 60 Mo : une coupure fait perdre au pire un fichier par envoi en cours, pas la séance. Sur iOS, un envoi découpé peut en plus se mettre en pause quand l'app passe en arrière-plan ([retour d'un développeur](https://github.com/tus/TUSKit/issues/193)). La reprise se fait donc au niveau du lot.
+**Why not chunked upload (tus)?** A RAW file is 25 to 60 MB: a dropped connection loses at worst one file per upload in progress, not the whole shoot. Later, on iOS, a chunked upload could also pause when the app goes to the background ([one developer's report](https://github.com/tus/TUSKit/issues/193)). Resuming therefore happens at batch level.
 
-**Arrière-plan :** le paquet [background_downloader](https://pub.dev/documentation/background_downloader/latest/) confie l'envoi au système et couvre les 5 plateformes. Le système peut l'interrompre sans prévenir, donc l'app compare sa liste à celle du serveur à chaque ouverture.
+**Background upload:** the [background_downloader](https://pub.dev/documentation/background_downloader/latest/) package hands uploads to the operating system and covers all 5 platforms. The system can stop them without warning, so the app compares its list with the server's each time it opens.
 
-**Carte SD sur téléphone :** une carte débranchée devient illisible. L'app propose donc deux modes, avec l'espace nécessaire affiché :
-- **Direct :** la carte reste branchée et l'app ouverte.
-- **Copier d'abord :** copie sur le téléphone, puis envoi en arrière-plan.
+**SD card on a phone:** once unplugged, a card can no longer be read. The app therefore offers two modes and shows the space needed:
+- **Direct:** the card stays plugged in and the app stays open.
+- **Copy first:** copy to the phone, then upload in the background.
 
-## Aperçus
+## RAW formats
 
-| Taille | Usage |
+The app accepts everything LibRaw can read. Five formats are **guaranteed**, meaning tested on every release with real files: CR2, CR3, NEF, ARW and phone DNG. Other brands work without a guarantee, and join the list once someone provides test files.
+
+- A phone DNG may contain a preview that is too small, or none at all. The app must then decode the RAW file, which is slower.
+- "High efficiency" NEF files from recent Nikon cameras need checking: the preview may be readable even if the RAW data is not.
+
+## Previews
+
+| Size | Use |
 |---|---|
-| Environ 400 px | Grille |
-| Environ 2 048 px | Tri plein écran |
-| Taille réelle | Zoom 100 %, chargé à la demande |
+| About 400 px | Grid |
+| About 2,048 px | Full-screen sorting |
+| Full size | 100% zoom, loaded on demand |
 
-L'app, ou le serveur pour une bibliothèque externe, utilise le JPEG intégré au RAW. S'il est absent ou trop petit, LibRaw décode le fichier. L'app charge à l'avance les 20 photos suivantes.
+The app, or the server for an external library, uses the JPEG embedded in the RAW file. If it is missing or too small, LibRaw decodes the file. The app loads the next 20 photos ahead of time.
 
-## Tri hors ligne et synchronisation
+## Offline sorting and sync
 
-- Chaque décision est enregistrée sur l'appareil, puis envoyée dès que possible.
-- L'app demande au serveur « tout ce qui a changé depuis ma dernière version ».
-- Si deux appareils ont décidé pour la même photo, la décision la plus récente l'emporte. Une heure située dans le futur est ramenée à celle du serveur.
+- Each decision is saved on the device, then sent as soon as possible.
+- The app asks the server for "everything that changed since my last version".
+- If two devices decided on the same photo, the most recent decision wins. A time set in the future is brought back to the server's time.
 
-Ce choix simple est acceptable, car aucune décision ne supprime de fichier.
+This simple rule is acceptable because no decision ever deletes a file.
 
-## IA
+## AI
 
-| Où | Quoi | Quand |
+| Where | What | When |
 |---|---|---|
-| App | Netteté et exposition, par calcul simple sur l'aperçu | Dès la lecture de la carte |
-| Serveur, si la fonction est active | Visages, netteté des visages, yeux fermés, meilleure photo d'une rafale | Dès l'arrivée des aperçus, en tâche de fond |
+| App | Sharpness and exposure, simple computation on the preview | As soon as the card is read |
+| Server, if the feature is on | Faces, face sharpness, closed eyes, best photo in a burst | When previews arrive, in the background |
 
-- Si les deux résultats existent, celui du serveur est affiché.
-- Une suggestion ne modifie jamais une décision.
-- Chaque résultat garde la version du modèle, pour pouvoir relancer l'analyse après une mise à jour.
-- Détection des visages : [YuNet](https://huggingface.co/opencv/face_detection_yunet), petit modèle sous licence MIT qui tourne sur processeur.
-- Yeux fermés : **modèle à trouver**. Aucun candidat sous licence libre n'est encore validé.
+- If both results exist, the server's is shown.
+- A suggestion never changes a decision.
+- Each result keeps the model version, so the analysis can be run again after an update.
+- Face detection: [YuNet](https://huggingface.co/opencv/face_detection_yunet), a small MIT-licensed model that runs on the CPU.
+- Closed eyes: **model to be found**. No candidate under a free license has been validated yet.
 
-Les photos ne quittent jamais le serveur de l'utilisateur pour être analysées.
+Photos never leave the user's own server to be analyzed.
 
-## Retouche
+## Editing
 
-Trois réglages : exposition, balance des blancs, recadrage (avec redressement).
+Three settings: exposure, white balance, crop (with straightening).
 
-- Le RAW n'est jamais modifié. Les réglages sont enregistrés à part et réversibles.
-- L'app montre un rendu approché sur l'aperçu, donc immédiat.
-- Le serveur développe le RAW avec LibRaw pour l'export JPEG, une photo à la fois. Le RAW doit donc avoir été envoyé.
-- Le résultat final peut différer légèrement du rendu approché. L'app montre le JPEG final avant tout partage.
-- Les réglages ne sont pas écrits dans le XMP : chaque logiciel les interprète à sa façon.
+- The RAW file is never modified. Settings are stored separately and can be reverted.
+- The app shows an approximate, immediate rendering on the preview.
+- The server develops the RAW file with LibRaw for JPEG export, one photo at a time. The RAW file must therefore have been uploaded.
+- The final result may differ slightly from the approximate rendering. The app shows the final JPEG before any sharing.
+- Settings are not written to XMP: each program interprets them in its own way.
 
-## Stockage
+## Storage
 
-Les quatre options demandées se ramènent à deux types de bibliothèque et une sortie. Un serveur peut avoir plusieurs bibliothèques, donc « les deux » ne demande rien de plus.
+The four options requested come down to two kinds of library and one output. A server can have several libraries, so "both" needs nothing extra.
 
-| Option | Dans Revelio |
+| Option | In Revelio |
 |---|---|
-| Dossiers rangés | Bibliothèque **gérée** : `2026/2026-12-29 Mariage/IMG_1234.CR3` |
-| Dossiers existants | Bibliothèque **externe** : indexée sur place, jamais réorganisée |
-| Les deux | Une bibliothèque de chaque type |
-| Immich | Une **sortie** : les photos gardées partent vers Immich |
+| Organized folders | **Managed** library: `2026/2026-12-29 Wedding/IMG_1234.CR3` |
+| Existing folders | **External** library: indexed in place, never reorganized |
+| Both | One library of each kind |
+| Immich | An **output**: kept photos are sent to Immich |
 
-Une bibliothèque externe est en lecture seule par défaut. Écrire des XMP et supprimer des fichiers sont deux autorisations distinctes.
+An external library is read-only by default. Writing XMP files and deleting files are two separate permissions.
 
-## Sorties
+## Outputs
 
-**XMP.** Écrit note, libellé et rejet à côté du RAW. Les logiciels ne suivent pas tous les mêmes règles :
-- Le nom du fichier varie : `IMG_1234.xmp` (Adobe) ou `IMG_1234.CR3.xmp` (darktable). C'est un réglage de la bibliothèque.
-- Beaucoup de logiciels lisent la note `-1` comme un rejet, mais [pas Capture One ni DxO](https://forum.dxo.com/t/like-unlike-flags-in-dxo-pl-are-they-written-to-xmp-files/35353).
-- Lightroom Classic a des champs de drapeau dans le XMP [depuis la version 13.2](https://exiftool.org/forum/index.php?msg=85176).
-- Un DNG, dont le ProRAW, contient souvent ses propres métadonnées. La prise en compte d'un XMP séparé est à tester.
+**XMP.** Writes stars, color and rejection next to the RAW file. Programs do not all follow the same rules:
+- The file name varies: `IMG_1234.xmp` (Adobe) or `IMG_1234.CR3.xmp` (darktable). This is a library setting.
+- Many programs read a rating of `-1` as a rejection, but [not Capture One or DxO](https://forum.dxo.com/t/like-unlike-flags-in-dxo-pl-are-they-written-to-xmp-files/35353).
+- Lightroom Classic has flag fields in XMP [since version 13.2](https://exiftool.org/forum/index.php?msg=85176).
+- Color is stored as text ("Red", "Rouge") that depends on the program's language. The text written is a library setting.
+- A DNG file, ProRAW included, often holds its own metadata. Whether a separate XMP file is taken into account needs testing.
 
-Un XMP existant est complété, jamais remplacé.
+An existing XMP file is completed, never replaced.
 
-**Nettoyage.** Les rejets vont à la corbeille, puis sont effacés après un délai réglable. L'app affiche le nombre de fichiers et la place libérée avant de confirmer.
+**Clean-up.** Rejected photos go to the trash, then are deleted after an adjustable delay. The app shows the number of files and the space freed before confirming.
 
-**Galerie partagée.** Page web en lecture seule, avec lien secret, date d'expiration et mot de passe facultatif. Elle montre des JPEG, jamais les RAW.
+**Shared gallery.** A read-only web page with a secret link, an expiry date and an optional password. It shows JPEG files, never the RAW files.
 
-**Immich.** Envoi par l'API avec le XMP. Cette API a déjà changé entre versions : les versions testées seront indiquées.
+**Immich.** Sent through the API along with the XMP file. This API has already changed between versions, so tested versions will be listed.
 
-## Accès et sécurité
+## Access and security
 
-- Le premier compte créé est administrateur. Il invite les autres, sans inscription publique.
-- Chaque appareil a son propre jeton, révocable (Laravel Sanctum). L'administration web utilise une session classique.
-- Rôles par bibliothèque : **propriétaire** (réglages, suppression), **trieur** (envoi, décisions), **lecteur**.
-- Chaque accès à une photo, un aperçu ou un export vérifie l'appartenance à la bibliothèque.
-- Les chemins de fichiers sont toujours calculés par le serveur, jamais repris de l'app.
-- Un RAW est un fichier non fiable : les décodeurs tournent sans droits élevés, avec limites de temps et de mémoire.
-- HTTPS est obligatoire hors réseau local.
+- The first account created is an administrator. They invite the others; there is no public sign-up.
+- Each device has its own revocable token (Laravel Sanctum). The web administration uses a regular session.
+- Roles per library: **owner** (settings, deletion), **sorter** (upload, decisions), **viewer**.
+- Every access to a photo, preview or export checks library membership.
+- File paths are always computed by the server, never taken from the app.
+- A RAW file is untrusted input: decoders run without elevated rights, with time and memory limits.
+- HTTPS is required outside the local network.
 
-## Quand ça se passe mal
+## When things go wrong
 
-| Situation | Comportement |
+| Situation | Behavior |
 |---|---|
-| Coupure pendant l'envoi | Le fichier incomplet est jeté, puis renvoyé |
-| Même fichier envoyé deux fois | Même identifiant et même empreinte : le serveur répond « déjà reçu » |
-| Fichier corrompu | Refus avec un message clair ; l'app le signale et continue |
-| RAW non reconnu | Conservé et marqué « aperçu impossible », jamais perdu |
-| Disque presque plein | Les envois sont refusés avant de saturer le disque |
-| Tâche exécutée deux fois | Même résultat ; une seule tâche par photo et par type |
-| Export interrompu | Reprise photo par photo |
-| Fichier modifié hors de Revelio | Détecté au scan suivant ; un fichier absent est signalé, sa décision conservée |
-| Vision arrêté | Tri normal, sans suggestions du serveur |
+| Connection lost during upload | The incomplete file is discarded, then sent again |
+| Same file sent twice | Same identifier and same hash: the server answers "already received" |
+| Corrupted file | Refused with a clear message; the app reports it and carries on |
+| Unrecognized RAW file | Kept and marked "no preview available", never lost |
+| Disk almost full | Uploads are refused before the disk fills up |
+| Job run twice | Same result; only one job per photo and per type |
+| Export interrupted | Resumes photo by photo |
+| File changed outside Revelio | Detected on the next scan; a missing file is reported and its decision kept |
+| Vision stopped | Sorting works normally, without server suggestions |
 
-## Suivi
+## Monitoring
 
-- Page « État du serveur » dans l'administration web.
-- Journaux en JSON, avec un identifiant qui relie la requête à ses tâches.
-- `/health` vérifie la base, l'écriture sur le disque et l'âge de la plus vieille tâche en attente.
+- "Server status" page in the web administration.
+- JSON logs, with an identifier linking a request to its jobs.
+- `/health` checks the database, disk writes and the age of the oldest pending job.

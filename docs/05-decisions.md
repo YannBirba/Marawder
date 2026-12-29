@@ -1,76 +1,86 @@
-# Décisions
+# Decisions
 
-## Prises
+## Made
 
-| Date | Décision | Raison |
+| Date | Decision | Reason |
 |---|---|---|
-| 2026-12-29 | Open source et auto-hébergé | Choix du projet |
-| 2026-12-29 | Tri sur toutes les plateformes | Choix du projet |
-| 2026-12-29 | Serveur en Laravel | Choix du projet |
-| 2026-12-29 | App en Flutter | Une base de code pour les 5 plateformes |
-| 2026-12-29 | Pas de Blood pour l'instant | Voir ci-dessous |
-| 2026-12-29 | Toutes les fonctions dans la V1 | Choix du projet ; livrées par étapes |
-| 2026-12-29 | IA dans l'app et sur le serveur | Contrôle rapide d'un côté, analyse fine de l'autre |
-| 2026-12-29 | Retouche de base dans la V1 | Exposition, balance des blancs, recadrage, export JPEG |
-| 2026-12-29 | Tri possible avant l'envoi | Gain de temps ; envoi des seules photos gardées en option |
-| 2026-12-29 | Serveur AGPL-3.0, app MIT | Serveur protégé d'une reprise fermée, app simple à publier sur les stores |
-| 2026-12-29 | Viser le plus petit serveur possible | Toucher un maximum d'auto-hébergeurs |
-| 2026-12-29 | Fonctions lourdes activées une par une | Plus précis que des niveaux ; chaque fonction a son test et son interrupteur |
-| 2026-12-29 | Web limité à l'administration et aux galeries | Le tri reste dans les apps |
+| 2026-12-29 | Open source and self-hosted | Project choice |
+| 2026-12-29 | Sorting on every platform | Project choice |
+| 2026-12-29 | Laravel server | Project choice |
+| 2026-12-29 | Flutter app | One codebase for all 5 platforms |
+| 2026-12-29 | No Blood for now | See below |
+| 2026-12-29 | Every feature in v1 | Project choice; delivered in steps |
+| 2026-12-29 | AI in the app and on the server | Quick check on one side, fine analysis on the other |
+| 2026-12-29 | Basic editing in v1 | Exposure, white balance, crop, JPEG export |
+| 2026-12-29 | Sorting possible before upload | Saves time; sending kept photos only is an option |
+| 2026-12-29 | Server under AGPL-3.0, app under MIT | Server protected from closed reuse, app easy to publish on stores |
+| 2026-12-29 | Aim for the smallest server possible | Reach as many self-hosters as possible |
+| 2026-12-29 | Heavy features enabled one by one | Each feature has its own test and switch |
+| 2026-12-29 | Web limited to administration and galleries | Sorting stays in the apps |
+| 2026-12-29 | v1 on Android, Windows and Linux | The only platforms that can be tested today; iOS and macOS later |
+| 2026-12-29 | All RAW formats, five guaranteed | CR2, CR3, NEF, ARW and phone DNG tested on every release |
+| 2026-12-29 | Verdict, stars and colors always available | Project choice, as in Lightroom |
+| 2026-12-29 | Repository in English | Interface and documentation also in French |
 
-### Ce que la double licence implique
+### What the dual license implies
 
-- Un seul dépôt, avec `server/` et `vision/` sous AGPL-3.0, et `app/` sous MIT. Chaque dossier a son fichier `LICENSE`.
-- Aucun code du serveur ne doit être copié dans l'app. Les deux ne partagent que la description de l'API, placée sous MIT.
-- LibRaw est inclus dans l'app. Ses deux licences, LGPL 2.1 et CDDL 1.0, sont au choix : à examiner pour iOS avant l'étape 1.
+- A single repository, with `server/` and `vision/` under AGPL-3.0 and `app/` under MIT. Each folder has its own `LICENSE` file.
+- No server code may be copied into the app. The two only share the API description, placed under MIT.
+- LibRaw ships inside the app. Either of its two licenses, LGPL 2.1 or CDDL 1.0, can be chosen: to be reviewed for the App Store before moving to iOS.
 
-### Pourquoi pas Blood
+### Why not Blood
 
-[Blood](https://github.com/anomalyco/blood) est un langage publié en décembre 2026. Il se dit « early pre-alpha », sans compatibilité garantie avant la version 1.0, avec un chiffrement TLS non audité à ne pas utiliser en production. [Blood Native](https://github.com/erkamyaman/blood-native) ne vise qu'iOS et Android, et [Laravel Blood](https://laravelblood.com/) n'est pas encore installable. Aucun décodeur RAW n'a été trouvé.
+[Blood](https://github.com/anomalyco/blood) is a language released in December 2026. It describes itself as "early pre-alpha", with no compatibility guarantee before version 1.0 and an unaudited TLS implementation not meant for production. [Blood Native](https://github.com/erkamyaman/blood-native) only targets iOS and Android, and [Laravel Blood](https://laravelblood.com/) cannot be installed yet. No RAW decoder was found.
 
-**À réexaminer** à la sortie de Blood 1.0.
+**To be reconsidered** when Blood 1.0 is released.
 
-## Proposées, à valider
+### Languages
 
-Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'une demande explicite.
+Code, commits, issues and reference documentation are in English. `docs/fr/` holds the French version, updated in the same change. If they differ, English prevails.
 
-| Sujet | Proposition |
+## Proposed, to be confirmed
+
+These choices are part of the plan, but come from writing it rather than from an explicit request.
+
+| Topic | Proposal |
 |---|---|
-| Base de données | PostgreSQL seul, sans Redis |
-| Envoi | Une requête par fichier, sans découpage |
-| Décision | Une par photo, commune à la bibliothèque |
-| Conflit entre appareils | La décision la plus récente l'emporte |
-| Bibliothèque externe | Lecture seule par défaut |
-| Conteneur Vision | En Python, optionnel |
-| Seuils des fonctions lourdes | Retouche 20 s, visages 2 s, yeux 1 s : hypothèses à mesurer |
-| Mode d'envoi par défaut | Tout envoyer |
-| Retouches et XMP | Réglages non écrits dans le XMP |
+| Database | PostgreSQL alone, without Redis |
+| Upload | One request per file, no chunking |
+| Decision | One per photo, shared across the library |
+| Conflict between devices | The most recent decision wins |
+| External library | Read-only by default |
+| Vision container | In Python, optional |
+| Heavy feature thresholds | Editing 20 s, faces 2 s, eyes 1 s: assumptions to measure |
+| Default upload mode | Send everything |
+| Automatic advance | After keep or reject, not after stars or color |
+| Star on an undecided photo | The photo is kept |
+| Edits and XMP | Settings not written to XMP |
 
-## Risques
+## Risks
 
-| Risque | Effet | Réponse |
+| Risk | Effect | Response |
 |---|---|---|
-| V1 très large | Sortie tardive | Étapes utilisables une par une |
-| Envoi en arrière-plan limité par iOS | Envois lents ou interrompus | Prototype à l'étape 0, mode « app ouverte » en repli |
-| Carte plus grosse que l'espace libre du téléphone | Copie préalable impossible | Mode direct, carte branchée |
-| LibRaw à compiler pour 5 plateformes | Pas de tri avant envoi, serveur plus sollicité | Premier prototype de l'étape 0. Repli : aperçus extraits par le serveur |
-| Photos rejetées restées sur la carte seulement | Perte si la carte est formatée | Tout envoyer par défaut, compte affiché et avertissement |
-| Rendu final différent du rendu dans l'app | Mauvaise surprise au partage | JPEG final montré avant partage |
-| Minimum de 2 cœurs et 2 Go trop optimiste | Serveur lent ou saturé | Mesures à l'étape 0 avant toute annonce |
-| Ni Mac ni iPhone pour tester | iOS et macOS non vérifiés, dont l'envoi en arrière-plan | À trancher : testeurs, matériel ou sortie décalée |
-| Aucun bon modèle « yeux fermés » libre | Fonction absente | Entraîner un petit modèle ou reporter |
-| XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
-| Boîtier trop récent pour LibRaw | Pas d'aperçu | Fichier conservé, mise à jour de LibRaw |
-| Limite de taille d'un proxy ou d'un tunnel | Gros RAW refusés | Limites courantes à vérifier et à documenter |
-| Suggestions d'IA peu fiables | Perte de confiance | Mesure des erreurs, désactivation simple |
+| Very broad v1 | Late release | Steps that are usable one by one |
+| Background upload limited by Android | Slow or interrupted uploads | Prototype in step 0, "app open" mode as fallback |
+| Card larger than the phone's free space | Copying first is impossible | Direct mode, card plugged in |
+| LibRaw must be built for each platform | No sorting before upload, more work for the server | First prototype of step 0. Fallback: previews extracted by the server |
+| Rejected photos left only on the card | Lost if the card is formatted | Send everything by default, count shown and warning |
+| Final rendering differs from the in-app one | Unpleasant surprise when sharing | Final JPEG shown before sharing |
+| 2 cores and 2 GB is too optimistic | Slow or overloaded server | Measurements in step 0 before any announcement |
+| No Apple hardware during v1 | Unpleasant surprises when moving to iOS and macOS | Avoid platform-specific code, build early for Apple |
+| "High efficiency" NEF files not decoded | No editing for some recent Nikon cameras | Check in step 0; sorting still possible with the preview |
+| Sorting screen too crowded | Sorting is no longer "super easy" | Mockup to try on a phone before step 1 |
+| No good free "closed eyes" model | Missing feature | Train a small model or postpone |
+| XMP read differently by each program | Sorting lost on export | Real tests and a setting per program |
+| Camera too recent for LibRaw | No preview | File kept, LibRaw updated |
+| Size limit on a proxy or tunnel | Large RAW files refused | Common limits to check and document |
+| Unreliable AI suggestions | Loss of trust | Errors measured, easy to turn off |
 
-## Questions ouvertes
+## Open questions
 
-1. **iOS et macOS :** comment les tester sans Mac ni iPhone ?
-2. **Boîtiers de test :** quelles marques et quels formats RAW en priorité ?
-3. **Nom :** un éditeur RAW pour Mac s'appelle déjà [RevelRaw](https://alternativeto.net/software/revelraw/about/). Garde-t-on Revelio ?
-4. **Langues :** documentation et interface en français, en anglais ou les deux ?
+1. **Name:** a RAW editor for Mac is already called [RevelRaw](https://alternativeto.net/software/revelraw/about/). Do we keep Revelio?
+2. **Test files:** which camera does the project owner use, so we can start with its files?
 
-## À vérifier
+## To check
 
-- Une recherche rapide n'a trouvé aucun outil de tri RAW open source et auto-hébergé. Une recherche plus poussée reste à faire avant de l'affirmer publiquement.
+- A quick search found no open source, self-hosted RAW sorting tool. A deeper search is needed before claiming so publicly.

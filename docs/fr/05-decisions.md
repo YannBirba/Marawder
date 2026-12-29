@@ -1,0 +1,86 @@
+# Décisions
+
+## Prises
+
+| Date | Décision | Raison |
+|---|---|---|
+| 2026-12-29 | Open source et auto-hébergé | Choix du projet |
+| 2026-12-29 | Tri sur toutes les plateformes | Choix du projet |
+| 2026-12-29 | Serveur en Laravel | Choix du projet |
+| 2026-12-29 | App en Flutter | Une base de code pour les 5 plateformes |
+| 2026-12-29 | Pas de Blood pour l'instant | Voir ci-dessous |
+| 2026-12-29 | Toutes les fonctions dans la V1 | Choix du projet ; livrées par étapes |
+| 2026-12-29 | IA dans l'app et sur le serveur | Contrôle rapide d'un côté, analyse fine de l'autre |
+| 2026-12-29 | Retouche de base dans la V1 | Exposition, balance des blancs, recadrage, export JPEG |
+| 2026-12-29 | Tri possible avant l'envoi | Gain de temps ; envoi des seules photos gardées en option |
+| 2026-12-29 | Serveur AGPL-3.0, app MIT | Serveur protégé d'une reprise fermée, app simple à publier sur les stores |
+| 2026-12-29 | Viser le plus petit serveur possible | Toucher un maximum d'auto-hébergeurs |
+| 2026-12-29 | Fonctions lourdes activées une par une | Plus précis que des niveaux ; chaque fonction a son test et son interrupteur |
+| 2026-12-29 | Web limité à l'administration et aux galeries | Le tri reste dans les apps |
+| 2026-12-29 | V1 sur Android, Windows et Linux | Les seules plateformes testables aujourd'hui ; iOS et macOS ensuite |
+| 2026-12-29 | Tous les formats RAW, cinq garantis | CR2, CR3, NEF, ARW et DNG de téléphone testés à chaque version |
+| 2026-12-29 | Verdict, étoiles et couleurs toujours disponibles | Choix du projet, comme dans Lightroom |
+| 2026-12-29 | Dépôt en anglais | Interface et documentation aussi en français |
+
+### Ce que la double licence implique
+
+- Un seul dépôt, avec `server/` et `vision/` sous AGPL-3.0, et `app/` sous MIT. Chaque dossier a son fichier `LICENSE`.
+- Aucun code du serveur ne doit être copié dans l'app. Les deux ne partagent que la description de l'API, placée sous MIT.
+- LibRaw est inclus dans l'app. Ses deux licences, LGPL 2.1 et CDDL 1.0, sont au choix : à examiner pour l'App Store avant le passage à iOS.
+
+### Pourquoi pas Blood
+
+[Blood](https://github.com/anomalyco/blood) est un langage publié en décembre 2026. Il se dit « early pre-alpha », sans compatibilité garantie avant la version 1.0, avec un chiffrement TLS non audité à ne pas utiliser en production. [Blood Native](https://github.com/erkamyaman/blood-native) ne vise qu'iOS et Android, et [Laravel Blood](https://laravelblood.com/) n'est pas encore installable. Aucun décodeur RAW n'a été trouvé.
+
+**À réexaminer** à la sortie de Blood 1.0.
+
+### Langues
+
+Code, commits, tickets et documentation de référence sont en anglais. `docs/fr/` contient la version française, mise à jour dans le même changement. En cas d'écart, l'anglais fait foi.
+
+## Proposées, à valider
+
+Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'une demande explicite.
+
+| Sujet | Proposition |
+|---|---|
+| Base de données | PostgreSQL seul, sans Redis |
+| Envoi | Une requête par fichier, sans découpage |
+| Décision | Une par photo, commune à la bibliothèque |
+| Conflit entre appareils | La décision la plus récente l'emporte |
+| Bibliothèque externe | Lecture seule par défaut |
+| Conteneur Vision | En Python, optionnel |
+| Seuils des fonctions lourdes | Retouche 20 s, visages 2 s, yeux 1 s : hypothèses à mesurer |
+| Mode d'envoi par défaut | Tout envoyer |
+| Avancer automatiquement | Après garder ou rejeter, pas après étoiles ou couleur |
+| Étoile sur une photo non triée | La photo est gardée |
+| Retouches et XMP | Réglages non écrits dans le XMP |
+
+## Risques
+
+| Risque | Effet | Réponse |
+|---|---|---|
+| V1 très large | Sortie tardive | Étapes utilisables une par une |
+| Envoi en arrière-plan limité par Android | Envois lents ou interrompus | Prototype à l'étape 0, mode « app ouverte » en repli |
+| Carte plus grosse que l'espace libre du téléphone | Copie préalable impossible | Mode direct, carte branchée |
+| LibRaw à compiler pour chaque plateforme | Pas de tri avant envoi, serveur plus sollicité | Premier prototype de l'étape 0. Repli : aperçus extraits par le serveur |
+| Photos rejetées restées sur la carte seulement | Perte si la carte est formatée | Tout envoyer par défaut, compte affiché et avertissement |
+| Rendu final différent du rendu dans l'app | Mauvaise surprise au partage | JPEG final montré avant partage |
+| Minimum de 2 cœurs et 2 Go trop optimiste | Serveur lent ou saturé | Mesures à l'étape 0 avant toute annonce |
+| Pas de matériel Apple pendant la V1 | Mauvaises surprises lors du passage à iOS et macOS | Éviter le code propre à une plateforme, compiler tôt pour Apple |
+| NEF « haute efficacité » non décodés | Pas de retouche pour certains Nikon récents | À vérifier à l'étape 0 ; tri possible avec l'aperçu |
+| Écran de tri trop chargé | Le tri n'est plus « super facile » | Maquette à essayer sur téléphone avant l'étape 1 |
+| Aucun bon modèle « yeux fermés » libre | Fonction absente | Entraîner un petit modèle ou reporter |
+| XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
+| Boîtier trop récent pour LibRaw | Pas d'aperçu | Fichier conservé, mise à jour de LibRaw |
+| Limite de taille d'un proxy ou d'un tunnel | Gros RAW refusés | Limites courantes à vérifier et à documenter |
+| Suggestions d'IA peu fiables | Perte de confiance | Mesure des erreurs, désactivation simple |
+
+## Questions ouvertes
+
+1. **Nom :** un éditeur RAW pour Mac s'appelle déjà [RevelRaw](https://alternativeto.net/software/revelraw/about/). Garde-t-on Revelio ?
+2. **Fichiers de test :** quel boîtier utilises-tu, pour commencer par ses fichiers ?
+
+## À vérifier
+
+- Une recherche rapide n'a trouvé aucun outil de tri RAW open source et auto-hébergé. Une recherche plus poussée reste à faire avant de l'affirmer publiquement.

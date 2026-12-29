@@ -1,61 +1,70 @@
 # Vision
 
-## Le problème
+## The problem
 
-Une séance photo produit des centaines, parfois des milliers de RAW de 25 à 60 Mo. Les trier demande aujourd'hui un ordinateur, un logiciel lourd et du temps. Sur téléphone, c'est quasiment impossible.
+A photo shoot produces hundreds, sometimes thousands, of RAW files of 25 to 60 MB each. Sorting them today takes a computer, heavy software and time. On a phone it is close to impossible.
 
-## La promesse
+## The promise
 
-Brancher sa carte, trier tout de suite au pouce, finir au clavier sur grand écran. L'envoi se fait pendant ce temps. Le tri est le même partout.
+Plug in your card, start sorting with your thumb right away, finish with the keyboard on a large screen. The upload runs in the meantime. Your sorting is the same everywhere.
 
-## Pour qui
+## Who it is for
 
-Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêmes (NAS, mini-PC, serveur loué). Le projet est open source et chacun installe son serveur.
+Amateur and professional photographers who host their own tools (NAS, mini PC, rented server). The project is open source and everyone installs their own server.
 
-## Principes
+## Principles
 
-1. **Une photo, un geste.** Garder, rejeter ou noter fait passer aussitôt à la suivante.
-2. **Tout s'annule.** Rejeter ne supprime jamais un fichier. La suppression est une étape séparée, avec corbeille.
-3. **L'IA suggère, l'humain décide.** Chaque suggestion donne sa raison : « visage flou », « yeux fermés ».
-4. **Les photos restent à l'utilisateur.** Dossiers lisibles et fichiers XMP standards : tout reste utilisable sans Revelio.
-5. **On trie des aperçus, pas des RAW.** L'app n'attend jamais le chargement d'un fichier de 60 Mo.
+1. **One photo, one gesture.** Keeping or rejecting a photo moves straight to the next one.
+2. **Everything can be undone.** Rejecting never deletes a file. Deletion is a separate step, with a trash.
+3. **AI suggests, people decide.** Every suggestion gives its reason: "blurry face", "eyes closed".
+4. **Photos stay yours.** Readable folders and standard XMP files: everything remains usable without Revelio.
+5. **You sort previews, not RAW files.** The app never waits for a 60 MB file to load.
 
-## Contenu de la V1
+## What v1 contains
 
-| Domaine | Inclus |
+| Area | Included |
 |---|---|
-| Plateformes | iOS, Android, Windows, macOS, Linux |
-| Sources | Carte SD ou boîtier en USB-C, RAW du téléphone, dossier d'un ordinateur |
-| Tri | Avant, pendant ou après l'envoi. Swipe, clavier, notes, annulation, rafales regroupées, comparaison de 2 à 4 photos |
-| Retouche | Exposition, balance des blancs, recadrage, puis export JPEG |
-| IA | Contrôle rapide dans l'app, analyse plus fine sur le serveur (optionnelle) |
-| Stockage | Dossiers rangés par Revelio, dossiers existants, ou les deux |
-| Sorties | XMP pour Lightroom et autres, nettoyage, galerie partagée, envoi vers Immich |
-| Serveur | Du petit serveur au mini-PC, chaque fonction lourde étant activée selon les performances |
-| Web | Administration du serveur et galeries partagées ; le tri reste dans les apps |
+| Platforms | Android, Windows, Linux |
+| RAW formats | Everything LibRaw can read; Canon, Nikon, Sony and phone DNG tested on every release |
+| Sources | SD card or camera over USB-C, phone RAW files, a folder on a computer |
+| Sorting | Before, during or after upload. Swipe, keyboard, stars, colors, undo, grouped bursts, comparison of 2 to 4 photos |
+| Editing | Exposure, white balance and crop, then JPEG export |
+| AI | Quick check in the app, finer analysis on the server (optional) |
+| Storage | Folders organized by Revelio, existing folders, or both |
+| Outputs | XMP for Lightroom and others, clean-up, shared gallery, sending to Immich |
+| Server | From a small server to a mini PC, with each heavy feature enabled according to performance |
+| Web | Server administration and shared galleries; sorting stays in the apps |
 
-## Hors V1
+## Not in v1
 
-- Transfert par le Wi-Fi du boîtier : chaque marque a son protocole.
-- Remplacer Lightroom ou Immich. La retouche se limite à trois réglages, pour partager vite.
-- Tri dans le navigateur.
-- Vidéo.
+- **iOS and macOS.** They follow as soon as testers or hardware are available. The code stays compatible.
+- Transfer over the camera's Wi-Fi: every brand has its own protocol.
+- Replacing Lightroom or Immich. Editing is limited to three settings, for quick sharing.
+- Sorting in the browser.
+- Video.
 
-## L'écran de tri
+## The sorting screen
 
-| Action | Tactile | Clavier |
+| Action | Touch | Keyboard |
 |---|---|---|
-| Garder | Glisser à droite | `P` |
-| Rejeter | Glisser à gauche | `X` |
-| Passer sans décider | Glisser vers le haut | `→` |
-| Revenir | Glisser vers le bas | `←` |
-| Noter | Barre d'étoiles | `0` à `5` |
-| Zoom 100 % | Double appui | `Z` |
-| Comparer | Bouton dans une rafale | `C` |
-| Annuler | Bouton toujours visible | `Ctrl` ou `Cmd` + `Z` |
+| Keep | Swipe right | `P` |
+| Reject | Swipe left | `X` |
+| Skip without deciding | Swipe up | `→` |
+| Go back | Swipe down | `←` |
+| Stars | Bar at the bottom of the screen | `0` to `5` |
+| Color | Bar at the bottom of the screen | `6` to `9` |
+| 100% zoom | Double tap | `Z` |
+| Compare | Button inside a burst | `C` |
+| Undo | Always-visible button | `Ctrl` or `Cmd` + `Z` |
 
-`P`, `X` et les chiffres reprennent les habitudes de Lightroom.
+`P`, `X` and the digits follow Lightroom habits.
 
-Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres en une fois.
+Every kind of judgment is available at all times, with no mode to switch:
 
-**Objectif à mesurer :** la photo suivante s'affiche en moins de 100 ms quand son aperçu est déjà sur l'appareil.
+- **Keep and reject move to the next photo.** Stars and colors do not, so they can be combined before the final gesture.
+- **Giving a star to an undecided photo keeps it.** Undo reverts both.
+- On a phone, stars and colors fit on a single bar that can be hidden.
+
+In a burst, picking the best photo offers to reject all the others at once.
+
+**Target to measure:** the next photo appears in under 100 ms when its preview is already on the device.

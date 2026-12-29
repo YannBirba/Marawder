@@ -17,7 +17,7 @@ utilisateur ──< membre >── bibliothèque ──< séance ──< photo �
 | `shoots` | Séance | nom, date |
 | `photos` | Une prise de vue | séance, rafale, date de prise, boîtier, état |
 | `photo_files` | Fichiers d'une prise | rôle (`raw`, `jpeg`, `xmp`), chemin, taille, SHA-256 |
-| `decisions` | Résultat du tri | verdict, note, libellé, auteur, date, révision |
+| `decisions` | Résultat du tri | verdict, étoiles, couleur, auteur, date, révision |
 | `edits` | Retouche | exposition, température, teinte, cadre, angle |
 | `stacks` | Rafale | séance, photo choisie |
 | `analyses` | Résultat de l'IA | source (`app`, `server`), version du modèle, scores, raisons |
@@ -27,7 +27,7 @@ utilisateur ──< membre >── bibliothèque ──< séance ──< photo �
 
 Une photo peut avoir plusieurs fichiers : beaucoup de boîtiers enregistrent un RAW **et** un JPEG. On trie la prise de vue, pas chaque fichier.
 
-Il y a **une décision par photo**, partagée par les membres de la bibliothèque. Un XMP ne contient qu'une note : des avis séparés par personne ne pourraient pas être exportés.
+Il y a **une décision par photo**, partagée par les membres de la bibliothèque. Un XMP ne contient qu'un jugement : des avis séparés par personne ne pourraient pas être exportés.
 
 ## Règles garanties par la base
 
@@ -36,7 +36,8 @@ Il y a **une décision par photo**, partagée par les membres de la bibliothèqu
 | Un chemin n'apparaît qu'une fois par bibliothèque | `UNIQUE (library_id, path)` |
 | Une seule décision par photo | `photo_id` comme clé primaire de `decisions` |
 | Une seule retouche par photo | `photo_id` comme clé primaire de `edits` |
-| Une note va de 0 à 5 | `CHECK` |
+| Les étoiles vont de 0 à 5 | `CHECK` |
+| Couleur parmi `none`, `red`, `yellow`, `green`, `blue`, `purple` | `CHECK` |
 | Un recadrage reste dans l'image | `CHECK` |
 | Verdict parmi `undecided`, `keep`, `reject` | `CHECK` |
 | Une photo est exportée une fois par export | `UNIQUE (export_id, photo_id)` |
