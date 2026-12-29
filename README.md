@@ -4,7 +4,7 @@
 
 🇫🇷 [Lire en français](docs/fr/README.md)
 
-> **Status: planning.** There is no code and nothing to install yet. The plan is written, and feedback is welcome.
+> **Status: early prototypes.** There is nothing to install yet. The riskiest parts of the plan are being tried first: see the [results so far](docs/06-step0-results.md).
 
 A photo shoot means hundreds of heavy RAW files, and sorting them usually takes a computer and a lot of patience. Marawder lets you plug in your card, start sorting right away with a swipe, and finish on another device while the files upload to your server.
 
@@ -41,6 +41,7 @@ Flutter for the apps, Laravel and PostgreSQL for the server, LibRaw to read RAW 
 | [Data](docs/03-data.md) | Entities, rules, life cycle of a photo |
 | [Roadmap](docs/04-roadmap.md) | Steps to v1 |
 | [Decisions](docs/05-decisions.md) | Choices made, risks, open questions |
+| [Step 0 results](docs/06-step0-results.md) | What the first prototypes have shown |
 
 ## Contributing
 
@@ -50,4 +51,4 @@ Code, issues and commits are in English. The interface and documentation will al
 
 ## License
 
-The server will be under AGPL-3.0 and the app under MIT. License files will come with the first code.
+The server will be under AGPL-3.0 and the app under MIT. The app's [license file](app/LICENSE) is in place; the server's will come with its code.

@@ -74,6 +74,8 @@ These choices are part of the plan, but come from writing it rather than from an
 | Notifications detected by the server | Background check, no Google service |
 | "My account" page | Open to every user, separate from the administration |
 | Database backups kept | The last 14 |
+| LibRaw license | CDDL 1.0, of the two offered |
+| Shrinking previews in the app | A JPEG library such as libjpeg-turbo |
 | Sorting screen background | Plain dark ink around the photo, parchment elsewhere |
 
 ## Risks
