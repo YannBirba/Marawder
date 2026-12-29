@@ -1,0 +1,101 @@
+# Roadmap
+
+Every chosen feature is in v1. The order follows two rules: first remove whatever could sink the project, then keep a usable product at every step.
+
+## Step 0: remove the risks
+
+Small throwaway prototypes, tested on real Android, Windows and Linux devices.
+
+- [ ] Upload 200 RAW files in the background, screen off, on Android
+- [ ] Read an SD card over USB-C on Android
+- [ ] Gather CR2, CR3, NEF, ARW and phone DNG test files, with the right to publish them, starting with Canon
+- [ ] Extract previews from 500 RAW files in the app with LibRaw, on Android, Windows and Linux, straight from a card. **Most important item:** sorting before upload and small servers depend on it
+- [ ] Measure the server on several machines to set the thresholds: idle memory, developing a RAW file, analyzing a preview
+- [ ] Swipe through 500 previews without stutter on a mid-range phone
+- [ ] Read our XMP files back in Lightroom Classic, Capture One and darktable, including for a DNG
+- [ ] Read a HEIC file on Android, Windows and Linux
+- [ ] Find a "closed eyes" model under a compatible license
+
+**Done when:** each item is validated, or a fallback is recorded in the [decisions](05-decisions.md).
+
+## Step 1: the core loop
+
+- [ ] Docker Compose, minimal web administration, first account, connecting a device by QR code or password
+- [ ] Reading a card, a folder and the phone's photo library, with previews in the app
+- [ ] Shoots suggested at import, with rename, merge and split
+- [ ] Managed library, uploading previews then RAW files
+- [ ] Choice between "send everything" and "kept photos only"
+- [ ] Sorting by swipe and keyboard, stars, colors, undo
+- [ ] Interface in English and French
+- [ ] Offline sorting and sync
+- [ ] "Card safe to format" and "Upload stuck" notifications
+- [ ] Nightly database backup, with a tested restore
+
+**Done when:** a 500-photo shoot is sorted from the card, half on a phone and half on a computer, and reaches a 2-core, 2 GB server without loss.
+
+## Step 2: the first outputs
+
+- [ ] Summary screen at the end of a shoot
+- [ ] XMP export
+- [ ] Trash, restore, deletion
+
+**Done when:** the sorting shows up in Lightroom and darktable, and a photo moved to the trash is restored intact.
+
+## Step 3: fast sorting
+
+- [ ] Grouped bursts
+- [ ] Comparison of 2 to 4 photos with synchronized zoom
+
+**Done when:** a 20-photo burst is settled in a few gestures.
+
+## Step 4: AI
+
+- [ ] Sharpness and exposure in the app
+- [ ] Vision container: faces, closed eyes, best photo in a burst
+- [ ] Performance test and one switch per feature
+- [ ] Reasons shown, and suggestions that can be turned off
+- [ ] "AI analysis finished" notification
+- [ ] Annotated test photos, to measure errors
+
+**Done when:** the error rate is measured and published, and sorting works just as well without Vision.
+
+## Step 5: the other storage options
+
+- [ ] External library, scanning, and files changed elsewhere
+- [ ] Sending to Immich
+
+**Done when:** a library of 50,000 photos is indexed without a single file being modified.
+
+## Step 6: editing
+
+- [ ] Exposure, white balance, crop
+- [ ] Immediate rendering in the app, development on the server, JPEG export
+- [ ] "Export ready" notification
+
+**Done when:** the final JPEG is close enough to the in-app rendering not to surprise anyone, on a set of photos from several brands.
+
+## Step 7: sharing and accounts
+
+- [ ] Shared gallery
+- [ ] Invitations and roles
+
+**Done when:** a friend opens a gallery without an account and cannot reach anything else.
+
+## Step 8: release
+
+- [ ] Installation, updates and backups documented
+- [ ] Security review
+- [ ] Daily check for new versions, which can be turned off
+- [ ] Windows and Linux packages, Google Play, Android APK
+- [ ] Documentation in English and French
+- [ ] Testing by a few outside people
+
+**Done when:** someone new to the project installs it alone from the documentation.
+
+## After v1: iOS and macOS
+
+- [ ] Build the app for iOS and macOS on every change, as soon as continuous integration allows it
+- [ ] Redo the step 0 prototypes on iPhone and Mac
+- [ ] macOS package and App Store
+
+**Starts when:** an equipped tester or hardware is available, along with an Apple developer account.

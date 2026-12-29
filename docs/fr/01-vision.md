@@ -1,0 +1,94 @@
+# Vision
+
+## Le problème
+
+Une séance photo produit des centaines, parfois des milliers de RAW de 25 à 60 Mo. Les trier demande aujourd'hui un ordinateur, un logiciel lourd et du temps. Sur téléphone, c'est quasiment impossible.
+
+## La promesse
+
+Brancher sa carte, trier tout de suite au pouce, finir au clavier sur grand écran. L'envoi se fait pendant ce temps. Le tri est le même partout.
+
+## Pour qui
+
+Des photographes amateurs ou professionnels qui hébergent leurs outils eux-mêmes (NAS, mini-PC, serveur loué). Le projet est open source et chacun installe son serveur.
+
+## Principes
+
+1. **Une photo, un geste.** Garder ou rejeter fait passer aussitôt à la suivante.
+2. **Tout s'annule.** Rejeter ne supprime jamais un fichier. La suppression est une étape séparée, avec corbeille.
+3. **L'IA suggère, l'humain décide.** Chaque suggestion donne sa raison : « visage flou », « yeux fermés ».
+4. **Les photos restent à l'utilisateur.** Dossiers lisibles et fichiers XMP standards : tout reste utilisable sans Marawder.
+5. **On trie des aperçus, pas des RAW.** L'app n'attend jamais le chargement d'un fichier de 60 Mo.
+
+## Contenu de la V1
+
+| Domaine | Inclus |
+|---|---|
+| Plateformes | Android, Windows, Linux |
+| Formats RAW | Tous ceux que LibRaw sait lire ; Canon, Nikon, Sony et DNG de téléphone testés à chaque version |
+| Photos sans RAW | JPEG et HEIC se trient de la même façon |
+| Sources | Carte SD ou boîtier en USB-C, RAW du téléphone, dossier d'un ordinateur |
+| Tri | Avant, pendant ou après l'envoi. Swipe, clavier, étoiles, couleurs, annulation, rafales regroupées, comparaison de 2 à 4 photos |
+| Retouche | Exposition, balance des blancs, recadrage, puis export JPEG |
+| IA | Contrôle rapide dans l'app, analyse plus fine sur le serveur (optionnelle) |
+| Stockage | Dossiers rangés par Marawder, dossiers existants, ou les deux |
+| Sorties | XMP pour Lightroom et autres, nettoyage, galerie partagée, envoi vers Immich |
+| Serveur | Du petit serveur au mini-PC, chaque fonction lourde étant activée selon les performances |
+| Web | Compte, administration du serveur et galeries partagées ; le tri reste dans les apps |
+| Notifications | Carte sûre à formater, envoi bloqué, IA terminée, export prêt |
+| Sauvegardes | Copie automatique de la base chaque nuit ; photos avec l'outil de l'utilisateur |
+
+## Hors V1
+
+- **iOS et macOS.** Ils suivent dès que des testeurs ou du matériel sont disponibles. Le code reste compatible.
+- Transfert par le Wi-Fi du boîtier : chaque marque a son protocole.
+- Remplacer Lightroom ou Immich. La retouche se limite à trois réglages, pour partager vite.
+- Tri dans le navigateur.
+- Vidéo.
+
+## Import : des séances proposées par l'app
+
+Quand une carte est branchée, l'app découpe les photos en séances à chaque longue pause entre deux prises. L'utilisateur peut les renommer, les fusionner ou les couper avant d'importer. La durée de pause qui ouvre une nouvelle séance est réglable, 3 heures par défaut.
+
+## L'écran de tri
+
+| Action | Tactile | Clavier |
+|---|---|---|
+| Garder | Glisser à droite | `P` |
+| Rejeter | Glisser à gauche | `X` |
+| Passer sans décider | Glisser vers le haut | `→` |
+| Revenir | Glisser vers le bas | `←` |
+| Étoiles | Barre en bas de l'écran | `0` à `5` |
+| Couleur | Barre en bas de l'écran | `6` à `9` |
+| Zoom 100 % | Double appui | `Z` |
+| Comparer | Bouton dans une rafale | `C` |
+| Annuler | Bouton toujours visible | `Ctrl` ou `Cmd` + `Z` |
+
+`P`, `X` et les chiffres reprennent les habitudes de Lightroom.
+
+Tous les jugements sont disponibles en permanence, sans mode à changer :
+
+- **Garder et rejeter font avancer.** Étoiles et couleurs ne font pas avancer, pour pouvoir les combiner avant le geste final.
+- **Mettre une étoile à une photo non triée la garde.** L'annulation revient sur les deux.
+- Sur téléphone, étoiles et couleurs tiennent sur une seule barre, que l'on peut masquer.
+
+Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres en une fois.
+
+## Style visuel
+
+Un univers magique : parchemin, encre et animations inspirées d'une vieille carte qui se dessine toute seule.
+
+- **Les photos d'abord.** Sur l'écran de tri, le tour de la photo est d'une encre sombre et unie, car un fond coloré fausse le jugement de l'exposition et des teintes. Le parchemin habille les barres, l'accueil, l'import et le bilan.
+- **Les animations ne ralentissent jamais le tri.** Elles se jouent entre les écrans, pas entre les photos, et respectent le réglage « réduire les animations » de l'appareil.
+- **Un univers original.** À part le clin d'œil du nom, rien ne vient des films ou des livres Harry Potter : ni image, ni personnage, ni police, ni citation.
+- Le texte sur parchemin garde un contraste lisible (WCAG AA).
+
+## L'écran de bilan
+
+À la fin d'une séance, l'app affiche le nombre de photos gardées, rejetées et non triées, puis propose les suites possibles : XMP, nettoyage, retouche, partage, Immich. Rien ne part sans confirmation.
+
+On peut aussi l'ouvrir avant la fin, par exemple pour partager les photos déjà gardées.
+
+## Rapidité
+
+**Objectif à mesurer :** la photo suivante s'affiche en moins de 100 ms quand son aperçu est déjà sur l'appareil.
