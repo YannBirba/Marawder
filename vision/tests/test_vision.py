@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import blur  # noqa: E402
 import marawder_vision as vision  # noqa: E402
 
 PORTRAIT = cv2.imread(str(Path(__file__).parent / "astronaut.jpg"))
@@ -52,6 +53,13 @@ class VisionTest(unittest.TestCase):
         image[300:600, 500:800] = noise
         self.assertNotIn("blurry", self.analyzer.analyze(image, False)["reasons"])
         self.assertIn("blurry", self.analyzer.analyze(cv2.GaussianBlur(image, (0, 0), 25), False)["reasons"])
+
+    def test_the_blur_model_answers_as_the_one_of_the_app(self):
+        # The same numbers are checked in app/test/core_test.dart.
+        y, x = np.mgrid[0:768, 0:1024]
+        for p, expected in (12, 0.74211), (48, 0.5909), (64, 0.96789):
+            stripes = (np.abs((x + y * y // 200) % p - p // 2) * 240 // p + x // 16).astype(np.uint8)
+            self.assertAlmostEqual(expected, blur.blurriness(stripes), 3)
 
     def test_the_server_answers_and_refuses_anything_but_jpeg(self):
         status, r = self.post(cv2.imencode(".jpg", PORTRAIT)[1].tobytes())

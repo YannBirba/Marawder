@@ -143,12 +143,13 @@ Ce choix simple est acceptable, car aucune décision ne supprime de fichier.
 
 | Où | Quoi | Quand |
 |---|---|---|
-| App | Netteté et exposition, par calcul simple sur l'aperçu | Dès la lecture de la carte |
+| App | Flou, avec un très petit réseau de neurones ; exposition, par calcul simple | Dès la lecture de la carte |
 | Serveur, si la fonction est active | Visages, netteté des visages, yeux fermés, meilleure photo d'une rafale | Dès l'arrivée des aperçus, en tâche de fond |
 
 - Si les deux résultats existent, celui du serveur est affiché.
 - Une suggestion ne modifie jamais une décision.
 - Chaque résultat garde la version du modèle, pour pouvoir relancer l'analyse après une mise à jour.
+- Flou : 19 mesures de l'aperçu et un réseau de 505 nombres, entraîné pour ce projet. Il dit « floue » quand il est sûr, et « peut-être floue » quand un second regard vaut la peine. Ce qu'il trouve et ce qu'il manque est [mesuré](../../vision/models/README.md) (en anglais). L'app et le serveur ont le même.
 - Détection des visages : [YuNet](https://huggingface.co/opencv/face_detection_yunet), petit modèle sous licence MIT qui tourne sur processeur.
 - Yeux fermés : [open-closed-eye-0001](https://github.com/openvinotoolkit/open_model_zoo/tree/master/models/public/open-closed-eye-0001), un très petit modèle sous licence Apache 2.0. Il n'a été vérifié que sur trois visages.
 

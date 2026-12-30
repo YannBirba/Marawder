@@ -8,6 +8,9 @@ import 'app.dart';
 import 'home.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -16,18 +19,18 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = App.of(context);
     final library = app.library;
-    Widget toggle(String key, String title, [String? text]) => SwitchListTile(
-      value: app.flag(key),
+    Widget toggle(String key, String title, [String? text]) => Toggle(
+      value: app.flag(key, or: key != 'bold'),
       onChanged: (v) => app.setFlag(key, v),
-      title: Text(title),
-      subtitle: text == null ? null : Text(text),
+      title: title,
+      text: text,
     );
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 4),
-      child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+      padding: const EdgeInsets.fromLTRB(18, 26, 18, 4),
+      child: Penned(text, style: Theme.of(context).textTheme.headlineSmall),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Settings'))),
+      appBar: AppBar(leading: const Leave(), title: Penned(tr('Settings'))),
       body: Column720(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 32),
@@ -40,27 +43,24 @@ class SettingsScreen extends StatelessWidget {
                 'Points out blurry or dark photos and closed eyes. You decide.',
               ),
             ),
-            ListTile(
-              title: Text(tr('Start a new shoot after a pause of')),
-              trailing: DropdownButton<int>(
+            Entry(
+              title: tr('Start a new shoot after a pause of'),
+              end: Choice(
+                label: tr('Start a new shoot after a pause of'),
                 value: app.pauseHours,
-                items: [
-                  for (final h in [1, 2, 3, 6, 12])
-                    DropdownMenuItem(
-                      value: h,
-                      child: Text(tr('{n} h', {'n': h})),
-                    ),
+                options: [
+                  for (final h in [1, 2, 3, 6, 12]) (h, tr('{n} h', {'n': h})),
                 ],
                 onChanged: (v) => app.changeSetting('pause', '$v'),
               ),
             ),
             if (library != null && library.isOwner)
-              ListTile(
-                title: Text(tr('Trash')),
-                subtitle: Text(
-                  tr('{n} photos', {'n': app.store.trashed(library.id).length}),
-                ),
-                trailing: const Icon(Icons.chevron_right),
+              Entry(
+                title: tr('Trash'),
+                text: tr('{n} photos', {
+                  'n': app.store.trashed(library.id).length,
+                }),
+                end: const Sign(Signs.right, size: 20),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(builder: (_) => TrashScreen(library)),
@@ -74,20 +74,32 @@ class SettingsScreen extends StatelessWidget {
               toggle('notify_export', tr('Export ready')),
             ],
             heading(tr('This device')),
-            if (Platform.isAndroid)
+            toggle(
+              'bold',
+              tr('High contrast'),
+              tr('Bigger, darker text and no ornaments.'),
+            ),
+            if (Platform.isAndroid) ...[
+              toggle(
+                'sounds',
+                tr('Sounds'),
+                tr('Paper, wax and pen. Silent when the phone is.'),
+              ),
               toggle(
                 'vibrations',
                 tr('Vibrations'),
                 tr('Feel the wax give way and the photos resist.'),
               ),
-            ListTile(
-              title: Text(tr('Language')),
-              trailing: DropdownButton<String>(
+            ],
+            Entry(
+              title: tr('Language'),
+              end: Choice(
+                label: tr('Language'),
                 value: app.store.setting('language') ?? '',
-                items: [
-                  DropdownMenuItem(value: '', child: Text(tr('Automatic'))),
-                  const DropdownMenuItem(value: 'en', child: Text('English')),
-                  const DropdownMenuItem(value: 'fr', child: Text('Français')),
+                options: [
+                  ('', tr('Automatic')),
+                  ('en', 'English'),
+                  ('fr', 'Français'),
                 ],
                 onChanged: (v) =>
                     app.changeSetting('language', v == '' ? null : v),
@@ -95,10 +107,10 @@ class SettingsScreen extends StatelessWidget {
             ),
             FutureBuilder(
               future: app.previews.size(),
-              builder: (context, size) => ListTile(
-                title: Text(tr('Previews on this device')),
-                subtitle: Text(size.hasData ? bytes(size.data!) : '…'),
-                trailing: TextButton(
+              builder: (context, size) => Entry(
+                title: tr('Previews on this device'),
+                text: size.hasData ? bytes(size.data!) : '…',
+                end: TextButton(
                   // Those not sent yet are still needed.
                   onPressed: app.engine.busy
                       ? null
@@ -111,19 +123,19 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             if (app.isDemo)
-              ListTile(
-                title: Text(tr('Demo')),
-                subtitle: Text(tr('Photos: NASA')),
-                trailing: TextButton(
+              Entry(
+                title: tr('Demo'),
+                text: tr('Photos: NASA'),
+                end: TextButton(
                   onPressed: () => leaveDemo(context),
                   child: Text(tr('Leave')),
                 ),
               )
             else
-              ListTile(
-                title: Text(tr('Server')),
-                subtitle: Text(app.store.setting('server') ?? ''),
-                trailing: TextButton(
+              Entry(
+                title: tr('Server'),
+                text: app.store.setting('server') ?? '',
+                end: TextButton(
                   child: Text(tr('Disconnect')),
                   onPressed: () async {
                     final left = app.store.outstanding().files;
@@ -148,9 +160,9 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
               ),
-            ListTile(
-              title: Text(tr('Licenses')),
-              trailing: const Icon(Icons.chevron_right),
+            Entry(
+              title: tr('Licenses'),
+              end: const Sign(Signs.right, size: 20),
               onTap: () => showLicensePage(
                 context: context,
                 applicationName: 'Marawder',
@@ -193,7 +205,8 @@ class TrashScreen extends StatelessWidget {
     final photos = App.of(context).store.trashed(library.id);
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('Trash')),
+        leading: const Leave(),
+        title: Penned(tr('Trash')),
         actions: [
           TextButton(
             onPressed: photos.isEmpty ? null : () => _restore(context, photos),
@@ -206,8 +219,8 @@ class TrashScreen extends StatelessWidget {
           : Column720(
               child: ListView.builder(
                 itemCount: photos.length,
-                itemBuilder: (context, i) => ListTile(
-                  leading: SizedBox(
+                itemBuilder: (context, i) => Entry(
+                  start: SizedBox(
                     width: 72,
                     height: 48,
                     child: ColoredBox(
@@ -215,8 +228,8 @@ class TrashScreen extends StatelessWidget {
                       child: PreviewImage(photos[i]),
                     ),
                   ),
-                  title: Text(photos[i].name),
-                  trailing: TextButton(
+                  title: photos[i].name,
+                  end: TextButton(
                     onPressed: () => _restore(context, [photos[i]]),
                     child: Text(tr('Restore')),
                   ),

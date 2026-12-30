@@ -183,7 +183,7 @@ class Dust extends StatelessWidget {
   const Dust({super.key});
 
   @override
-  Widget build(BuildContext context) => still(context)
+  Widget build(BuildContext context) => plain || still(context)
       ? const SizedBox.shrink()
       : IgnorePointer(
           child: RepaintBoundary(

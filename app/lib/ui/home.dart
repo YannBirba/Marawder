@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/engine.dart';
 import '../core/i18n.dart';
 import '../core/models.dart';
+import 'ease.dart';
 import 'app.dart';
 import 'import.dart';
 import 'ink.dart';
@@ -20,6 +21,10 @@ import 'snap.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'wax.dart';
+import 'flights.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 /// Shoots are the places of a map, joined by a trail. The footprints on it
 /// show how far each one is sorted.
@@ -80,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Expanded(
                               child: libraries.length < 2
-                                  ? Text(
+                                  ? Penned(
                                       library?.name ?? 'Marawder',
                                       style: Theme.of(context)
                                           .textTheme
@@ -145,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const Dust(),
+          const Birds(),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -174,7 +180,7 @@ class _Compass extends StatelessWidget {
     child: Once(
       duration: const Duration(milliseconds: 2200),
       delay: const Duration(milliseconds: 500),
-      curve: Curves.elasticOut,
+      curve: Ease.wobble,
       builder: (_, t) => RepaintBoundary(
         child: Forever(
           every: const Duration(seconds: 9),
@@ -219,24 +225,31 @@ class _LibraryPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
-    child: PopupMenuButton<String>(
-      tooltip: tr('Change library'),
-      onSelected: App.read(context).selectLibrary,
-      itemBuilder: (_) => [
-        for (final l in all) PopupMenuItem(value: l.id, child: Text(l.name)),
-      ],
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              current.name,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.displayMedium,
+    child: Builder(
+      builder: (context) => Press(
+        tooltip: tr('Change library'),
+        onTap: () async {
+          final app = App.read(context);
+          final to = await unroll(context, [
+            for (final l in all) (l.id, l.name),
+          ], current: current.id);
+          if (to != null) app.selectLibrary(to);
+        },
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Flexible(
+              child: Penned(
+                current.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.displayMedium,
+              ),
             ),
-          ),
-          const Icon(Icons.expand_more),
-        ],
+            const Sign(Signs.down, size: 20),
+          ],
+        ),
       ),
     ),
   );
@@ -256,7 +269,7 @@ class _Empty extends StatelessWidget {
         spacing: 10,
         children: [
           const Pacing(width: 180),
-          Text(
+          Penned(
             tr('No shoots yet'),
             style: Theme.of(context).textTheme.headlineMedium,
             textAlign: TextAlign.center,
@@ -301,6 +314,9 @@ class _Place extends StatefulWidget {
 }
 
 class _PlaceState extends State<_Place> {
+  /// What the shoot opens from.
+  final _print = GlobalKey();
+
   static const _gap = 92.0, _words = 96.0;
 
   static double _wide(double page) => math.min(page * 0.62, 400);
@@ -345,7 +361,7 @@ class _PlaceState extends State<_Place> {
                       duration: Duration(
                         milliseconds: still(context) ? 0 : 1400,
                       ),
-                      curve: Curves.easeInOutCubic,
+                      curve: Ease.move,
                       builder: (_, walked, _) => CustomPaint(
                         painter: _TrailPainter(
                           index: index,
@@ -386,11 +402,12 @@ class _PlaceState extends State<_Place> {
                   child: Press(
                     depth: 0.035,
                     tilt: true,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => ShootScreen(shoot.id),
-                      ),
+                    onTap: () => openPrint(
+                      _print.currentContext ?? context,
+                      (_) => ShootScreen(shoot.id),
+                      cover == null
+                          ? const ColoredBox(color: Hue.sheet)
+                          : ExcludeSemantics(child: PreviewImage(cover)),
                     ),
                     child: Column(
                       crossAxisAlignment: left
@@ -405,13 +422,14 @@ class _PlaceState extends State<_Place> {
                               clipBehavior: Clip.none,
                               children: [
                                 Positioned.fill(
+                                  key: _print,
                                   child: Once(
                                     delay: Duration(
                                       milliseconds:
                                           500 + index.clamp(0, 3) * 200,
                                     ),
                                     duration: const Duration(milliseconds: 900),
-                                    curve: Curves.easeOutBack,
+                                    curve: Ease.settle,
                                     // The pile is dealt when the map opens.
                                     builder: (_, dealt) => Near(
                                       rest: widget.rest,
@@ -439,7 +457,7 @@ class _PlaceState extends State<_Place> {
                                       duration: const Duration(
                                         milliseconds: 460,
                                       ),
-                                      curve: Curves.easeOutBack,
+                                      curve: Ease.settle,
                                       builder: (_, t) => Opacity(
                                         opacity: t.clamp(0, 1),
                                         child: Transform.scale(
@@ -457,7 +475,7 @@ class _PlaceState extends State<_Place> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text(
+                        Penned(
                           shoot.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -609,7 +627,7 @@ class _TrailPainter extends CustomPainter {
     final h = size.height, free = size.width - print - 22;
     final side = print + 22 + free * 0.34;
     final path = _trail(size, print, index, last: last);
-    if (mood case final mood?) {
+    if (mood case final mood? when !plain) {
       wash(
         canvas,
         Rect.fromLTWH(
@@ -649,6 +667,7 @@ class _TrailPainter extends CustomPainter {
     // Beside the print, then in the open below it.
     final near = Offset(x(edge).clamp(36, size.width - 36), h * 0.27);
     final below = Offset(x(size.width * 0.2), h - 26);
+    if (plain) return;
     switch (mood?.land ?? Land.mountains) {
       case Land.mountains:
         mountain(canvas, near, 30, r, drawn);
@@ -769,10 +788,10 @@ class TransferStatus extends StatelessWidget {
         if (!bad) const Pacing(width: 72),
         if (failed.isNotEmpty)
           TextButton(
-            onPressed: () => showDialog<void>(
+            onPressed: () => showNote<void>(
               context: context,
               builder: (_) => AlertDialog(
-                title: Text(tr('Files not sent')),
+                title: Penned(tr('Files not sent')),
                 content: SingleChildScrollView(
                   child: Text(
                     failed.map((f) => '${f.name}: ${f.error}').join('\n'),

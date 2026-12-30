@@ -128,8 +128,6 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyX);
     await settle(200);
     expect(of(first[1]), Verdict.reject);
-    await tester.tap(find.byTooltip('Étoiles, couleurs et plus'));
-    await settle();
     await tester.tap(find.byTooltip('4 étoiles'));
     await tester.tap(find.byTooltip('Bleu'));
     await settle(200);

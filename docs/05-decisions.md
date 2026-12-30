@@ -32,6 +32,9 @@
 | 2026-12-29 | Automatic database backup, documented photo backup | Protects the sorting without rewriting a backup tool |
 | 2026-12-29 | Magical visual style | Project choice: parchment, ink, old map |
 | 2026-12-30 | Simple sorting screen, details on demand | Everything visible at once was judged ugly and heavy |
+| 2026-12-30 | Stars and colors always visible while sorting | Opening a panel for them was not practical |
+| 2026-12-30 | Own very small model for blur, "maybe blurry" when unsure | Fixed thresholds missed four blurry photos in five |
+| 2026-12-30 | High contrast setting | The map look must not keep anyone out |
 | 2026-12-29 | Photos without RAW are sorted too | The app already sorts JPEG previews, so little extra work |
 | 2026-12-29 | Update check only, no statistics | Security updates get noticed without sending any data |
 

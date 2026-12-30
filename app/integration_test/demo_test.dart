@@ -54,13 +54,9 @@ void main() {
 
     await tester.tap(find.textContaining(RegExp(r'^Trier')));
     await shoot('33-demo-sort');
-    await tester.tap(find.byTooltip('Étoiles, couleurs et plus'));
-    await settle();
     await tester.tap(find.byTooltip('4 étoiles'));
     await tester.tap(find.byTooltip('Bleu'));
     await shoot('33b-demo-details');
-    await tester.tap(find.byTooltip('Masquer les détails'));
-    await settle();
     await tester.drag(find.byType(Scaffold).last, const Offset(200, 0));
     await settle(300);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyX);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/previews.dart';
+import 'ease.dart';
 import 'app.dart';
 import 'compare.dart';
 import 'edit.dart';
@@ -21,6 +23,10 @@ import 'touch.dart';
 import 'widgets.dart';
 import 'zoom.dart';
 import 'wax.dart';
+import 'flights.dart';
+import 'light.dart';
+import 'paper.dart';
+import 'sign.dart';
 
 String verdictName(Verdict v) => tr(switch (v) {
   Verdict.keep => 'Kept',
@@ -30,6 +36,7 @@ String verdictName(Verdict v) => tr(switch (v) {
 
 String reasonName(String reason) => tr(switch (reason) {
   'blurry' => 'blurry photo',
+  'maybe_blurry' => 'maybe blurry',
   'blurry_face' => 'blurry face',
   'eyes_closed' => 'eyes closed',
   'too_dark' => 'very dark',
@@ -89,7 +96,7 @@ class _SortScreenState extends State<SortScreen>
   Offset _enterFrom = Offset.zero;
   int _shown = 0;
 
-  /// Stars, colors and the rest only show when asked for.
+  /// The name of the photo and its time only show when asked for.
   bool get _details => _app.flag('sort_details', or: false);
 
   @override
@@ -137,6 +144,25 @@ class _SortScreenState extends State<SortScreen>
     }
   }
 
+  final _table = GlobalKey();
+
+  /// The place of a photo on the screen, once it fits in the room there is.
+  Rect? _card(Photo photo) {
+    final room = _table.currentContext;
+    final box = room == null ? null : placeOf(room);
+    if (box == null) return null;
+    final fit = applyBoxFit(
+      BoxFit.contain,
+      Size(ratioOf(photo), 1),
+      box.size,
+    ).destination;
+    return Rect.fromCenter(
+      center: box.center,
+      width: fit.width,
+      height: fit.height,
+    );
+  }
+
   /// [verdict] seals or strikes out the card that leaves.
   void _go(int index, {Verdict verdict = Verdict.undecided}) {
     if (index >= _photos.length) {
@@ -158,6 +184,17 @@ class _SortScreenState extends State<SortScreen>
       _enterFrom = Offset.zero;
       if (photo != null && forward && !_zoomed && !still(context)) {
         if (_leaving.length > 3) _leaving.removeAt(0);
+        puff(
+          context,
+          _card(photo)?.shift(from),
+          color: const Color(0xFFE9DFC8),
+          // Behind the one that leaves.
+          wind: switch (verdict) {
+            Verdict.keep => const Offset(-60, 0),
+            Verdict.reject => const Offset(60, 0),
+            Verdict.undecided => const Offset(0, 60),
+          },
+        );
         _leaving.add(
           _Leaving(photo, from, verdict, switch (verdict) {
             Verdict.keep => const Offset(1.25, -0.12),
@@ -421,10 +458,9 @@ class _SortScreenState extends State<SortScreen>
             child: Column(
               children: [
                 _top(context),
-                Expanded(child: _stage(context)),
+                Expanded(key: _table, child: _stage(context)),
                 _under(context),
                 Reveal(_burst.length > 1 ? _burstStrip(context) : null),
-                Reveal(_details ? _judgments(context) : null),
                 _verdicts(context),
               ],
             ),
@@ -438,10 +474,11 @@ class _SortScreenState extends State<SortScreen>
     height: 56,
     child: Row(
       children: [
-        IconButton(
+        const SizedBox(width: 4),
+        SignButton(
+          Signs.close,
           tooltip: tr('Back'),
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+          onTap: () => Navigator.pop(context),
         ),
         Expanded(
           child: Center(
@@ -456,16 +493,13 @@ class _SortScreenState extends State<SortScreen>
             ),
           ),
         ),
-        IconButton(
-          tooltip: tr('Undo'),
-          icon: const Icon(Icons.undo),
-          onPressed: _undo.isEmpty ? null : _undoLast,
-        ),
+        const SizedBox(width: 20),
       ],
     ),
   );
 
-  /// One line under the photo: what to know about it, if anything.
+  /// What can be done besides judging, around what there is to know. A touch
+  /// on the middle tells more.
   Widget _under(BuildContext context) {
     final photo = _photo;
     final reasons = _app.flag('suggestions')
@@ -480,21 +514,70 @@ class _SortScreenState extends State<SortScreen>
             }),
             Hue.gold,
           )
-        : (
-            '${_index + 1} / ${_photos.length}'
-                '${_details ? '   ${photo?.name ?? ''}' : ''}',
-            Hue.nightSoft,
-          );
-    return SizedBox(
-      height: 34,
-      child: Center(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
-          child: Text(
-            text,
-            key: ValueKey(text),
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: color, fontSize: 17),
+        : ('${_index + 1} / ${_photos.length}', Hue.nightText);
+    // Within reach of the verdicts, on a wide screen too.
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(
+            children: [
+              SignButton(Signs.loupe, tooltip: tr('Zoom'), onTap: _toggleZoom),
+              SignButton(Signs.dials, tooltip: tr('Edit'), onTap: _edit),
+              Expanded(
+                child: Press(
+                  depth: 0.04,
+                  tooltip: tr('About this photo'),
+                  selected: _details,
+                  onTap: () => _app.setFlag('sort_details', !_details),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 180),
+                          child: Text(
+                            text,
+                            key: ValueKey(text),
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 17,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                        if (_details && photo != null)
+                          Text(
+                            [
+                              photo.name,
+                              if (photo.capturedAt case final at?) hour(at),
+                            ].join(', '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Hue.nightSoft),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SignButton(
+                Signs.undo,
+                tooltip: tr('Undo'),
+                onTap: _undo.isEmpty ? null : _undoLast,
+              ),
+              SignButton(
+                Signs.skip,
+                tooltip: tr('Skip'),
+                onTap: () => _go(_index + 1),
+              ),
+            ],
           ),
         ),
       ),
@@ -562,7 +645,7 @@ class _SortScreenState extends State<SortScreen>
                 duration: Duration(
                   milliseconds: _enterFrom == Offset.zero ? 380 : 420,
                 ),
-                curve: Curves.easeOutBack,
+                curve: Ease.settle,
                 child: ValueListenableBuilder(
                   valueListenable: _drag,
                   child: Hero(tag: photo.id, child: _Card(photo)),
@@ -700,7 +783,7 @@ class _SortScreenState extends State<SortScreen>
                     onTap: () => _go(widget.ids.indexOf(burst[i].id)),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
+                      curve: Ease.out,
                       width: 80,
                       margin: EdgeInsets.only(
                         top: i == current ? 0 : 7,
@@ -728,11 +811,10 @@ class _SortScreenState extends State<SortScreen>
                               alignment: Alignment.topRight,
                               child: Padding(
                                 padding: EdgeInsets.all(5),
-                                child: Icon(
-                                  Icons.auto_awesome,
-                                  size: 17,
+                                child: Sign(
+                                  Signs.sparkle,
+                                  size: 18,
                                   color: Hue.gold,
-                                  shadows: [Shadow(blurRadius: 4)],
                                 ),
                               ),
                             ),
@@ -744,8 +826,10 @@ class _SortScreenState extends State<SortScreen>
               ),
             ),
           ),
+          const SizedBox(height: 8),
           Wrap(
             alignment: WrapAlignment.center,
+            spacing: 10,
             children: [
               TextButton(
                 onPressed: _keepOnlyThis,
@@ -759,91 +843,14 @@ class _SortScreenState extends State<SortScreen>
     );
   }
 
-  Widget _judgments(BuildContext context) {
-    final d = _photo?.decision ?? const Decision();
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              children: [
-                for (var n = 1; n <= 5; n++)
-                  Press(
-                    depth: 0.25,
-                    tooltip: tr('{n} stars', {'n': n}),
-                    selected: n <= d.stars,
-                    onTap: () => _stars(n),
-                    child: SizedBox.square(
-                      dimension: 48,
-                      child: Sparks(
-                        on: n <= d.stars,
-                        color: Hue.gold,
-                        child: _Star(n <= d.stars, order: n),
-                      ),
-                    ),
-                  ),
-                const SizedBox(width: 14),
-                for (final c in PhotoColor.values.skip(1))
-                  Press(
-                    depth: 0.25,
-                    tooltip: colorName(c),
-                    selected: d.color == c,
-                    onTap: () => _color(c),
-                    child: SizedBox.square(
-                      dimension: 46,
-                      child: Center(
-                        child: AnimatedScale(
-                          scale: d.color == c ? 1.4 : 1,
-                          duration: const Duration(milliseconds: 420),
-                          curve: Curves.elasticOut,
-                          child: Sparks(
-                            on: d.color == c,
-                            color: starColors[c]!,
-                            reach: 17,
-                            child: Seal(
-                              size: 28,
-                              color: starColors[c]!,
-                              emblem: d.color == c ? Emblem.check : Emblem.none,
-                              seed: c.index * 3,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            for (final (icon, label, act) in [
-              (Icons.tune, tr('Edit'), _edit),
-              (Icons.zoom_in, tr('Zoom'), _toggleZoom),
-              (Icons.skip_next, tr('Skip'), () => _go(_index + 1)),
-            ])
-              TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: Hue.nightText),
-                onPressed: act,
-                icon: Icon(icon, size: 20),
-                label: Text(label),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// The same as sliding, for a mouse or when sliding is not possible.
+  /// Everything there is to decide, under the thumb: the same as sliding for a
+  /// mouse, and between the two, stars and colors.
   Widget _verdicts(BuildContext context) {
     final d = _photo?.decision ?? const Decision();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
       child: Column720(
-        width: 440,
+        width: 480,
         asBar: true,
         child: Row(
           children: [
@@ -853,56 +860,63 @@ class _SortScreenState extends State<SortScreen>
               onTap: () => _verdict(Verdict.reject),
               pulled: -1,
               drag: _drag,
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Hue.nightRaised,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Cross(size: 30, color: Hue.reject, width: 5),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: Scrap(
+                  stock: Stock.card,
+                  seed: 40,
+                  child: Center(
+                    child: Cross(
+                      size: 32,
+                      color: plain ? Colors.white : Hue.reject,
+                      width: 5.5,
+                    ),
+                  ),
                 ),
               ),
             ),
             Expanded(
-              child: Press(
-                tooltip: _details
-                    ? tr('Hide the details')
-                    : tr('Stars, colors and more'),
-                selected: _details,
-                onTap: () => _app.setFlag('sort_details', !_details),
-                child: SizedBox(
-                  height: 64,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 4,
-                    children: [
-                      if (d.stars > 0) ...[
-                        Rolling(d.stars, style: const TextStyle(fontSize: 19)),
-                        const Icon(Icons.star, color: Hue.gold, size: 20),
-                      ] else
-                        const Icon(
-                          Icons.star_outline,
-                          color: Hue.nightSoft,
-                          size: 22,
-                        ),
-                      if (d.color != PhotoColor.none)
-                        Seal(
-                          size: 20,
-                          color: starColors[d.color]!,
-                          emblem: Emblem.none,
-                        ),
-                      AnimatedRotation(
-                        turns: _details ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutBack,
-                        child: const Icon(
-                          Icons.expand_less,
-                          color: Hue.nightSoft,
-                        ),
-                      ),
-                    ],
+              child: Column(
+                children: [
+                  _Strip(
+                    length: 5,
+                    at: d.stars,
+                    onPick: _stars,
+                    label: (i) => tr('{n} stars', {'n': i}),
+                    lit: (i) => i <= d.stars,
+                    child: (i) => Sparks(
+                      on: i <= d.stars,
+                      color: Hue.gold,
+                      child: _Star(i <= d.stars, order: i),
+                    ),
                   ),
-                ),
+                  _Strip(
+                    length: 5,
+                    at: d.color.index,
+                    onPick: (i) => _color(PhotoColor.values[i]),
+                    label: (i) => colorName(PhotoColor.values[i]),
+                    lit: (i) => i == d.color.index,
+                    child: (i) {
+                      final color = PhotoColor.values[i];
+                      final on = d.color == color;
+                      return AnimatedScale(
+                        scale: on ? 1 : 0.7,
+                        duration: const Duration(milliseconds: 460),
+                        curve: Ease.wobble,
+                        child: AnimatedOpacity(
+                          opacity: on || d.color == PhotoColor.none ? 1 : 0.5,
+                          duration: const Duration(milliseconds: 200),
+                          child: Sparks(
+                            on: on,
+                            color: starColors[color]!,
+                            reach: 17,
+                            child: Seal(size: 38, color: starColors[color]!),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
             _Judge(
@@ -918,6 +932,79 @@ class _SortScreenState extends State<SortScreen>
       ),
     );
   }
+}
+
+/// A few signs in a row. Touch one, or slide along until the right one.
+class _Strip extends StatefulWidget {
+  const _Strip({
+    required this.length,
+    required this.at,
+    required this.onPick,
+    required this.label,
+    required this.lit,
+    required this.child,
+  });
+
+  final int length, at;
+  final ValueChanged<int> onPick;
+  final String Function(int i) label;
+  final bool Function(int i) lit;
+  final Widget Function(int i) child;
+
+  @override
+  State<_Strip> createState() => _StripState();
+}
+
+class _StripState extends State<_Strip> {
+  int? _held;
+
+  void _slide(Offset at) {
+    final wide = context.size!.width / widget.length;
+    final i = (at.dx / wide).floor().clamp(0, widget.length - 1) + 1;
+    if (i == _held) return;
+    if (_held != null) feel(Feel.notch);
+    setState(() => _held = i);
+  }
+
+  void _drop() {
+    final i = _held;
+    setState(() => _held = null);
+    // The same one again would take it off: sliding only puts.
+    if (i != null && i != widget.at) widget.onPick(i);
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onHorizontalDragStart: (d) => _slide(d.localPosition),
+    onHorizontalDragUpdate: (d) => _slide(d.localPosition),
+    onHorizontalDragEnd: (_) => _drop(),
+    onHorizontalDragCancel: () => setState(() => _held = null),
+    child: Row(
+      children: [
+        for (var i = 1; i <= widget.length; i++)
+          Expanded(
+            child: Press(
+              depth: 0.2,
+              tooltip: widget.label(i),
+              selected: widget.lit(i),
+              onTap: () => widget.onPick(i),
+              child: SizedBox(
+                height: 46,
+                child: Center(
+                  child: AnimatedScale(
+                    // Grows under the finger that slides.
+                    scale: _held == i ? 1.35 : 1,
+                    duration: Duration(milliseconds: still(context) ? 0 : 160),
+                    curve: Ease.out,
+                    child: widget.child(i),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 class _Judge extends StatelessWidget {
@@ -990,19 +1077,70 @@ class _Star extends StatelessWidget {
   Widget build(BuildContext context) => TweenAnimationBuilder(
     tween: Tween(end: lit ? 1.0 : 0.0),
     duration: Duration(milliseconds: still(context) ? 0 : 240 + order * 70),
-    curve: lit ? Curves.easeOutBack : Curves.easeOut,
+    curve: lit ? Ease.settle : Curves.easeOut,
     builder: (_, t, _) => Transform.scale(
       scale: 0.88 + 0.18 * t,
       child: Transform.rotate(
         angle: (1 - t) * -0.5,
-        child: Icon(
-          t > 0.5 ? Icons.star : Icons.star_outline,
-          color: Color.lerp(Hue.nightSoft, Hue.gold, t.clamp(0, 1)),
-          size: 30,
+        child: CustomPaint(
+          size: const Size.square(30),
+          painter: _StarPainter(t.clamp(0, 1), order),
         ),
       ),
     ),
   );
+}
+
+/// Cut out of gold leaf, or only drawn.
+class _StarPainter extends CustomPainter {
+  _StarPainter(this.t, this.order) : super(repaint: Light.lean);
+
+  final double t;
+  final int order;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = Offset.zero & size, lean = Light.lean.value;
+    final shape = star(
+      size.center(const Offset(0, 1)),
+      size.width * 0.48,
+      size.width * 0.21,
+      seed: order,
+    );
+    if (t > 0) {
+      canvas.drawPath(
+        shape,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            all.topLeft + Offset(lean.dx, lean.dy) * size.width * 0.8,
+            all.bottomRight + Offset(lean.dx, lean.dy) * size.width * 0.8,
+            [
+              Color.lerp(Hue.night, const Color(0xFFC08A2C), t)!,
+              Color.lerp(Hue.night, const Color(0xFFFFEDB0), t)!,
+              Color.lerp(Hue.night, const Color(0xFFA9741F), t)!,
+            ],
+            const [0.1, 0.42, 0.9],
+          ),
+      );
+      // A fold from each point to the middle.
+      final middle = size.center(const Offset(0, 1));
+      for (var i = 0; i < 5; i++) {
+        final a = -math.pi / 2 + i * 2 * math.pi / 5;
+        canvas.drawLine(
+          middle,
+          middle + Offset.fromDirection(a, size.width * 0.42),
+          nib(0.8, color: const Color(0xFF6E4712), alpha: 0.45 * t),
+        );
+      }
+    }
+    canvas.drawPath(
+      shape,
+      nib(1.7, color: Color.lerp(Hue.nightSoft, Hue.gold, t)!),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter old) => old.t != t;
 }
 
 String colorName(PhotoColor c) => tr(switch (c) {
@@ -1186,7 +1324,7 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
         final away = ((t - press) / (1 - press)).clamp(0.0, 1.0);
         final go = _thrown
             ? Curves.easeOut.transform(away)
-            : Curves.easeInCubic.transform(away);
+            : Ease.away.transform(away);
         final at = Offset.lerp(
           gone.from,
           Offset(gone.towards.dx * area.width, gone.towards.dy * area.height),

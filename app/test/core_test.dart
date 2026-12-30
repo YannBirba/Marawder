@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:marawder/core/blur.dart';
 import 'package:marawder/core/api.dart';
 import 'package:marawder/core/edit_math.dart';
 import 'package:marawder/core/quick_check.dart';
@@ -99,6 +103,39 @@ void main() {
     expect(of((x, y) => 60 + x ~/ 10), ['blurry']);
     expect(of((x, y) => (x + y).isEven && x < 200 ? 90 : 0), ['too_dark']);
     expect(of((x, y) => (x + y).isEven && x < 200 ? 90 : 255), ['too_bright']);
+  });
+
+  test('a photo is judged the same at any size', () {
+    int stripes(double x, double y) =>
+        120 + (90 * math.sin(x / 3 + y / 5) * math.cos(y / 25)).round();
+    final small = quickCheck(
+      picture(1024, 680, (x, y) => stripes(x + 0.5, y + 0.5)),
+      1024,
+      680,
+    );
+    final large = quickCheck(
+      picture(1536, 1020, (x, y) => stripes((x + 0.5) / 1.5, (y + 0.5) / 1.5)),
+      1536,
+      1020,
+    );
+    expect(large.reasons, small.reasons);
+    expect(large.sharpness, closeTo(small.sharpness, small.sharpness * 0.4));
+  });
+
+  // The same numbers are checked in vision/tests/test_vision.py.
+  test('the blur model answers as the one of the Vision container', () {
+    double of(int p) => blurriness(
+      Uint8List.fromList([
+        for (var y = 0; y < 768; y++)
+          for (var x = 0; x < 1024; x++)
+            ((x + y * y ~/ 200) % p - p ~/ 2).abs() * 240 ~/ p + x ~/ 16,
+      ]),
+      1024,
+      768,
+    );
+    expect(of(12), closeTo(0.74211, 1e-3));
+    expect(of(48), closeTo(0.5909, 1e-3));
+    expect(of(64), closeTo(0.96789, 1e-3));
   });
 
   // The same numbers are checked on the server, in OutputTest.

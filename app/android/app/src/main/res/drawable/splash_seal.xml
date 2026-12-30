@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The seal of the folded map: 150 of the 288 dp Android gives to the icon.
+     The app breaks it at the same place and size: see _Break in pieces.dart. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/splash_wax"
+    android:insetLeft="69dp"
+    android:insetTop="69dp"
+    android:insetRight="69dp"
+    android:insetBottom="69dp" />

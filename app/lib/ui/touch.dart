@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import '../core/source.dart';
 
@@ -42,13 +43,37 @@ enum Feel {
 }
 
 /// Turned off in the settings.
-bool vibrates = true;
+bool vibrates = true, sounds = true;
+
+/// Two taps never sound the same.
+final _chance = math.Random();
 
 void feel(Feel what, [double force = 1]) {
-  if (!vibrates || !Platform.isAndroid) return;
-  unawaited(
-    platformChannel
-        .invokeMethod<void>('feel', {'what': what.name, 'force': force})
-        .catchError((_) {}),
-  );
+  if (!Platform.isAndroid) return;
+  if (vibrates) _ask('feel', {'what': what.name, 'force': force});
+  final (String? name, double pitch) = switch (what) {
+    Feel.tick => ('tick', 1),
+    Feel.stamp => ('stamp', 1),
+    Feel.strike => ('strike', 1),
+    Feel.stars => ('star', 0.8 + 0.1 * force),
+    Feel.undo => ('undo', 1),
+    Feel.unfold => ('unfold', 1),
+    Feel.arrive => ('arrive', 1),
+    // A list that ticks at each notch would soon be too much.
+    _ => (null, 1),
+  };
+  if (name != null) hear(name, pitch);
 }
+
+/// A small sound of paper, wax or pen: see tool/sounds.py.
+void hear(String name, [double pitch = 1]) {
+  if (!sounds || !Platform.isAndroid) return;
+  _ask('sound', {
+    'name': name,
+    'rate': pitch * (0.95 + 0.1 * _chance.nextDouble()),
+  });
+}
+
+void _ask(String method, Map<String, Object> what) => unawaited(
+  platformChannel.invokeMethod<void>(method, what).catchError((_) {}),
+);

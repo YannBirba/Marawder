@@ -58,8 +58,8 @@ Quand une carte est branchée, l'app découpe les photos en séances à chaque l
 | Rejeter | Glisser à gauche | `X` |
 | Passer sans décider | Glisser vers le haut | `→` |
 | Revenir | Glisser vers le bas | `←` |
-| Étoiles | Détails, ouverts par le bouton entre les deux sceaux | `0` à `5` |
-| Couleur | Détails | `6` à `9` |
+| Étoiles | Toujours là, entre les deux verdicts : toucher, ou glisser dessus | `0` à `5` |
+| Couleur | Toujours là, sous les étoiles | `6` à `9` |
 | Zoom 100 % | Double appui | `Z` |
 | Comparer | Bouton dans une rafale | `C` |
 | Annuler | Bouton toujours visible | `Ctrl` ou `Cmd` + `Z` |
@@ -70,7 +70,7 @@ Tous les jugements sont disponibles en permanence, sans mode à changer :
 
 - **Garder et rejeter font avancer.** Étoiles et couleurs ne font pas avancer, pour pouvoir les combiner avant le geste final.
 - **Mettre une étoile à une photo non triée la garde.** L'annulation revient sur les deux.
-- **L'écran commence simple :** la photo, rejeter, garder. Un bouton ouvre étoiles, couleurs, retouche et zoom, et ils restent ouverts pour qui les veut. Les raccourcis clavier marchent dans tous les cas.
+- **Tout est sous le pouce :** rejeter, étoiles, couleurs, garder, sur une bande qui ne bouge pas et ne se cache jamais. Toucher le texte au-dessus montre le nom et l'heure de la photo.
 
 Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres en une fois.
 
@@ -83,12 +83,15 @@ Un univers magique : parchemin, encre et animations inspirées d'une vieille car
 - **Les miniatures sont de vrais tirages.** Bord de papier déchiré, coins relevés, lumière qui suit le doigt. Le relief dit la décision : les photos gardées se soulèvent, les rejetées s'enfoncent et brunissent, un ruban relie une rafale.
 - **Juger est un geste physique.** Une goutte de cire grossit pendant qu'on tire la photo et reçoit le sceau quand elle est allée assez loin ; rejeter raye la photo à l'encre et la fait brunir. Une photo lancée trop court revient comme un ressort.
 - **La main le sent aussi.** Chaque geste a sa vibration : la photo résiste, la cire cède, la plume raye deux fois, une petite tape par étoile, un cran à chaque lieu d'une liste. Un réglage les coupe.
+- **Une même lumière pour tout.** Cire, tirages, négatifs et boutons reçoivent la même bougie, et ses reflets bougent quand on incline le téléphone. Chaque tirage a ses propres rayures et son coin déchiré, corné ou plié. La photo en cours de tri n'a rien de tout cela.
+- **De petits bruits de papier, de cire et de plume,** créés pour l'app. Ils suivent le mode silencieux du téléphone, et un réglage les coupe.
+- **Tout est fait des mêmes matières.** Les boutons sont des bouts de papier, les menus se déroulent comme des parchemins, les interrupteurs sont en cire, les curseurs sont des règles. Les titres sont écrits à la main : deux lettres ne se tiennent jamais tout à fait pareil.
 - **Une action principale par écran,** toujours celle au sceau de cire. Le reste attend derrière « détails » ou un menu.
 
 - **Les photos d'abord.** Sur l'écran de tri, le tour de la photo est d'une encre sombre et unie, car un fond coloré fausse le jugement de l'exposition et des teintes. Le parchemin habille les barres, l'accueil, l'import et le bilan.
 - **Les animations ne ralentissent jamais le tri.** La photo suivante est là tout de suite et peut être jugée pendant que la précédente s'envole. Elles respectent le réglage « réduire les animations » de l'appareil.
 - **Un univers original.** À part le clin d'œil du nom, rien ne vient des films ou des livres Harry Potter : ni image, ni personnage, ni police, ni citation.
-- Le texte sur parchemin garde un contraste lisible (WCAG AA).
+- Le texte sur parchemin garde un contraste lisible (WCAG AA). Un réglage de contraste élevé, actif de lui-même quand l'appareil le demande, va plus loin : fond uni, texte plus grand et plus foncé, lettres droites, aucun ornement.
 
 ## L'écran de bilan
 

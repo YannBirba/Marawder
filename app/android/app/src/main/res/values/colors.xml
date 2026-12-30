@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="paper">#EFE3C6</color>
+    <!-- What the map lies on, in the dark. -->
+    <color name="table">#170D06</color>
 </resources>

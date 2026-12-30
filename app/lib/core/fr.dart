@@ -93,6 +93,7 @@ const french = <String, String>{
   'Sort {n} photos': 'Trier {n} photos',
   'Sort {n} photos|1': 'Trier {n} photo',
   'blurry photo': 'photo floue',
+  'maybe blurry': 'peut-être floue',
   'blurry face': 'visage flou',
   'eyes closed': 'yeux fermés',
   'very dark': 'très sombre',
@@ -162,6 +163,13 @@ const french = <String, String>{
   'Card safe to format': 'Carte prête à être formatée',
   'This device': 'Cet appareil',
   'Vibrations': 'Vibrations',
+  'High contrast': 'Contraste élevé',
+  'Bigger, darker text and no ornaments.':
+      'Texte plus grand et plus foncé, sans ornements.',
+  'Sounds': 'Sons',
+  'Paper, wax and pen. Silent when the phone is.':
+      'Papier, cire et plume. Muets quand le téléphone l’est.',
+  'About this photo': 'À propos de cette photo',
   'Feel the wax give way and the photos resist.':
       'Sens la cire céder et les photos résister.',
   'Language': 'Langue',
@@ -191,7 +199,6 @@ const french = <String, String>{
   'Slide right to keep, left to reject':
       'Glisse à droite pour garder, à gauche pour rejeter',
   'Zoom': 'Zoom',
-  'Hide the details': 'Masquer les détails',
   '{n} shoots found': '{n} séances trouvées',
   '{n} shoots found|1': '{n} séance trouvée',
   'Sort your photos.\nYour server keeps them safe.':
@@ -259,7 +266,6 @@ const french = <String, String>{
   'Start a new shoot after a pause of': 'Nouvelle séance après une pause de',
   'Points out blurry or dark photos and closed eyes. You decide.': 'Signale les photos floues, sombres ou aux yeux fermés. C’est toi qui décides.',
   'Keep only this one': 'Garder seulement celle-ci',
-  'Stars, colors and more': 'Étoiles, couleurs et plus',
   'Your RAW file stays untouched. The exported JPEG may differ slightly.':
       'Ton fichier RAW reste intact. Le JPEG exporté peut différer légèrement.',
   'Started. Follow the progress below.':

@@ -13,6 +13,7 @@ import 'pieces.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'wax.dart';
+import 'penned.dart';
 
 class ConnectScreen extends StatefulWidget {
   const ConnectScreen({super.key});
@@ -113,10 +114,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         FittedBox(
-                          child: Text(
+                          child: Penned(
                             'Marawder',
                             style: text.displayLarge?.copyWith(
-                              fontFamily: headline,
+                              fontFamily: titleFont,
                               fontSize: 92,
                               height: 1,
                               letterSpacing: -2,
@@ -124,7 +125,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
                           ),
                         ),
                         const _Walk(),
-                        Text(
+                        Penned(
                           tr('Sort your photos.\nYour server keeps them safe.'),
                           textAlign: TextAlign.center,
                           style: text.titleLarge?.copyWith(

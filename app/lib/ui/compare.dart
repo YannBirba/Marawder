@@ -7,6 +7,9 @@ import 'sort.dart';
 import 'theme.dart';
 import 'zoom.dart';
 import 'wax.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 /// Two to four photos side by side, zoomed and moved together.
 class CompareScreen extends StatefulWidget {
@@ -43,7 +46,7 @@ class _CompareScreenState extends State<CompareScreen> {
           if (!didPop) Navigator.pop(context, _decisions);
         },
         child: Scaffold(
-          appBar: AppBar(title: Text(tr('Compare'))),
+          appBar: AppBar(leading: const Leave(), title: Penned(tr('Compare'))),
           body: SafeArea(
             child: LayoutBuilder(
               builder: (context, box) {
@@ -105,13 +108,13 @@ class _CompareScreenState extends State<CompareScreen> {
                   for (final (v, icon, color, label) in [
                     (
                       Verdict.reject,
-                      Icons.close,
+                      Signs.close,
                       Hue.reject,
                       tr('Reject {name}', {'name': p.name}),
                     ),
                     (
                       Verdict.keep,
-                      Icons.check,
+                      Signs.check,
                       Hue.keep,
                       tr('Keep {name}', {'name': p.name}),
                     ),
@@ -132,9 +135,11 @@ class _CompareScreenState extends State<CompareScreen> {
                                       ? Hue.oxblood
                                       : const Color(0xCC131313),
                                 ),
-                                child: Icon(
-                                  icon,
-                                  color: verdict == v ? Hue.nightText : color,
+                                child: Center(
+                                  child: Sign(
+                                    icon,
+                                    color: verdict == v ? Hue.nightText : color,
+                                  ),
                                 ),
                               ),
                       ),

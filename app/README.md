@@ -17,6 +17,7 @@ On Linux, building needs clang, CMake, Ninja and the GTK 3 development files.
 | `lib/core/fr.dart` | French interface; a test checks that nothing is missing |
 | `lib/ui/` | Screens |
 | `packages/raw_preview/` | Reads RAW previews with LibRaw, writes JPEG files |
+| `assets/wax/`, `assets/sounds/` | Seals and sounds, made by `tool/seals.py` (with Blender) and `tool/sounds.py` |
 | `assets/demo/` | Example photos of the demo, see below |
 | `integration_test/` | The whole journey against a real server, and the demo without one |
 

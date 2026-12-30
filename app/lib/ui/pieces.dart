@@ -4,10 +4,15 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'ease.dart';
 import 'ink.dart';
 import 'theme.dart';
 import 'touch.dart';
 import 'wax.dart';
+import 'sign.dart';
+import 'penned.dart';
+import 'paper.dart';
+import 'flights.dart';
 
 /// The one thing to do on a screen: a wax seal, and the strip of ink that runs
 /// out of it.
@@ -58,10 +63,8 @@ class _SealButtonState extends State<SealButton> {
             duration: const Duration(milliseconds: 900),
             curve: Curves.linear,
             builder: (context, t) {
-              final drop = Curves.easeOutBack.transform((t / 0.4).clamp(0, 1));
-              final run = Curves.easeOutCubic.transform(
-                ((t - 0.3) / 0.7).clamp(0, 1),
-              );
+              final drop = Ease.settle.transform((t / 0.4).clamp(0, 1));
+              final run = Ease.out.transform(((t - 0.3) / 0.7).clamp(0, 1));
               return Stack(
                 alignment: Alignment.centerLeft,
                 children: [
@@ -74,23 +77,10 @@ class _SealButtonState extends State<SealButton> {
                       child: FractionallySizedBox(
                         widthFactor: math.max(run, 0.02),
                         heightFactor: 1,
-                        child: const DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(9)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x59301A08),
-                                blurRadius: 10,
-                                offset: Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: Hue.ink,
-                              shape: HandCut(),
-                            ),
-                          ),
+                        child: const Scrap(
+                          stock: Stock.ink,
+                          seed: 9,
+                          child: SizedBox.expand(),
                         ),
                       ),
                     ),
@@ -104,10 +94,10 @@ class _SealButtonState extends State<SealButton> {
                           offset: Offset(-18 * (1 - run), 0),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(
+                            child: Penned(
                               widget.label,
-                              style: const TextStyle(
-                                fontFamily: headline,
+                              style: TextStyle(
+                                fontFamily: titleFont,
                                 fontSize: 23,
                                 color: Hue.sheet,
                               ),
@@ -148,12 +138,11 @@ class Slip extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Hue.sheet.withValues(alpha: 0.85),
-    shape: const HandCut(side: BorderSide(color: Hue.line)),
-    clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => Scrap(
+    stock: Stock.paper,
+    seed: 31,
     child: Padding(
-      padding: padding ?? const EdgeInsets.fromLTRB(16, 6, 6, 6),
+      padding: padding ?? const EdgeInsets.fromLTRB(16, 6, 8, 6),
       child: child,
     ),
   );
@@ -245,7 +234,7 @@ class TrailProgress extends StatelessWidget {
     child: TweenAnimationBuilder(
       tween: Tween(end: value),
       duration: Duration(milliseconds: still(context) ? 0 : 520),
-      curve: Curves.easeOutCubic,
+      curve: Ease.out,
       builder: (context, v, _) => CustomPaint(
         size: Size(double.infinity, height),
         painter: _ProgressPainter(v, color, goal),
@@ -303,10 +292,18 @@ class Unfold extends StatefulWidget {
 }
 
 class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
+  /// The map is sealed once: the splash screen of Android shows the same seal
+  /// at the same place.
+  static bool _broken = false;
+  final bool _sealed = !_broken;
+
   late final _play = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1250),
+    duration: Duration(milliseconds: _sealed ? 1850 : 1250),
   );
+
+  /// The part of the time it takes to break the seal.
+  late final double _wait = _sealed ? 0.24 : 0;
   bool _started = false;
 
   @override
@@ -314,8 +311,31 @@ class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
+    _broken = true;
     if (still(context)) {
       _play.value = 1;
+    } else {
+      _open();
+    }
+  }
+
+  Future<void> _open() async {
+    if (_sealed) {
+      unawaited(_play.forward());
+      await Future<void>.delayed(const Duration(milliseconds: 260));
+      if (!mounted) return;
+      feel(Feel.stamp);
+      puff(
+        context,
+        Rect.fromCircle(
+          center: MediaQuery.sizeOf(context).center(Offset.zero),
+          radius: 44,
+        ),
+        color: const Color(0xFFB4453A),
+        n: 46,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 240));
+      if (mounted) feel(Feel.unfold);
     } else {
       feel(Feel.unfold);
       unawaited(_play.forward());
@@ -335,25 +355,106 @@ class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
       widget.child,
       IgnorePointer(
         child: RepaintBoundary(
-          child: CustomPaint(painter: _FoldPainter(_play)),
+          child: CustomPaint(painter: _FoldPainter(_play, _wait)),
         ),
       ),
+      if (_sealed)
+        IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _play,
+            builder: (_, _) => _play.value > _wait * 1.9
+                ? const SizedBox.shrink()
+                : _Break((_play.value / (_wait * 1.9)).clamp(0, 1)),
+          ),
+        ),
     ],
   );
 }
 
+/// The seal gives way in two halves.
+class _Break extends StatelessWidget {
+  const _Break(this.t);
+
+  final double t;
+
+  /// As in res/drawable/splash_seal.xml.
+  static const size = 120.0;
+
+  @override
+  Widget build(BuildContext context) {
+    // It holds, trembles, and lets go.
+    final shake = t > 0.12 && t < 0.3 ? math.sin(t * 160) * 1.6 : 0.0;
+    final go = Ease.out.transform(((t - 0.28) / 0.72).clamp(0, 1));
+    const seal = Seal(
+      size: size,
+      color: Hue.oxblood,
+      emblem: Emblem.prints,
+      seed: 14,
+    );
+    return Center(
+      child: Transform.translate(
+        offset: Offset(shake, 0),
+        child: go == 0
+            ? seal
+            : Opacity(
+                opacity: (1 - (go - 0.55) / 0.45).clamp(0, 1),
+                child: Stack(
+                  children: [
+                    for (final side in const [-1.0, 1.0])
+                      Transform.translate(
+                        offset: Offset(side * 74 * go, 90 * go * go),
+                        child: Transform.rotate(
+                          angle: side * 0.75 * go,
+                          child: ClipPath(clipper: _Half(side), child: seal),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _Half extends CustomClipper<Path> {
+  const _Half(this.side);
+
+  final double side;
+
+  @override
+  Path getClip(Size size) {
+    final x = size.width / 2, edge = side < 0 ? -30.0 : size.width + 30;
+    final path = Path()..moveTo(x + 6, -30);
+    rip(
+      path,
+      Offset(x + 6, -30),
+      Offset(x - 5, size.height + 30),
+      math.Random(3),
+      3,
+    );
+    return path
+      ..lineTo(edge, size.height + 30)
+      ..lineTo(edge, -30)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_Half old) => false;
+}
+
 class _FoldPainter extends CustomPainter {
-  _FoldPainter(this.play)
+  _FoldPainter(this.play, this.wait)
     : super(repaint: Listenable.merge([play, vellumReady]));
 
   final Animation<double> play;
+  final double wait;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (play.isCompleted) return;
-    double phase(double from, double to) => Curves.easeInOutCubic.transform(
-      ((play.value - from) / (to - from)).clamp(0, 1),
-    );
+    final now = ((play.value - wait) / (1 - wait)).clamp(0.0, 1.0);
+    double phase(double from, double to) =>
+        Ease.move.transform(((now - from) / (to - from)).clamp(0, 1));
     final all = Offset.zero & size;
     final right = phase(0.02, 0.56), left = phase(0.2, 0.74);
     final ink = phase(0.7, 1);
@@ -382,15 +483,24 @@ class _FoldPainter extends CustomPainter {
         ..save()
         ..transform(m.storage);
       if (angle > math.pi / 2 && i != 1) {
-        // The back of the map.
-        canvas.drawRect(
-          rect,
-          Paint()
-            ..shader = ui.Gradient.linear(rect.topLeft, rect.topRight, const [
-              Color(0xFFB08C58),
-              Color(0xFFC9A872),
-            ]),
-        );
+        // The back of the map: the same paper, that hands made darker.
+        canvas
+          ..save()
+          ..clipRect(rect)
+          ..translate(rect.left - i * w, rect.top);
+        paintVellum(canvas, size);
+        canvas
+          ..restore()
+          ..drawRect(
+            rect,
+            Paint()
+              ..blendMode = BlendMode.multiply
+              ..shader = ui.Gradient.linear(rect.topLeft, rect.topRight, const [
+                Color(0xFFB99A70),
+                Color(0xFFE2CBA2),
+              ]),
+          );
+        if (i == 0) _cover(canvas, rect);
       } else {
         canvas
           ..save()
@@ -414,6 +524,69 @@ class _FoldPainter extends CustomPainter {
     panel(2, right);
     panel(0, left);
     canvas.restore();
+  }
+
+  static final _title = TextPainter(
+    text: const TextSpan(
+      text: 'Marawder',
+      style: TextStyle(fontFamily: headline, fontSize: 60, color: Hue.ink),
+    ),
+    textDirection: TextDirection.ltr,
+  );
+
+  /// What the folded map shows. Panel seen from behind: drawn mirrored.
+  void _cover(Canvas canvas, Rect rect) {
+    canvas
+      ..save()
+      ..translate(rect.center.dx, rect.center.dy)
+      ..scale(-1, 1);
+    final w = rect.width, h = rect.height;
+    final ink = nib(1.3, alpha: 0.75), thin = nib(0.7, alpha: 0.55);
+    for (final (inset, pen) in [(9.0, ink), (13.0, thin)]) {
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: w - inset * 2,
+          height: h - inset * 2,
+        ),
+        pen,
+      );
+    }
+    _title.layout();
+    canvas
+      ..save()
+      ..translate(0, -h * 0.29)
+      ..scale((w - 44) / _title.width);
+    _title.paint(canvas, Offset(-_title.width / 2, -_title.height / 2));
+    canvas
+      ..restore()
+      ..translate(0, h * 0.29);
+    // A compass rose.
+    final r = math.min(w * 0.3, 60.0);
+    for (final (turn, long) in [(math.pi / 4, 0.62), (0.0, 1.0)]) {
+      for (var k = 0; k < 4; k++) {
+        final a = turn + k * math.pi / 2;
+        final tip = Offset.fromDirection(a, r * long);
+        for (final side in const [-1, 1]) {
+          final leg = Path()
+            ..addPolygon([
+              Offset.zero,
+              Offset.fromDirection(a + side * math.pi / 4, r * long * 0.2),
+              tip,
+            ], true);
+          canvas.drawPath(leg, thin);
+          if (side > 0) {
+            canvas.drawPath(
+              leg,
+              Paint()..color = Hue.ink.withValues(alpha: 0.7),
+            );
+          }
+        }
+      }
+    }
+    canvas
+      ..drawCircle(Offset.zero, r * 0.72, thin)
+      ..restore();
   }
 
   @override
@@ -452,8 +625,8 @@ class _MoreState extends State<More> {
               AnimatedRotation(
                 turns: _open ? 0.5 : 0,
                 duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutBack,
-                child: const Icon(Icons.expand_more, color: Hue.soft),
+                curve: Ease.settle,
+                child: const Sign(Signs.down, size: 18, color: Hue.soft),
               ),
             ],
           ),
@@ -473,7 +646,7 @@ class Reveal extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedSize(
     duration: Duration(milliseconds: still(context) ? 1 : 300),
-    curve: Curves.easeOutCubic,
+    curve: Ease.out,
     alignment: Alignment.topCenter,
     child: AnimatedSwitcher(
       duration: Duration(milliseconds: still(context) ? 0 : 220),

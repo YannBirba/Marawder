@@ -1,32 +1,21 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'blur.dart';
+
 /// Sharpness and exposure of a preview, with the same rules as the Vision
-/// container (vision/marawder_vision.py) for a photo without faces.
+/// container (vision/marawder_vision.py) for a photo without faces. Sharpness
+/// only compares the photos of a burst.
 ({double sharpness, List<String> reasons}) quickCheck(
   Uint8List rgba,
   int width,
   int height,
 ) {
-  // Every other pixel is enough, and makes sizes comparable.
-  final step = math.max(1, (math.max(width, height) / 1024).round());
-  final w = width ~/ step, h = height ~/ step;
-  final gray = Uint8List(w * h);
+  final (gray, w, h) = grayOf(rgba, width, height);
   var dark = 0, bright = 0;
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      var sum = 0;
-      for (var dy = 0; dy < step; dy++) {
-        for (var dx = 0; dx < step; dx++) {
-          final i = ((y * step + dy) * width + x * step + dx) * 4;
-          sum += rgba[i] * 77 + rgba[i + 1] * 150 + rgba[i + 2] * 29;
-        }
-      }
-      final v = sum ~/ (256 * step * step);
-      gray[y * w + x] = v;
-      if (v < 8) dark++;
-      if (v > 250) bright++;
-    }
+  for (final v in gray) {
+    if (v < 8) dark++;
+    if (v > 250) bright++;
   }
 
   // Variance of the Laplacian per tile. A blurred background is normal, so
@@ -60,19 +49,71 @@ import 'dart:typed_data';
   final sharpness = top.isEmpty
       ? 0.0
       : top.reduce((a, b) => a + b) / top.length;
-  return (
-    sharpness: sharpness,
-    reasons: [
-      if (top.isNotEmpty && sharpness < blurryBelow) 'blurry',
-      if (dark > w * h * 0.6) 'too_dark',
-      if (bright > w * h * 0.4) 'too_bright',
-    ],
-  );
+  final reasons = [
+    if (dark > w * h * 0.6) 'too_dark',
+    if (bright > w * h * 0.4) 'too_bright',
+  ];
+  // Where nothing shows, nothing is sharp.
+  if (reasons.isEmpty) {
+    final soft = blurriness(gray, w, h);
+    if (soft > maybeBlurryAbove) {
+      reasons.add(soft > blurryAbove ? 'blurry' : 'maybe_blurry');
+    }
+  }
+  return (sharpness: sharpness, reasons: reasons);
 }
 
-/// A first guess, to be adjusted with annotated photos. Higher than in Vision,
-/// which smooths the image before measuring.
-const blurryBelow = 60.0;
+/// The brightness of a picture, brought to 1,024 on its long side: sharpness
+/// only compares at the same size. Each pixel is the mean of those it covers.
+(Uint8List, int, int) grayOf(Uint8List rgba, int width, int height) {
+  final scale = math.max(1.0, math.max(width, height) / 1024);
+  final w = math.max(1, (width / scale).round());
+  final h = math.max(1, (height / scale).round());
+  final sx = width / w, sy = height / h;
+  final row = Float64List(w), sum = Float64List(w);
+  final out = Uint8List(w * h);
+  // Reads line [y], each pixel shared between those it falls on.
+  void read(int y) {
+    row.fillRange(0, w, 0);
+    var i = y * width * 4;
+    for (var x = 0; x < width; x++, i += 4) {
+      final v = (rgba[i] * 77 + rgba[i + 1] * 150 + rgba[i + 2] * 29) / 256;
+      final to = math.min(w - 1, x ~/ sx), edge = (to + 1) * sx;
+      if (x + 1 <= edge || to == w - 1) {
+        row[to] += v;
+      } else {
+        row[to] += v * (edge - x);
+        row[to + 1] += v * (x + 1 - edge);
+      }
+    }
+  }
+
+  void write(int y) {
+    for (var x = 0; x < w; x++) {
+      // The tiny addition makes up for rounding.
+      out[y * w + x] = (sum[x] / (sx * sy) + 1e-6).toInt().clamp(0, 255);
+    }
+    sum.fillRange(0, w, 0);
+  }
+
+  var to = 0;
+  for (var y = 0; y < height; y++) {
+    read(y);
+    final edge = (to + 1) * sy;
+    final here = to == h - 1 ? 1.0 : (edge - y).clamp(0.0, 1.0);
+    for (var x = 0; x < w; x++) {
+      sum[x] += row[x] * here;
+    }
+    if (y + 1 >= edge - 1e-9 && to < h - 1) {
+      write(to++);
+      for (var x = 0; x < w; x++) {
+        sum[x] += row[x] * (1 - here);
+      }
+    }
+  }
+  write(to);
+  return (out, w, h);
+}
 
 /// Groups of three photos or more, each taken within a second of the previous.
 List<List<T>> findBursts<T>(
