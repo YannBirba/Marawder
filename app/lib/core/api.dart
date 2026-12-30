@@ -34,7 +34,10 @@ bool isAllowedAddress(Uri uri) {
   }
   final p = host.split('.').map(int.tryParse).toList();
   if (p.length != 4 || p.any((n) => n == null || n < 0 || n > 255)) {
-    return host == '::1' || host.startsWith('fd') || host.startsWith('fe80:');
+    // The colon tells an IPv6 address from a name such as fd.example.com.
+    return host == '::1' ||
+        (host.contains(':') &&
+            (host.startsWith('fd') || host.startsWith('fe80:')));
   }
   return p[0] == 10 ||
       p[0] == 127 ||

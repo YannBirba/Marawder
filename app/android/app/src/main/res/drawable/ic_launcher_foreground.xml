@@ -1,0 +1,9 @@
+<!-- A cross on a map: the photo worth keeping. Drawn within the safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FF2B1D12" android:strokeWidth="3.4" android:strokeLineCap="round"
+        android:pathData="M29,76 L34,72 M39,69 L45,67 M50,66 L56,65 M61,63 L65,59" />
+    <path android:strokeColor="#FF7A2318" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M58,33 C63,38 70,45 76,51 M76,33 C70,38 64,45 58,51" />
+</vector>

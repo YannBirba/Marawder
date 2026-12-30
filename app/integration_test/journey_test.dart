@@ -5,7 +5,8 @@
 //     --dart-define=PASSWORD=... --dart-define=CARD=/path/to/photos
 //     [--dart-define=SHOTS=/folder/for/screenshots]
 //
-// The account must own an empty managed library called "Photos".
+// The account must own an empty managed library called "Photos", as the first
+// account of a new server does. make_card.sh prepares a card.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -188,10 +189,13 @@ void main() {
       Verdict.reject,
     });
 
-    final raw = all.firstWhere((p) => p.name.contains('5DMARK2'));
+    final edited = all.firstWhere(
+      (p) => p.isRaw,
+      orElse: () => app.store.photos(other.id).last,
+    );
     navigator.push(
       MaterialPageRoute<void>(
-        builder: (_) => EditScreen(app.store.photo(raw.id)!),
+        builder: (_) => EditScreen(app.store.photo(edited.id)!),
       ),
     );
     await settle();

@@ -1,6 +1,6 @@
 # Résultats de l'étape 0
 
-Ce que les [prototypes de l'étape 0](04-roadmap.md#étape-0--lever-les-risques) ont montré jusqu'ici. Aucun point de l'étape 0 n'est encore terminé.
+Ce que les [prototypes de l'étape 0](04-roadmap.md#étape-0--lever-les-risques) ont montré jusqu'ici. Seul le modèle « yeux fermés » est trouvé ; les autres points ne sont pas encore terminés.
 
 ## Lire les aperçus RAW avec LibRaw
 
@@ -31,12 +31,13 @@ Limitées à 2 cœurs d'un Xeon à 2,3 GHz. **Un NAS est plus lent** : ce ne son
 | Développer un RAW (6 à 21 Mpx) | 0,3 à 2,1 s | 44 à 215 Mo | 20 s |
 | Détecter les visages (YuNet, image à 1 024 px) | 32 à 46 ms, chargement du fichier exclu | non mesurée | 2 s |
 
+Les prototypes ont été retirés depuis : l'app les remplace, et l'historique les conserve.
+
 ## Reste à faire
 
-- Essayer l'[app de test](../../prototypes/step0) sur un téléphone Android : lecture de la carte, vitesse d'extraction, fluidité du défilement, HEIC
+- Essayer l'app sur un téléphone Android : lecture de la carte, vitesse d'extraction, fluidité du défilement, HEIC
 - Obtenir des CR3 du porteur du projet, puis des ARW et des DNG de téléphone
 - Envoi de 200 fichiers en arrière-plan
 - XMP relus par Lightroom, Capture One et darktable
 - HEIC sous Windows et Linux
-- Un modèle « yeux fermés »
 - Mesures sur un NAS ou un autre petit serveur

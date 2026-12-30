@@ -36,7 +36,7 @@ RUN useradd --uid 1000 --create-home marawder \
  && chown -R marawder:marawder /data storage bootstrap/cache /config /data && chmod +x /usr/local/bin/marawder-start
 USER marawder
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr LOG_STDERR_FORMATTER=Monolog\\Formatter\\JsonFormatter \
-    MARAWDER_DATA=/data DB_CONNECTION=pgsql QUEUE_CONNECTION=database CACHE_STORE=database SESSION_DRIVER=database
+    XDG_DATA_HOME=/config MARAWDER_DATA=/data DB_CONNECTION=pgsql QUEUE_CONNECTION=database CACHE_STORE=database SESSION_DRIVER=database
 VOLUME /data
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s CMD curl -fsS http://127.0.0.1:8080/login -o /dev/null || exit 1

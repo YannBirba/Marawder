@@ -43,16 +43,20 @@ class EditSettings {
   /// Degrees, clockwise, from -45 to 45.
   final double angle;
 
+  /// Rounded like the server's columns, so that every device agrees.
   Map<String, dynamic> toJson() => {
-    'exposure': exposure,
+    'exposure': _round(exposure, 2),
     'temperature': temperature.round(),
     'tint': tint.round(),
-    'crop_x': cropX,
-    'crop_y': cropY,
-    'crop_w': cropW,
-    'crop_h': cropH,
-    'angle': angle,
+    'crop_x': _round(cropX, 5),
+    'crop_y': _round(cropY, 5),
+    'crop_w': _round(cropW, 5),
+    'crop_h': _round(cropH, 5),
+    'angle': _round(angle, 2),
   };
+
+  static double _round(double v, int digits) =>
+      double.parse(v.toStringAsFixed(digits));
 
   EditSettings copyWith({
     double? exposure,

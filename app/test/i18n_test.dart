@@ -9,20 +9,25 @@ void main() {
   // it is given to tr() directly or through a switch.
   test('no text is missing from the French interface', () {
     final missing = <String>{};
+    void check(String source) {
+      final text = source.replaceAll(r'\n', '\n');
+      if (!french.containsKey(text)) missing.add(text);
+    }
+
     final literal = RegExp(r"""tr\(\s*'((?:[^'\\]|\\.)+)'""");
     final branch = RegExp(r"""=>\s*'([A-Za-z][^'\n]*)'\s*,""");
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final code = f.readAsStringSync();
       for (final m in literal.allMatches(code)) {
-        if (!french.containsKey(m[1])) missing.add(m[1]!);
+        check(m[1]!);
       }
       if (!f.path.contains('/ui/')) continue;
       for (final block in RegExp(
         r'tr\(\s*switch[\s\S]*?\n\}?\s*\}\)',
       ).allMatches(code)) {
         for (final m in branch.allMatches(block[0]!)) {
-          if (!french.containsKey(m[1])) missing.add(m[1]!);
+          check(m[1]!);
         }
       }
     }

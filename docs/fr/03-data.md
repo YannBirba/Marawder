@@ -4,8 +4,8 @@
 
 ```
 utilisateur ──< membre >── bibliothèque ──< séance ──< photo ──< fichier
-                                              │          ├── décision, retouche
-                                              └─< rafale ├──< analyse
+                                                         ├── décision, retouche
+                                                         ├──< analyse
                                                          └──< export, partage
 ```
 
@@ -16,11 +16,10 @@ utilisateur ──< membre >── bibliothèque ──< séance ──< photo �
 | `libraries` | Bibliothèque | type (`managed`, `external`), racine, style XMP, délai de corbeille, droits d'écriture |
 | `library_members` | Accès | utilisateur, rôle (`owner`, `sorter`, `viewer`) |
 | `shoots` | Séance | nom, date |
-| `photos` | Une prise de vue | séance, rafale, date de prise, boîtier, état |
+| `photos` | Une prise de vue | séance, rafale (`stack_id`, commun à ses photos), date de prise, boîtier, état |
 | `photo_files` | Fichiers d'une prise | rôle (`raw`, `jpeg`, `heic`, `xmp`), chemin, taille, SHA-256 |
 | `decisions` | Résultat du tri | verdict, étoiles, couleur, auteur, date, révision |
 | `edits` | Retouche | exposition, température, teinte, cadre, angle |
-| `stacks` | Rafale | séance, photo choisie |
 | `analyses` | Résultat de l'IA | source (`app`, `server`), version du modèle, scores, raisons |
 | `exports`, `export_items` | Sorties et leur avancement | type, état par photo |
 | `shares`, `share_items` | Galeries partagées | empreinte du jeton, expiration |

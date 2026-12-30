@@ -1,6 +1,6 @@
 # Step 0 results
 
-What the [step 0 prototypes](04-roadmap.md#step-0-remove-the-risks) have shown so far. No item of step 0 is complete yet.
+What the [step 0 prototypes](04-roadmap.md#step-0-remove-the-risks) have shown so far. Only the "closed eyes" model has been found; the other items are not complete yet.
 
 ## Reading RAW previews with LibRaw
 
@@ -31,12 +31,13 @@ Limited to 2 cores of a Xeon at 2.3 GHz. **A NAS is slower**, so these are not y
 | Developing a RAW file (6 to 21 MP) | 0.3 to 2.1 s | 44 to 215 MB | 20 s |
 | Detecting faces (YuNet, image at 1,024 px) | 32 to 46 ms, file loading excluded | not measured | 2 s |
 
+The prototypes have been removed since: the app replaces them, and the history keeps them.
+
 ## Still to do
 
-- Run the [test app](../prototypes/step0) on an Android phone: card reading, extraction speed, smooth swiping, HEIC
+- Run the app on an Android phone: card reading, extraction speed, smooth swiping, HEIC
 - Get CR3 files from the project owner, and ARW and phone DNG files
 - Background upload of 200 files
 - XMP files read back by Lightroom, Capture One and darktable
 - HEIC on Windows and Linux
-- A "closed eyes" model
 - Measurements on a NAS or another small server

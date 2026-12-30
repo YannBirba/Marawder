@@ -6,6 +6,7 @@ use App\Models\Decision;
 use App\Models\Edit;
 use App\Models\Photo;
 use App\Models\ServerFeature;
+use App\Services\Developer;
 use App\Services\Maintenance;
 use App\Services\Tools;
 use App\Services\Xmp;
@@ -156,5 +157,14 @@ class OutputTest extends TestCase
             $sh(['dropdb', $db]);
             $sh(['dropdb', "{$db}_2"]);
         }
+    }
+
+    // The same numbers are checked in the app, in test/core_test.dart.
+    public function test_the_edit_computation_matches_the_app(): void
+    {
+        [$r, $g, $b] = Developer::gains(new Edit(['exposure' => 1, 'temperature' => 40, 'tint' => -30]));
+        $this->assertEqualsWithDelta(2.297397, $r, 1e-6);
+        $this->assertEqualsWithDelta(2.143547, $g, 1e-6);
+        $this->assertEqualsWithDelta(1.741101, $b, 1e-6);
     }
 }

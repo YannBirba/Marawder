@@ -3,7 +3,9 @@ set -eu
 # The application key encrypts saved secrets. It is made once and kept with the data.
 if [ -z "${APP_KEY:-}" ]; then
   if [ ! -s "$MARAWDER_DATA/app.key" ]; then
-    (umask 077 && php artisan key:generate --show > "$MARAWDER_DATA/app.key")
+    # Written aside first: a failure must never leave a broken key behind.
+    (umask 077 && echo "base64:$(head -c 32 /dev/urandom | base64)" > "$MARAWDER_DATA/app.key.new")
+    mv "$MARAWDER_DATA/app.key.new" "$MARAWDER_DATA/app.key"
   fi
   APP_KEY=$(cat "$MARAWDER_DATA/app.key")
   export APP_KEY

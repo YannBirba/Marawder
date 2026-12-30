@@ -70,6 +70,8 @@ class Maintenance
             @unlink("$path.tmp");
             throw new RuntimeException('Database backup failed: '.mb_strcut($result->errorOutput(), 0, 500));
         }
+        // It holds password hashes.
+        chmod("$path.tmp", 0600);
         rename("$path.tmp", $path);
         foreach (array_slice($this->backups(), config('marawder.backups_kept')) as $old) {
             unlink($old);

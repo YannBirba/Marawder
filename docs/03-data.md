@@ -4,8 +4,8 @@
 
 ```
 user ──< member >── library ──< shoot ──< photo ──< file
-                                  │         ├── decision, edit
-                                  └─< stack ├──< analysis
+                                            ├── decision, edit
+                                            ├──< analysis
                                             └──< export, share
 ```
 
@@ -16,11 +16,10 @@ user ──< member >── library ──< shoot ──< photo ──< file
 | `libraries` | Library | kind (`managed`, `external`), root, XMP style, trash delay, write permissions |
 | `library_members` | Access | user, role (`owner`, `sorter`, `viewer`) |
 | `shoots` | Shoot | name, date |
-| `photos` | One shot | shoot, stack, capture date, camera, state |
+| `photos` | One shot | shoot, burst (`stack_id`, shared by its photos), capture date, camera, state |
 | `photo_files` | Files of a shot | role (`raw`, `jpeg`, `heic`, `xmp`), path, size, SHA-256 |
 | `decisions` | Sorting result | verdict, stars, color, author, date, revision |
 | `edits` | Editing | exposure, temperature, tint, crop, angle |
-| `stacks` | Burst | shoot, chosen photo |
 | `analyses` | AI result | source (`app`, `server`), model version, scores, reasons |
 | `exports`, `export_items` | Outputs and their progress | type, state per photo |
 | `shares`, `share_items` | Shared galleries | token hash, expiry |

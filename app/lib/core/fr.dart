@@ -60,6 +60,9 @@ const french = <String, String>{
   'Password': 'Mot de passe',
   'Connecting…': 'Connexion…',
   'Connect': 'Se connecter',
+  'Connect to this server?': 'Se connecter à ce serveur ?',
+  '{server}\n\nThe photos you import will be sent there.':
+      '{server}\n\nLes photos que tu importes y seront envoyées.',
   'Settings': 'Réglages',
   'Import photos': 'Importer des photos',
   'Change library': 'Changer de photothèque',

@@ -28,10 +28,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
     super.initState();
     if (Platform.isAndroid) {
       platformChannel.setMethodCallHandler((call) async {
-        if (call.method == 'link') await _pair(call.arguments as String);
+        if (call.method == 'link') await _offer(call.arguments as String);
       });
       platformChannel.invokeMethod<String>('initialLink').then((link) {
-        if (link != null) _pair(link);
+        if (link != null) _offer(link);
       });
     }
   }
@@ -50,8 +50,23 @@ class _ConnectScreenState extends State<ConnectScreen> {
     }
   }
 
-  Future<void> _pair(String link) =>
-      _run(() => App.read(context).pair(Uri.parse(link)));
+  /// Any web page can open such a link: never connect without asking.
+  Future<void> _offer(String link) async {
+    final server = Uri.tryParse(link)?.queryParameters['server'];
+    if (!mounted || server == null) return;
+    if (!await confirm(
+      context,
+      tr('Connect to this server?'),
+      tr('{server}\n\nThe photos you import will be sent there.', {
+        'server': server,
+      }),
+      tr('Connect'),
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    await _run(() => App.read(context).pair(Uri.parse(link)));
+  }
 
   Future<void> _scan() async {
     final app = App.read(context);
