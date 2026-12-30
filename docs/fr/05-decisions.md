@@ -15,7 +15,7 @@
 | 2026-12-29 | Tri possible avant l'envoi | Gain de temps ; envoi des seules photos gardées en option |
 | 2026-12-29 | Serveur AGPL-3.0, app MIT | Serveur protégé d'une reprise fermée, app simple à publier sur les stores |
 | 2026-12-29 | Viser le plus petit serveur possible | Toucher un maximum d'auto-hébergeurs |
-| 2026-12-29 | Fonctions lourdes activées une par une | Plus précis que des niveaux ; chaque fonction a son test et son interrupteur |
+| 2026-12-29 | Fonctions gourmandes activées une par une | Plus précis que des niveaux ; chaque fonction a son test et son interrupteur |
 | 2026-12-29 | Web limité à l'administration et aux galeries | Le tri reste dans les apps |
 | 2026-12-29 | V1 sur Android, Windows et Linux | Les seules plateformes testables aujourd'hui ; iOS et macOS ensuite |
 | 2026-12-29 | Tous les formats RAW, cinq garantis | CR2, CR3, NEF, ARW et DNG de téléphone testés à chaque version |

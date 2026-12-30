@@ -8,6 +8,7 @@ import '../core/models.dart';
 import '../core/previews.dart';
 import 'app.dart';
 import 'ink.dart';
+import 'prints.dart';
 
 const starColors = {
   PhotoColor.red: Color(0xFFD9503F),
@@ -96,11 +97,20 @@ class _PreviewImageState extends State<PreviewImage> {
         // It develops, unless it was ready.
         frameBuilder: (context, child, frame, ready) => ready || still(context)
             ? child
-            : AnimatedOpacity(
-                opacity: frame == null ? 0 : 1,
-                duration: const Duration(milliseconds: 380),
+            : TweenAnimationBuilder(
+                tween: Tween(end: frame == null ? 0.0 : 1.0),
+                duration: const Duration(milliseconds: 620),
                 curve: Curves.easeOut,
                 child: child,
+                builder: (_, t, child) => t >= 1
+                    ? child!
+                    : Opacity(
+                        opacity: (t * 2).clamp(0, 1),
+                        child: ColorFiltered(
+                          colorFilter: developed((t * 2 - 1).clamp(0, 1)),
+                          child: child,
+                        ),
+                      ),
               ),
         errorBuilder: (_, _, _) =>
             Center(child: Icon(Icons.broken_image_outlined, color: soft)),
@@ -211,9 +221,9 @@ Future<String?> askText(
 }
 
 String errorText(Object error) {
-  if (error is! ApiException) return tr('Something went wrong.');
+  if (error is! ApiException) return tr('That did not work. Try again.');
   return tr(switch (error.code) {
-    'unreachable' => 'The server cannot be reached.',
+    'unreachable' => 'The server cannot be reached. Check your connection.',
     'wrong_credentials' => 'Wrong email or password.',
     'code_invalid_or_expired' =>
       'This code was already used or has expired. Show a new one.',
@@ -227,6 +237,6 @@ String errorText(Object error) {
     'no_received_photo' => 'These photos have not reached the server yet.',
     'no_photo_to_share' => 'These photos have not reached the server yet.',
     'feature_disabled' => 'This feature is turned off on the server.',
-    _ => 'Something went wrong.',
+    _ => 'That did not work. Try again.',
   });
 }

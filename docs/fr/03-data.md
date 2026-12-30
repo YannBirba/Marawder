@@ -23,7 +23,7 @@ utilisateur ──< membre >── bibliothèque ──< séance ──< photo �
 | `analyses` | Résultat de l'IA | source (`app`, `server`), version du modèle, scores, raisons |
 | `exports`, `export_items` | Sorties et leur avancement | type, état par photo |
 | `shares`, `share_items` | Galeries partagées | empreinte du jeton, expiration |
-| `server_features` | Fonctions lourdes | nom, position (`auto`, `on`, `off`), durée mesurée, date du test |
+| `server_features` | Fonctions gourmandes | nom, position (`auto`, `on`, `off`), durée mesurée, date du test |
 
 Une photo peut avoir plusieurs fichiers : beaucoup de boîtiers enregistrent un RAW **et** un JPEG. On trie la prise de vue, pas chaque fichier.
 

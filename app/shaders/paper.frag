@@ -38,7 +38,7 @@ void main() {
   vec2 size = uSize / uScale;
   float big = fbm(p * 0.006 + 4.0);
   float mid = fbm(p * 0.028 + big * 2.0);
-  vec3 c = mix(vec3(0.820, 0.665, 0.435), vec3(0.925, 0.810, 0.590),
+  vec3 c = mix(vec3(0.835, 0.690, 0.465), vec3(0.945, 0.845, 0.640),
                smoothstep(0.18, 0.78, big * 0.65 + mid * 0.42));
   // Fibers, in two directions as in laid paper.
   float fiber = noise(vec2(p.x * 0.05, p.y * 1.1)) * 0.6

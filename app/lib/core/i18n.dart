@@ -26,25 +26,26 @@ String tr(String text, [Map<String, Object> values = const {}]) {
 /// English singulars.
 const englishOne = {
   '{n} photos': '{n} photo',
-  '{n} photos, all sorted': '{n} photo, sorted',
   '{n} photos still to sort': '{n} photo still to sort',
   'Sort {n} photos': 'Sort {n} photo',
-  'Import {n} photos and start sorting': 'Import {n} photo and start sorting',
-  '{n} files to send, {size}': '{n} file to send, {size}',
   '{n} files left to send': '{n} file left to send',
   '{n} files could not be sent.': '{n} file could not be sent.',
-  '{n} shoots found, split wherever you paused for a while.':
-      '{n} shoot found.',
-  '{n} files already imported are left out.':
-      '{n} file already imported is left out.',
-  'Export {n} JPEG files': 'Export {n} JPEG file',
   '{n} JPEG files saved.': '{n} JPEG file saved.',
-  '{n} photos to the trash.': '{n} photo to the trash.',
   'Move {n} photos to the trash?': 'Move {n} photo to the trash?',
   '{n} photos moved to the trash.': '{n} photo moved to the trash.',
   '{n} photos restored.': '{n} photo restored.',
   '{n} stars': '{n} star',
-  'Keep this one, reject the {n} others': 'Keep this one, reject the other',
+  '{n} photos sorted': '{n} photo sorted',
+  '{n} photos to sort': '{n} photo to sort',
+  'Import {n} photos': 'Import {n} photo',
+  '{n} files already imported, skipped.': '{n} file already imported, skipped.',
+  'Sending {n} files, {size}': 'Sending {n} file, {size}',
+  'Export {n} photos as JPEG': 'Export {n} photo as JPEG',
+  '{n} photos, restorable for {days} days.':
+      '{n} photo, restorable for {days} days.',
+  'All {n} photos are safe on the server. You can format the card.':
+      'The photo is safe on the server. You can format the card.',
+  '{n} shoots found': '{n} shoot found',
 };
 
 const _months = [

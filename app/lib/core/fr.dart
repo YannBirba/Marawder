@@ -23,20 +23,13 @@ const french = <String, String>{
   '{n} files left to send|1': '{n} fichier à envoyer',
   'Progress': 'Progression',
   'Everything is up to date': 'Tout est à jour',
-  'The server cannot be reached. Sorting goes on, sending resumes on its own.': 'Le serveur est injoignable. Tu peux continuer à trier, l’envoi reprendra tout seul.',
-  'This device was disconnected from the server.':
-      'Cet appareil a été déconnecté du serveur.',
   'Plug the card back in to go on.': 'Rebranche la carte pour continuer.',
   'The disk of the server is full.': 'Le disque du serveur est plein.',
-  'The server answered with an error.': 'Le serveur a répondu par une erreur.',
   'Reading the card': 'Lecture de la carte',
-  'Looking for photos': 'Recherche des photos',
   'No preview available': 'Aucun aperçu disponible',
   '{k} kept, {r} rejected, {u} undecided':
       'gardées : {k}, rejetées : {r}, à trier : {u}',
   'Cancel': 'Annuler',
-  'Something went wrong.': 'Un problème est survenu.',
-  'The server cannot be reached.': 'Le serveur est injoignable.',
   'Wrong email or password.': 'E-mail ou mot de passe incorrect.',
   'This code was already used or has expired. Show a new one.':
       'Ce code a déjà servi ou a expiré. Affiches-en un nouveau.',
@@ -52,8 +45,6 @@ const french = <String, String>{
       'Ces photos ne sont pas encore arrivées sur le serveur.',
   'This feature is turned off on the server.':
       'Cette fonction est désactivée sur le serveur.',
-  'Sort your photos while they travel to your server.':
-      'Trie tes photos pendant qu’elles voyagent vers ton serveur.',
   'Scan the QR code': 'Scanner le QR code',
   'Server address': 'Adresse du serveur',
   'Email': 'E-mail',
@@ -66,17 +57,8 @@ const french = <String, String>{
   'Settings': 'Réglages',
   'Import photos': 'Importer des photos',
   'Change library': 'Changer de photothèque',
-  'The map is still blank': 'La carte est encore vierge',
-  'Plug in a memory card or choose a folder. You can start sorting right away.': 'Branche une carte mémoire ou choisis un dossier. Tu pourras trier tout de suite.',
-  'Photos added by the other members will appear here.':
-      'Les photos ajoutées par les autres membres apparaîtront ici.',
-  '{n} photos, all sorted': '{n} photos, toutes triées',
-  '{n} photos, all sorted|1': '{n} photo, triée',
-  '{u} to sort out of {n}': '{u} à trier sur {n}',
   '{n} files could not be sent.': '{n} fichiers n’ont pas pu être envoyés.',
   '{n} files could not be sent.|1': '{n} fichier n’a pas pu être envoyé.',
-  '{n} files to send, {size}': '{n} fichiers à envoyer, {size}',
-  '{n} files to send, {size}|1': '{n} fichier à envoyer, {size}',
   'Files not sent': 'Fichiers non envoyés',
   'Details': 'Détails',
   'Retry': 'Réessayer',
@@ -84,31 +66,9 @@ const french = <String, String>{
   'Memory card or folder': 'Carte mémoire ou dossier',
   'This phone, last 30 days': 'Ce téléphone, 30 derniers jours',
   'This phone, every photo': 'Ce téléphone, toutes les photos',
-  'Allow access to your photos in the settings of Android.':
-      'Autorise l’accès à tes photos dans les réglages d’Android.',
-  'Every photo here is already imported.':
-      'Toutes les photos de ce dossier sont déjà importées.',
-  'This folder cannot be read.': 'Ce dossier est illisible.',
   'Shoot of {day}': 'Séance du {day}',
   'Import': 'Importer',
-  '{n} files already imported are left out.':
-      '{n} fichiers déjà importés sont laissés de côté.',
-  '{n} files already imported are left out.|1':
-      '{n} fichier déjà importé est laissé de côté.',
-  'Which originals to send?': 'Quels originaux envoyer ?',
-  'All of them': 'Tous',
-  'The safest: rejected photos are saved too.':
-      'Le plus sûr : les photos rejetées sont sauvegardées aussi.',
-  'Kept photos only': 'Seulement les photos gardées',
-  'The others will exist only on the card.':
-      'Les autres n’existeront que sur la carte.',
   'Copy to this device first': 'Copier d’abord sur cet appareil',
-  'To unplug the card sooner. Needs {size} of free space.':
-      'Pour débrancher la carte plus tôt. Demande {size} d’espace libre.',
-  'Import {n} photos and start sorting':
-      'Importer {n} photos et commencer le tri',
-  'Import {n} photos and start sorting|1':
-      'Importer {n} photo et commencer le tri',
   'Name of the shoot': 'Nom de la séance',
   '{n} photos': '{n} photos',
   '{n} photos|1': '{n} photo',
@@ -127,7 +87,6 @@ const french = <String, String>{
   'Kept photos|1': 'Gardée',
   'Rejected photos': 'Rejetées',
   'Rejected photos|1': 'Rejetée',
-  'Worth a second look': 'À revoir',
   'No photo here.': 'Aucune photo ici.',
   'Summary': 'Bilan',
   'Review': 'Revoir',
@@ -140,14 +99,10 @@ const french = <String, String>{
   'very bright': 'très claire',
   'to be checked': 'à vérifier',
   'Back': 'Retour',
-  'Suggestion: {reasons}': 'Suggestion : {reasons}',
   'Edit': 'Retoucher',
   'Undo': 'Annuler le dernier choix',
   'This photo was deleted.': 'Cette photo a été supprimée.',
   'Photo {i} of the burst': 'Photo {i} de la rafale',
-  'Keep this one, reject the {n} others':
-      'Garder celle-ci, rejeter les {n} autres',
-  'Keep this one, reject the {n} others|1': 'Garder celle-ci, rejeter l’autre',
   'Compare': 'Comparer',
   '{n} stars': '{n} étoiles',
   '{n} stars|1': '{n} étoile',
@@ -171,66 +126,36 @@ const french = <String, String>{
   'Exposure': 'Exposition',
   'Temperature': 'Température',
   'Tint': 'Teinte',
-  'The RAW file never changes. The exported JPEG may differ slightly.': 'Le fichier RAW ne change jamais. Le JPEG exporté peut différer légèrement.',
-  'Started. The result shows below.':
-      'C’est parti. Le résultat s’affiche plus bas.',
   'Move {n} photos to the trash?': 'Mettre {n} photos à la corbeille ?',
   'Move {n} photos to the trash?|1': 'Mettre {n} photo à la corbeille ?',
-  'They can be restored for {days} days, then they are deleted for good.': 'Tu pourras les restaurer pendant {days} jours, puis elles seront supprimées pour de bon.',
   'Move to the trash': 'Mettre à la corbeille',
   '{n} photos moved to the trash.': '{n} photos mises à la corbeille.',
   '{n} photos moved to the trash.|1': '{n} photo mise à la corbeille.',
   'The gallery is ready': 'La galerie est prête',
-  'This link is shown only once.': 'Ce lien ne s’affiche qu’une fois.',
   'Copy the link': 'Copier le lien',
   '{n} JPEG files saved.': '{n} fichiers JPEG enregistrés.',
   '{n} JPEG files saved.|1': '{n} fichier JPEG enregistré.',
-  'Every photo is sorted': 'Toutes les photos sont triées',
   '{n} photos still to sort': 'Encore {n} photos à trier',
   '{n} photos still to sort|1': 'Encore {n} photo à trier',
-  'Write XMP files': 'Écrire les fichiers XMP',
-  'Stars, colors and rejections, for Lightroom, darktable and others.':
-      'Étoiles, couleurs et rejets, pour Lightroom, darktable et d’autres.',
   'Not allowed in this library.': 'Pas autorisé dans cette photothèque.',
   'No sorted photo has reached the server yet.':
       'Aucune photo triée n’est encore arrivée sur le serveur.',
-  'Export {n} JPEG files': 'Exporter {n} fichiers JPEG',
-  'Export {n} JPEG files|1': 'Exporter {n} fichier JPEG',
-  'Kept photos, with your edits.': 'Les photos gardées, avec tes retouches.',
   'No kept photo has reached the server yet.':
       'Aucune photo gardée n’est encore arrivée sur le serveur.',
   'Share a gallery': 'Partager une galerie',
-  'A web page with the kept photos, behind a secret link.':
-      'Une page web avec les photos gardées, derrière un lien secret.',
   'Keep a photo first.': 'Garde d’abord une photo.',
   'Send to Immich': 'Envoyer vers Immich',
-  'Kept photos, with their XMP file if it exists.':
-      'Les photos gardées, avec leur fichier XMP s’il existe.',
-  'Clean up the rejected photos': 'Faire le ménage dans les rejets',
-  '{n} photos to the trash.': '{n} photos à la corbeille.',
-  '{n} photos to the trash.|1': '{n} photo à la corbeille.',
-  'Nothing to clean up.': 'Rien à nettoyer.',
-  'All {n} photos are on the server and checked. You can format the card.': 'Les {n} photos sont sur le serveur et vérifiées. Tu peux formater la carte.',
-  'All {n} photos are on the server and checked. You can format the card.|1':
-      'La photo est sur le serveur et vérifiée. Tu peux formater la carte.',
-  '{n} photos are safe, {m} exist only on the card. Do not format it.':
-      'Photos à l’abri : {n}. Seulement sur la carte : {m}. Ne la formate pas.',
   'XMP files': 'Fichiers XMP',
   'JPEG files': 'Fichiers JPEG',
   '{what}: {done} of {total} done': '{what} : {done} sur {total}',
   '{n} failed': '{n} en échec',
   'Save here': 'Enregistrer ici',
   'Title': 'Titre',
-  'Closes after': 'Se ferme après',
   '{n} days': '{n} jours',
   'Password (optional)': 'Mot de passe (facultatif)',
-  '4 characters or more': '4 caractères ou plus',
   'Create the link': 'Créer le lien',
   'Sorting': 'Tri',
   'Show suggestions': 'Afficher les suggestions',
-  'Blurry, too dark, eyes closed. They never decide for you.':
-      'Floue, trop sombre, yeux fermés. Elles ne décident jamais à ta place.',
-  'Pause that starts a new shoot': 'Pause qui sépare deux séances',
   '{n} h': '{n} h',
   'Trash': 'Corbeille',
   'Notifications': 'Notifications',
@@ -243,7 +168,6 @@ const french = <String, String>{
   'Server': 'Serveur',
   'Disconnect': 'Déconnecter',
   'Disconnect this device?': 'Déconnecter cet appareil ?',
-  '{n} files are not on the server yet: they will have to be imported again from the card.': '{n} fichiers ne sont pas encore sur le serveur : il faudra les importer à nouveau depuis la carte.',
   'Everything is on the server. Nothing will be lost.':
       'Tout est sur le serveur. Rien ne sera perdu.',
   'Licenses': 'Licences',
@@ -255,32 +179,108 @@ const french = <String, String>{
 
   // Demo
   'Demo': 'Démo',
-  'Try without a server': 'Essayer sans serveur',
   'Birds of the lagoon': 'Oiseaux de la lagune',
   'Northern lights from space': "Aurores vues de l’espace",
-  'Demo: everything stays on this device, nothing is sent.':
-      "Démo : tout reste sur cet appareil, rien n’est envoyé.",
   'Leave': 'Quitter',
   'Leave the demo?': 'Quitter la démo ?',
-  'The sorting done here will be forgotten. Your own photos stay where they are.':
-      'Le tri fait ici sera oublié. Tes propres photos restent où elles sont.',
-  'The example photos come from NASA.':
-      "Les photos d’exemple viennent de la NASA.",
-  'In the demo, no file is ever deleted.':
-      "Dans la démo, aucun fichier n’est effacé.",
-  'Demo: no photo is copied anywhere. Do not format your card.':
-      "Démo : aucune photo n’est copiée ailleurs. Ne formate pas ta carte.",
-  'Needs a server.': 'Demande un serveur.',
-  'Connect with my password': 'Me connecter avec mon mot de passe',
-  'It is on your server, on the "My account" page.':
-      'Il est sur ton serveur, dans la page « Mon compte ».',
   'Slide right to keep, left to reject':
       'Glisse à droite pour garder, à gauche pour rejeter',
   'Zoom': 'Zoom',
-  'Show the details': 'Afficher les détails',
   'Hide the details': 'Masquer les détails',
-  'For Lightroom, darktable, Immich': 'Pour Lightroom, darktable, Immich',
   '{n} shoots found': '{n} séances trouvées',
   '{n} shoots found|1': '{n} séance trouvée',
-  'Merge or split': 'Fusionner ou séparer',
+  'Sort your photos.\nYour server keeps them safe.':
+      'Trie tes photos.\nTon serveur les met à l’abri.',
+  'Try the demo': 'Essayer la démo',
+  'Use my password': 'Utiliser mon mot de passe',
+  'You will find it on your server, on the "My account" page.':
+      'Il t’attend sur ton serveur, page « Mon compte ».',
+  'Example photos. Nothing leaves this device.':
+      'Photos d’exemple. Rien ne quitte cet appareil.',
+  'The sorting done in the demo will be forgotten. Your own photos are not affected.': 'Le tri fait dans la démo sera oublié. Tes propres photos ne changent pas.',
+  'Photos: NASA': 'Photos : NASA',
+  'In the demo, no file is deleted.':
+      'Dans la démo, aucun fichier n’est supprimé.',
+  'The demo copies nothing: do not format your card.':
+      'La démo ne copie rien : ne formate pas ta carte.',
+  'Available with a server.': 'Disponible avec un serveur.',
+  '{n} photos sorted': '{n} photos triées',
+  '{n} photos sorted|1': '{n} photo triée',
+  '{n} photos to sort': '{n} photos à trier',
+  '{n} photos to sort|1': '{n} photo à trier',
+  '{n} left to sort': 'Encore {n} à trier',
+  'To check': 'À vérifier',
+  'To check: {reasons}': 'À vérifier : {reasons}',
+  'All sorted': 'Tout est trié',
+  'Import {n} photos': 'Importer {n} photos',
+  'Import {n} photos|1': 'Importer {n} photo',
+  'Upload options': 'Options d’envoi',
+  'Send everything': 'Tout envoyer',
+  'The safest: rejected photos are kept too.':
+      'Le plus sûr : les photos rejetées sont conservées aussi.',
+  'Send kept photos only': 'Envoyer seulement les photos gardées',
+  'The others stay on the card only.':
+      'Les autres restent uniquement sur la carte.',
+  'You can unplug the card sooner. Needs {size} of free space.':
+      'Tu pourras débrancher la carte plus tôt. Il faut {size} d’espace libre.',
+  '{n} files already imported, skipped.':
+      '{n} fichiers déjà importés, ignorés.',
+  '{n} files already imported, skipped.|1': '{n} fichier déjà importé, ignoré.',
+  'No shoots yet': 'Aucune séance pour l’instant',
+  'Plug in a memory card or choose a folder: you can sort right away.': 'Branche une carte mémoire ou choisis un dossier : tu peux trier tout de suite.',
+  'Photos from the other members will appear here.':
+      'Les photos des autres membres apparaîtront ici.',
+  'Sending {n} files, {size}': 'Envoi de {n} fichiers, {size}',
+  'Sending {n} files, {size}|1': 'Envoi de {n} fichier, {size}',
+  'Export {n} photos as JPEG': 'Exporter {n} photos en JPEG',
+  'Export {n} photos as JPEG|1': 'Exporter {n} photo en JPEG',
+  'The kept photos, with your edits.':
+      'Les photos gardées, avec tes retouches.',
+  'The kept photos on a web page, opened by a secret link.':
+      'Les photos gardées sur une page web, accessible par un lien secret.',
+  'Move rejected photos to the trash': 'Mettre les rejets à la corbeille',
+  '{n} photos, restorable for {days} days.':
+      '{n} photos, récupérables pendant {days} jours.',
+  '{n} photos, restorable for {days} days.|1':
+      '{n} photo, récupérable pendant {days} jours.',
+  'No rejected photos.': 'Aucune photo rejetée.',
+  'You can restore them for {days} days. After that, they are deleted for good.': 'Tu peux les restaurer pendant {days} jours. Ensuite, elles sont supprimées définitivement.',
+  'Create XMP files': 'Créer les fichiers XMP',
+  'Your stars, colors and rejections, readable by Lightroom and darktable.':
+      'Tes étoiles, couleurs et rejets, lisibles par Lightroom et darktable.',
+  'Use in other software': 'Utiliser dans un autre logiciel',
+  'The kept photos, with their XMP files if you created them.':
+      'Les photos gardées, avec leurs fichiers XMP si tu les as créés.',
+  'Start a new shoot after a pause of': 'Nouvelle séance après une pause de',
+  'Points out blurry or dark photos and closed eyes. You decide.': 'Signale les photos floues, sombres ou aux yeux fermés. C’est toi qui décides.',
+  'Keep only this one': 'Garder seulement celle-ci',
+  'Stars, colors and more': 'Étoiles, couleurs et plus',
+  'Your RAW file stays untouched. The exported JPEG may differ slightly.':
+      'Ton fichier RAW reste intact. Le JPEG exporté peut différer légèrement.',
+  'Started. Follow the progress below.':
+      'C’est parti. Suis l’avancement plus bas.',
+  'Copy this link now: it will not be shown again.':
+      'Copie ce lien maintenant : il ne sera plus affiché.',
+  'Link valid for': 'Lien valable',
+  'At least 4 characters': 'Au moins 4 caractères',
+  'All {n} photos are safe on the server. You can format the card.':
+      'Les {n} photos sont à l’abri sur le serveur. Tu peux formater la carte.',
+  'All {n} photos are safe on the server. You can format the card.|1':
+      'La photo est à l’abri sur le serveur. Tu peux formater la carte.',
+  'Do not format the card yet. Safe on the server: {n}. Only on the card: {m}.': 'Ne formate pas encore la carte. Sur le serveur : {n}. Seulement sur la carte : {m}.',
+  'That did not work. Try again.': 'Ça n’a pas marché. Réessaie.',
+  'The server cannot be reached. Check your connection.':
+      'Le serveur est injoignable. Vérifie ta connexion.',
+  'The server cannot be reached. Keep sorting: sending resumes on its own.': 'Le serveur est injoignable. Continue à trier : l’envoi reprendra tout seul.',
+  'This device is no longer connected to the server.':
+      'Cet appareil n’est plus connecté au serveur.',
+  'The server had a problem.': 'Le serveur a rencontré un problème.',
+  'This folder cannot be opened.': 'Impossible d’ouvrir ce dossier.',
+  'Looking for photos…': 'Recherche des photos…',
+  'Allow access to your photos in the Android settings.':
+      'Autorise l’accès à tes photos dans les réglages d’Android.',
+  'Merge or split': 'Fusionner ou couper',
+  'All these photos are already imported.':
+      'Toutes ces photos sont déjà importées.',
+  '{n} files are not on the server yet. You will have to import them again from the card.': '{n} fichiers ne sont pas encore sur le serveur. Il faudra les importer à nouveau depuis la carte.',
 };

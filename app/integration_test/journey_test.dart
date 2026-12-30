@@ -54,7 +54,7 @@ void main() {
 
     await size(412, 892);
     await shoot('01-connect');
-    await tester.tap(find.text('Me connecter avec mon mot de passe'));
+    await tester.tap(find.text('Utiliser mon mot de passe'));
     await settle();
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), _server);
@@ -79,7 +79,7 @@ void main() {
       ),
     );
     await shoot('03-import');
-    await tester.tap(find.textContaining('commencer le tri'));
+    await tester.tap(find.textContaining(RegExp(r'^Importer')));
     await settle();
     final shoots = app.store.shoots(app.library!.id);
     expect(shoots.fold(0, (n, s) => n + s.total), photos.length);
@@ -128,7 +128,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyX);
     await settle(200);
     expect(of(first[1]), Verdict.reject);
-    await tester.tap(find.byTooltip('Afficher les détails'));
+    await tester.tap(find.byTooltip('Étoiles, couleurs et plus'));
     await settle();
     await tester.tap(find.byTooltip('4 étoiles'));
     await tester.tap(find.byTooltip('Bleu'));
@@ -159,7 +159,7 @@ void main() {
     await shoot('10-compare');
     await tester.pageBack();
     await settle();
-    await tester.tap(find.textContaining('Garder celle-ci'));
+    await tester.tap(find.textContaining('Garder seulement'));
     await settle();
     expect(burst.map((p) => app.store.photo(p.id)!.decision.verdict).toSet(), {
       Verdict.keep,
@@ -200,14 +200,16 @@ void main() {
       'safe-to-format notification',
     );
     expect(heard.transfers.map((t) => t.$2), everyElement(0));
+    // Taps are ignored while the page before slides away.
+    await settle();
 
     await press(find.text(other.name).first);
     await settle();
     await tester.tap(find.text('Bilan'));
     await shoot('13-summary');
-    await press(find.text('Pour Lightroom, darktable, Immich'));
+    await press(find.text('Utiliser dans un autre logiciel'));
     await settle();
-    await press(find.text('Écrire les fichiers XMP'));
+    await press(find.text('Créer les fichiers XMP'));
     await until(
       () => find.textContaining('5 sur 5').evaluate().isNotEmpty,
       'XMP files',

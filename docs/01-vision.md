@@ -79,6 +79,8 @@ In a burst, picking the best photo offers to reject all the others at once.
 A magical world: parchment, ink, and animations inspired by an old map that draws itself.
 
 - **Home is a map.** Shoots are places joined by a trail; footprints show how far each one is sorted, and a wax seal closes the finished ones.
+- **Every shoot has its own palette.** Two inks and a landscape (sea, stars, mountains, dunes, forest) are picked from the colors of its cover photo. Prints are held by paper corners, a brass tack, tape or a paper clip.
+- **Thumbnails are real prints.** Torn paper edge, lifted corners, light that follows the finger. Relief carries the decision: kept photos rise, rejected ones sink and fade to brown, a ribbon ties a burst together.
 - **Judging is physical.** Keeping presses a wax seal on the photo, rejecting strikes it out in ink, and a photo that is not thrown far enough springs back.
 - **One main action per screen,** always the one with the wax seal. The rest waits behind "details" or a menu.
 

@@ -34,10 +34,12 @@ class SettingsScreen extends StatelessWidget {
             toggle(
               'suggestions',
               tr('Show suggestions'),
-              tr('Blurry, too dark, eyes closed. They never decide for you.'),
+              tr(
+                'Points out blurry or dark photos and closed eyes. You decide.',
+              ),
             ),
             ListTile(
-              title: Text(tr('Pause that starts a new shoot')),
+              title: Text(tr('Start a new shoot after a pause of')),
               trailing: DropdownButton<int>(
                 value: app.pauseHours,
                 items: [
@@ -103,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
             if (app.isDemo)
               ListTile(
                 title: Text(tr('Demo')),
-                subtitle: Text(tr('The example photos come from NASA.')),
+                subtitle: Text(tr('Photos: NASA')),
                 trailing: TextButton(
                   onPressed: () => leaveDemo(context),
                   child: Text(tr('Leave')),
@@ -123,7 +125,7 @@ class SettingsScreen extends StatelessWidget {
                       tr('Disconnect this device?'),
                       left > 0
                           ? tr(
-                              '{n} files are not on the server yet: they will have to be imported again from the card.',
+                              '{n} files are not on the server yet. You will have to import them again from the card.',
                               {'n': left},
                             )
                           : tr(

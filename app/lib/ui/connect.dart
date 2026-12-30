@@ -122,9 +122,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
                         ),
                         const _Walk(),
                         Text(
-                          tr(
-                            'Sort your photos while they travel to your server.',
-                          ),
+                          tr('Sort your photos.\nYour server keeps them safe.'),
                           textAlign: TextAlign.center,
                           style: text.titleLarge?.copyWith(
                             fontStyle: FontStyle.italic,
@@ -163,14 +161,14 @@ class _ConnectScreenState extends State<ConnectScreen> {
                           SealButton(
                             onTap: _busy ? null : _unfoldForm,
                             icon: Icons.key,
-                            label: tr('Connect with my password'),
+                            label: tr('Use my password'),
                           ),
                         if (scans && !_withPassword)
                           Padding(
                             padding: const EdgeInsets.only(top: 8, bottom: 4),
                             child: Text(
                               tr(
-                                'It is on your server, on the "My account" page.',
+                                'You will find it on your server, on the "My account" page.',
                               ),
                               textAlign: TextAlign.center,
                               style: const TextStyle(color: Hue.soft),
@@ -180,13 +178,13 @@ class _ConnectScreenState extends State<ConnectScreen> {
                         if (scans && !_withPassword)
                           TextButton(
                             onPressed: _busy ? null : _unfoldForm,
-                            child: Text(tr('Connect with my password')),
+                            child: Text(tr('Use my password')),
                           ),
                         TextButton(
                           onPressed: _busy
                               ? null
                               : () => _run(App.read(context).startDemo),
-                          child: Text(tr('Try without a server')),
+                          child: Text(tr('Try the demo')),
                         ),
                       ],
                     ),

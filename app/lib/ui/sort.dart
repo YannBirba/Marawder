@@ -462,7 +462,7 @@ class _SortScreenState extends State<SortScreen>
         ? (tr('Slide right to keep, left to reject'), Hue.nightText)
         : reasons.isNotEmpty
         ? (
-            tr('Suggestion: {reasons}', {
+            tr('To check: {reasons}', {
               'reasons': reasons.map(reasonName).join(', '),
             }),
             Hue.gold,
@@ -638,7 +638,7 @@ class _SortScreenState extends State<SortScreen>
       child: Column(
         children: [
           SizedBox(
-            height: 58,
+            height: 64,
             child: Center(
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
@@ -649,14 +649,23 @@ class _SortScreenState extends State<SortScreen>
                   button: true,
                   selected: i == current,
                   label: tr('Photo {i} of the burst', {'i': i + 1}),
-                  child: GestureDetector(
+                  child: Press(
+                    tilt: true,
                     onTap: () => _go(widget.ids.indexOf(burst[i].id)),
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
                       width: 80,
+                      margin: EdgeInsets.only(
+                        top: i == current ? 0 : 7,
+                        bottom: i == current ? 5 : 0,
+                      ),
                       foregroundDecoration: BoxDecoration(
                         border: Border.all(
-                          width: 3,
-                          color: i == current ? Hue.gold : Colors.transparent,
+                          width: i == current ? 2.5 : 1,
+                          color: i == current
+                              ? Hue.gold
+                              : const Color(0x33FFFFFF),
                         ),
                       ),
                       child: Stack(
@@ -694,11 +703,7 @@ class _SortScreenState extends State<SortScreen>
             children: [
               TextButton(
                 onPressed: _keepOnlyThis,
-                child: Text(
-                  tr('Keep this one, reject the {n} others', {
-                    'n': burst.length - 1,
-                  }),
-                ),
+                child: Text(tr('Keep only this one')),
               ),
               TextButton(onPressed: _compare, child: Text(tr('Compare'))),
             ],
@@ -804,7 +809,7 @@ class _SortScreenState extends State<SortScreen>
               child: Press(
                 tooltip: _details
                     ? tr('Hide the details')
-                    : tr('Show the details'),
+                    : tr('Stars, colors and more'),
                 selected: _details,
                 onTap: () => _app.setFlag('sort_details', !_details),
                 child: SizedBox(

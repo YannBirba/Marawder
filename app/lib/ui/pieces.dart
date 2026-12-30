@@ -8,34 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'ink.dart';
 import 'theme.dart';
 
-/// A photo printed on paper, laid on the map.
-class Print extends StatelessWidget {
-  const Print({super.key, required this.child, this.border = 7});
-
-  final Widget child;
-  final double border;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Color(0xFFFBF4E3),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x59301A08),
-          blurRadius: 3,
-          offset: Offset(0, 1),
-        ),
-        BoxShadow(
-          color: Color(0x47301A08),
-          blurRadius: 16,
-          offset: Offset(2, 9),
-        ),
-      ],
-    ),
-    child: Padding(padding: EdgeInsets.all(border), child: child),
-  );
-}
-
 /// The one thing to do on a screen: a strip of ink closed by a wax seal.
 class SealButton extends StatelessWidget {
   const SealButton({

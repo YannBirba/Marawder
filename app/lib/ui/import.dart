@@ -29,7 +29,7 @@ Future<void> startImport(BuildContext context) async {
     if (from == _From.folder && folder == null) return;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(tr('Looking for photos')),
+        content: Text(tr('Looking for photos…')),
         duration: const Duration(minutes: 5),
       ),
     );
@@ -46,7 +46,7 @@ Future<void> startImport(BuildContext context) async {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              tr('Allow access to your photos in the settings of Android.'),
+              tr('Allow access to your photos in the Android settings.'),
             ),
           ),
         );
@@ -65,7 +65,7 @@ Future<void> startImport(BuildContext context) async {
           content: Text(
             files.isEmpty
                 ? tr('No photo found here.')
-                : tr('Every photo here is already imported.'),
+                : tr('All these photos are already imported.'),
           ),
         ),
       );
@@ -83,7 +83,7 @@ Future<void> startImport(BuildContext context) async {
     messenger
       ..clearSnackBars()
       ..showSnackBar(
-        SnackBar(content: Text(tr('This folder cannot be read.'))),
+        SnackBar(content: Text(tr('This folder cannot be opened.'))),
       );
   }
 }
@@ -214,7 +214,7 @@ class _ImportScreenState extends State<ImportScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  tr('{n} files already imported are left out.', {
+                  tr('{n} files already imported, skipped.', {
                     'n': widget.known,
                   }),
                   style: text.bodyMedium?.copyWith(color: Hue.soft),
@@ -225,7 +225,7 @@ class _ImportScreenState extends State<ImportScreen> {
             const SizedBox(height: 12),
             if (!App.of(context).isDemo)
               More(
-                title: tr('Which originals to send?'),
+                title: tr('Upload options'),
                 child: Column(
                   children: [
                     RadioGroup<bool>(
@@ -235,16 +235,16 @@ class _ImportScreenState extends State<ImportScreen> {
                         children: [
                           RadioListTile(
                             value: false,
-                            title: Text(tr('All of them')),
+                            title: Text(tr('Send everything')),
                             subtitle: Text(
-                              tr('The safest: rejected photos are saved too.'),
+                              tr('The safest: rejected photos are kept too.'),
                             ),
                           ),
                           RadioListTile(
                             value: true,
-                            title: Text(tr('Kept photos only')),
+                            title: Text(tr('Send kept photos only')),
                             subtitle: Text(
-                              tr('The others will exist only on the card.'),
+                              tr('The others stay on the card only.'),
                             ),
                           ),
                         ],
@@ -256,7 +256,7 @@ class _ImportScreenState extends State<ImportScreen> {
                       title: Text(tr('Copy to this device first')),
                       subtitle: Text(
                         tr(
-                          'To unplug the card sooner. Needs {size} of free space.',
+                          'You can unplug the card sooner. Needs {size} of free space.',
                           {'size': bytes(size)},
                         ),
                       ),
@@ -276,7 +276,7 @@ class _ImportScreenState extends State<ImportScreen> {
             child: SealButton(
               onTap: photos == 0 ? null : _import,
               icon: Icons.style_outlined,
-              label: tr('Import {n} photos and start sorting', {'n': photos}),
+              label: tr('Import {n} photos', {'n': photos}),
             ),
           ),
         ),
@@ -330,6 +330,9 @@ class _ImportScreenState extends State<ImportScreen> {
                   enabled: s.selected,
                   style: text.headlineSmall,
                   maxLength: 200,
+                  minLines: 1,
+                  maxLines: 2,
+                  textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     counterText: '',
                     isDense: true,

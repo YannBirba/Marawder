@@ -8,7 +8,7 @@
 
 Une séance photo, c'est des centaines de RAW très lourds, et les trier demande en général un ordinateur et beaucoup de patience. Avec Marawder, on branche sa carte, on trie tout de suite au doigt, et on finit sur un autre appareil pendant que les fichiers partent vers le serveur.
 
-![Marawder sur téléphone : accueil, carte des séances, grille, tri, détails, rafale, comparaison et bilan](../images/phone.jpg)
+![Marawder sur téléphone : accueil, carte des séances, grille, tri, détails, rafale, bilan et réglages](../images/phone.jpg)
 
 ## Comment ça marche
 

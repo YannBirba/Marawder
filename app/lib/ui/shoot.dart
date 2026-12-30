@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/i18n.dart';
@@ -6,6 +8,7 @@ import 'app.dart';
 import 'home.dart';
 import 'ink.dart';
 import 'pieces.dart';
+import 'prints.dart';
 import 'sort.dart';
 import 'summary.dart';
 import 'theme.dart';
@@ -24,6 +27,22 @@ class ShootScreen extends StatefulWidget {
 
 class _ShootScreenState extends State<ShootScreen> {
   _Filter _filter = _Filter.all;
+
+  /// Photos develop one after the other, only when the screen opens.
+  bool _fresh = true;
+  late final Timer _dry;
+
+  @override
+  void initState() {
+    super.initState();
+    _dry = Timer(const Duration(milliseconds: 1500), () => _fresh = false);
+  }
+
+  @override
+  void dispose() {
+    _dry.cancel();
+    super.dispose();
+  }
 
   bool _shown(Photo p) => switch (_filter) {
     _Filter.all => true,
@@ -92,128 +111,149 @@ class _ShootScreenState extends State<ShootScreen> {
             ),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, box) {
-          final width = (box.maxWidth > 1240 ? 1240.0 : box.maxWidth) - 28;
-          final rows = _rows(photos, width);
-          return Column720(
-            width: 1240,
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(shoot.name, style: text.displaySmall),
-                        Text(
-                          longDate(shoot.shotOn),
-                          style: text.titleMedium?.copyWith(color: Hue.soft),
-                        ),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          child: TrailProgress(
-                            shoot.total == 0
-                                ? 0
-                                : 1 - shoot.undecided / shoot.total,
-                            label: tr('{k} kept, {r} rejected, {u} undecided', {
-                              'k': shoot.kept,
-                              'r': shoot.rejected,
-                              'u': shoot.undecided,
-                            }),
-                          ),
-                        ),
-                        const TransferStatus(),
-                        const SizedBox(height: 4),
-                        // The counts are the filters.
-                        Wrap(
-                          spacing: 18,
-                          children: [
-                            for (final (f, n, label) in [
-                              (
-                                _Filter.kept,
-                                shoot.kept,
-                                tr('Kept photos', {'n': shoot.kept}),
-                              ),
-                              (
-                                _Filter.rejected,
-                                shoot.rejected,
-                                tr('Rejected photos', {'n': shoot.rejected}),
-                              ),
-                              (
-                                _Filter.undecided,
-                                shoot.undecided,
-                                tr('Undecided'),
-                              ),
-                              if (suggested > 0)
-                                (
-                                  _Filter.suggested,
-                                  suggested,
-                                  tr('Worth a second look'),
-                                ),
-                            ])
-                              if (n > 0 || _filter == f)
-                                _Count(
-                                  n,
-                                  label,
-                                  color: switch (f) {
-                                    _Filter.kept => Hue.moss,
-                                    _Filter.rejected => Hue.oxblood,
-                                    _ => Hue.ink,
-                                  },
-                                  selected: _filter == f,
-                                  onTap: () => setState(
-                                    () => _filter = _filter == f
-                                        ? _Filter.all
-                                        : f,
-                                  ),
-                                ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (photos.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: Text(tr('No photo here.'))),
-                  ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
-                  sliver: SliverList.builder(
-                    itemCount: rows.length,
-                    itemBuilder: (_, i) {
-                      final (row, height) = rows[i];
-                      return SizedBox(
-                        height: height + 6,
-                        child: Row(
+      body: MoodOf(
+        shoot.coverId == null ? null : app.store.photo(shoot.coverId!),
+        builder: (context, mood) => CustomPaint(
+          painter: _Sky(mood),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final width = (box.maxWidth > 1240 ? 1240.0 : box.maxWidth) - 28;
+              final rows = _rows(photos, width);
+              return Column720(
+                width: 1240,
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 6,
                           children: [
-                            for (final p in row)
-                              SizedBox(
-                                key: ValueKey(p.id),
-                                width: height * _shape(p),
-                                height: height,
-                                child: _Tile(
-                                  p,
-                                  suggestions: suggestions,
-                                  onTap: (from) =>
-                                      _open(photos, at: p, from: from),
+                            Text(shoot.name, style: text.displaySmall),
+                            Text(
+                              longDate(shoot.shotOn),
+                              style: text.titleMedium?.copyWith(
+                                color: Hue.soft,
+                              ),
+                            ),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              child: TrailProgress(
+                                shoot.total == 0
+                                    ? 0
+                                    : 1 - shoot.undecided / shoot.total,
+                                label: tr(
+                                  '{k} kept, {r} rejected, {u} undecided',
+                                  {
+                                    'k': shoot.kept,
+                                    'r': shoot.rejected,
+                                    'u': shoot.undecided,
+                                  },
                                 ),
                               ),
+                            ),
+                            const TransferStatus(),
+                            const SizedBox(height: 4),
+                            // The counts are the filters.
+                            Wrap(
+                              spacing: 18,
+                              children: [
+                                for (final (f, n, label) in [
+                                  (
+                                    _Filter.kept,
+                                    shoot.kept,
+                                    tr('Kept photos', {'n': shoot.kept}),
+                                  ),
+                                  (
+                                    _Filter.rejected,
+                                    shoot.rejected,
+                                    tr('Rejected photos', {
+                                      'n': shoot.rejected,
+                                    }),
+                                  ),
+                                  (
+                                    _Filter.undecided,
+                                    shoot.undecided,
+                                    tr('Undecided'),
+                                  ),
+                                  if (suggested > 0)
+                                    (
+                                      _Filter.suggested,
+                                      suggested,
+                                      tr('To check'),
+                                    ),
+                                ])
+                                  if (n > 0 || _filter == f)
+                                    _Count(
+                                      n,
+                                      label,
+                                      color: switch (f) {
+                                        _Filter.kept => Hue.moss,
+                                        _Filter.rejected => Hue.oxblood,
+                                        _ => Hue.ink,
+                                      },
+                                      selected: _filter == f,
+                                      onTap: () => setState(
+                                        () => _filter = _filter == f
+                                            ? _Filter.all
+                                            : f,
+                                      ),
+                                    ),
+                              ],
+                            ),
                           ],
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    ),
+                    if (photos.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(child: Text(tr('No photo here.'))),
+                      ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                      sliver: SliverList.builder(
+                        itemCount: rows.length,
+                        itemBuilder: (_, i) {
+                          final (row, height) = rows[i];
+                          return SizedBox(
+                            height: height + 9,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 7,
+                              children: [
+                                for (final (k, p) in row.indexed)
+                                  SizedBox(
+                                    key: ValueKey(p.id),
+                                    width: height * _shape(p),
+                                    height: height,
+                                    child: _Tile(
+                                      p,
+                                      order: _fresh ? i * 3 + k : null,
+                                      ribbon: p.stackId == null
+                                          ? null
+                                          : mood?.ink ?? Hue.line,
+                                      tied:
+                                          k + 1 < row.length &&
+                                          p.stackId != null &&
+                                          row[k + 1].stackId == p.stackId,
+                                      suggestions: suggestions,
+                                      onTap: (from) =>
+                                          _open(photos, at: p, from: from),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -276,7 +316,7 @@ class _ShootScreenState extends State<ShootScreen> {
     for (final p in photos) {
       row.add(p);
       shapes += _shape(p);
-      final height = (width - 6 * (row.length - 1)) / shapes;
+      final height = (width - 7 * (row.length - 1)) / shapes;
       if (height <= wanted) {
         rows.add((row, height));
         row = [];
@@ -354,12 +394,54 @@ class _Underline extends CustomPainter {
   bool shouldRepaint(_Underline old) => old.color != color;
 }
 
+/// A wash of the shoot's own ink behind its name.
+class _Sky extends CustomPainter {
+  const _Sky(this.mood);
+
+  final Mood? mood;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (mood == null) return;
+    wash(
+      canvas,
+      Rect.fromCenter(
+        center: Offset(size.width * 0.78, 40),
+        width: 380,
+        height: 250,
+      ),
+      mood!,
+      mood!.index + 4,
+      1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Sky old) => old.mood != mood;
+}
+
+/// A small print. What was decided shows in its relief: a kept photo rises
+/// from the map, a rejected one sinks into it and fades to brown.
 class _Tile extends StatelessWidget {
-  const _Tile(this.photo, {required this.suggestions, required this.onTap});
+  const _Tile(
+    this.photo, {
+    required this.suggestions,
+    required this.onTap,
+    this.order,
+    this.ribbon,
+    this.tied = false,
+  });
 
   final Photo photo;
   final bool suggestions;
   final ValueChanged<Offset?> onTap;
+
+  /// Its turn to develop, when the screen opens.
+  final int? order;
+
+  /// Ties the photos of a burst together.
+  final Color? ribbon;
+  final bool tied;
 
   @override
   Widget build(BuildContext context) {
@@ -367,62 +449,126 @@ class _Tile extends StatelessWidget {
     final rejected = d.verdict == Verdict.reject;
     final kept = d.verdict == Verdict.keep;
     final quick = Duration(milliseconds: still(context) ? 0 : 420);
+    Widget image = Hero(tag: photo.id, child: PreviewImage(photo));
+    if (order case final order? when !still(context)) {
+      final wait = order.clamp(0, 16) * 45;
+      image = TweenAnimationBuilder(
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: Duration(milliseconds: 420 + wait),
+        curve: Interval(wait / (420 + wait), 1, curve: Curves.easeOut),
+        child: image,
+        builder: (_, t, child) => t >= 1
+            ? child!
+            : ColorFiltered(colorFilter: developed(t), child: child),
+      );
+    }
     return Press(
+      tilt: true,
       label: '${photo.name}, ${verdictName(d.verdict)}',
       onTap: () => onTap(InkRoute.of(context)),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AnimatedOpacity(
-            duration: quick,
-            opacity: rejected ? 0.3 : 1,
-            child: ColoredBox(
-              color: const Color(0x2E543620),
-              child: Hero(tag: photo.id, child: PreviewImage(photo)),
-            ),
-          ),
-          if (rejected)
-            Center(
-              child: TweenAnimationBuilder(
-                tween: Tween(begin: 0.0, end: 1.0),
-                duration: quick,
-                builder: (_, t, _) => Cross(part: t, size: 44, width: 5),
+      child: TweenAnimationBuilder(
+        tween: Tween(end: kept ? 1.0 : (rejected ? 0.0 : 0.45)),
+        duration: quick,
+        curve: Curves.easeOutCubic,
+        child: image,
+        builder: (_, lift, image) => Transform.scale(
+          scale: rejected ? 0.94 : 1,
+          child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              Print(
+                border: 4,
+                seed: photo.id.hashCode,
+                lift: lift,
+                child: rejected
+                    ? ColorFiltered(
+                        colorFilter: developed(0, opacity: 0.45),
+                        child: image,
+                      )
+                    : image!,
               ),
-            ),
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: AnimatedScale(
-                scale: kept ? 1 : 0,
-                duration: quick,
-                curve: Curves.easeOutBack,
-                child: const Seal(size: 32),
+              if (rejected)
+                Center(
+                  child: TweenAnimationBuilder(
+                    tween: Tween(begin: 0.0, end: 1.0),
+                    duration: quick,
+                    builder: (_, t, _) => Cross(part: t, size: 44, width: 5),
+                  ),
+                ),
+              if (ribbon case final ribbon?)
+                Positioned(
+                  left: 0,
+                  // Across the gap, up to the next photo.
+                  right: tied ? -9 : 0,
+                  bottom: -3,
+                  height: 5,
+                  child: CustomPaint(painter: _Ribbon(ribbon)),
+                ),
+              Positioned(
+                right: -4,
+                bottom: -4,
+                child: AnimatedScale(
+                  scale: kept ? 1 : 0,
+                  duration: quick,
+                  curve: Curves.easeOutBack,
+                  child: const Seal(size: 34),
+                ),
               ),
-            ),
-          ),
-          Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Row(
-                spacing: 4,
-                children: [
-                  if (d.stars > 0) _Badge(text: '${d.stars} ★'),
-                  if (d.color != PhotoColor.none)
-                    Seal(size: 19, color: starColors[d.color]!, icon: null),
-                  if (photo.stackId != null)
-                    const _Badge(icon: Icons.burst_mode_outlined),
-                  if (suggestions && photo.reasons.isNotEmpty && !rejected)
-                    const _Badge(icon: Icons.visibility_outlined),
-                ],
+              Positioned(
+                left: 8,
+                top: 8,
+                child: Row(
+                  spacing: 4,
+                  children: [
+                    if (d.stars > 0) _Badge(text: '${d.stars} ★'),
+                    if (d.color != PhotoColor.none)
+                      Seal(size: 19, color: starColors[d.color]!, icon: null),
+                    if (suggestions && photo.reasons.isNotEmpty && !rejected)
+                      const _Badge(icon: Icons.visibility_outlined),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+class _Ribbon extends CustomPainter {
+  const _Ribbon(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = Offset.zero & size;
+    canvas
+      ..drawRect(
+        all.shift(const Offset(0, 1.5)),
+        Paint()
+          ..color = const Color(0x73301806)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+      )
+      ..drawRect(
+        all,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.lerp(color, Colors.white, 0.3)!,
+              color,
+              Color.lerp(color, Colors.black, 0.3)!,
+            ],
+          ).createShader(all),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_Ribbon old) => old.color != color;
 }
 
 class _Badge extends StatelessWidget {

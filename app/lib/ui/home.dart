@@ -9,6 +9,7 @@ import 'app.dart';
 import 'import.dart';
 import 'ink.dart';
 import 'pieces.dart';
+import 'prints.dart';
 import 'settings.dart';
 import 'shoot.dart';
 import 'system_notifier.dart';
@@ -186,16 +187,16 @@ class _Empty extends StatelessWidget {
         children: [
           const Pacing(width: 180),
           Text(
-            tr('The map is still blank'),
+            tr('No shoots yet'),
             style: Theme.of(context).textTheme.headlineMedium,
             textAlign: TextAlign.center,
           ),
           Text(
             canImport
                 ? tr(
-                    'Plug in a memory card or choose a folder. You can start sorting right away.',
+                    'Plug in a memory card or choose a folder: you can sort right away.',
                   )
-                : tr('Photos added by the other members will appear here.'),
+                : tr('Photos from the other members will appear here.'),
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
@@ -237,127 +238,140 @@ class _PlaceState extends State<_Place> {
     final text = Theme.of(context).textTheme;
     final done = shoot.total > 0 && shoot.undecided == 0;
     final left = index.isEven;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = math.min(box.maxWidth * 0.62, 400.0);
-        final photo = width * 0.68;
-        final height = 22 + photo + _words + _gap;
-        return SizedBox(
-          height: height,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Once(
-                  delay: Duration(milliseconds: 500 + index.clamp(0, 3) * 260),
-                  duration: const Duration(milliseconds: 1300),
-                  curve: Curves.easeInOut,
-                  builder: (context, drawn) => TweenAnimationBuilder(
-                    tween: Tween(
-                      end: shoot.total == 0
-                          ? 0.0
-                          : 1 - shoot.undecided / shoot.total,
+    return MoodOf(
+      cover,
+      builder: (context, mood) => LayoutBuilder(
+        builder: (context, box) {
+          final width = math.min(box.maxWidth * 0.62, 400.0);
+          final photo = width * 0.68;
+          final height = 22 + photo + _words + _gap;
+          return SizedBox(
+            height: height,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Once(
+                    delay: Duration(
+                      milliseconds: 500 + index.clamp(0, 3) * 260,
                     ),
-                    duration: Duration(milliseconds: still(context) ? 0 : 1400),
-                    curve: Curves.easeInOutCubic,
-                    builder: (_, walked, _) => CustomPaint(
-                      painter: _TrailPainter(
-                        index: index,
-                        last: last,
-                        drawn: drawn,
-                        walked: walked,
-                        print: width,
+                    duration: const Duration(milliseconds: 1300),
+                    curve: Curves.easeInOut,
+                    builder: (context, drawn) => TweenAnimationBuilder(
+                      tween: Tween(
+                        end: shoot.total == 0
+                            ? 0.0
+                            : 1 - shoot.undecided / shoot.total,
+                      ),
+                      duration: Duration(
+                        milliseconds: still(context) ? 0 : 1400,
+                      ),
+                      curve: Curves.easeInOutCubic,
+                      builder: (_, walked, _) => CustomPaint(
+                        painter: _TrailPainter(
+                          index: index,
+                          last: last,
+                          drawn: drawn,
+                          walked: walked,
+                          print: width,
+                          mood: mood,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Positioned(
-                top: 22,
-                left: left ? 22 : null,
-                right: left ? null : 22,
-                width: width,
-                child: Press(
-                  depth: 0.035,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => ShootScreen(shoot.id),
+                Positioned(
+                  top: 22,
+                  left: left ? 22 : null,
+                  right: left ? null : 22,
+                  width: width,
+                  child: Press(
+                    depth: 0.035,
+                    tilt: true,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => ShootScreen(shoot.id),
+                      ),
                     ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: left
-                        ? CrossAxisAlignment.start
-                        : CrossAxisAlignment.end,
-                    children: [
-                      Transform.rotate(
-                        angle: left ? -0.028 : 0.024,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Print(
-                              child: SizedBox(
-                                width: double.infinity,
-                                height: photo - 14,
-                                child: cover == null
-                                    ? const ColoredBox(
-                                        color: Color(0x33543620),
-                                        child: Center(child: Pacing(width: 90)),
-                                      )
-                                    : Hero(
-                                        tag: cover.id,
-                                        child: PreviewImage(cover),
-                                      ),
+                    child: Column(
+                      crossAxisAlignment: left
+                          ? CrossAxisAlignment.start
+                          : CrossAxisAlignment.end,
+                      children: [
+                        Transform.rotate(
+                          angle: left ? -0.028 : 0.024,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Print(
+                                seed: shoot.id.hashCode,
+                                mount: Mount.values[index % 4],
+                                ink: mood?.ink ?? Hue.line,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: photo - 14,
+                                  child: cover == null
+                                      ? const ColoredBox(
+                                          color: Color(0x33543620),
+                                          child: Center(
+                                            child: Pacing(width: 90),
+                                          ),
+                                        )
+                                      : Hero(
+                                          tag: cover.id,
+                                          child: PreviewImage(cover),
+                                        ),
+                                ),
                               ),
-                            ),
-                            if (done)
-                              Positioned(
-                                right: left ? -14 : null,
-                                left: left ? null : -14,
-                                bottom: -12,
-                                child: Once(
-                                  delay: const Duration(milliseconds: 1300),
-                                  duration: const Duration(milliseconds: 460),
-                                  curve: Curves.easeOutBack,
-                                  builder: (_, t) => Opacity(
-                                    opacity: t.clamp(0, 1),
-                                    child: Transform.scale(
-                                      scale: 2 - t,
-                                      child: const Seal(size: 58),
+                              if (done)
+                                Positioned(
+                                  right: left ? -14 : null,
+                                  left: left ? null : -14,
+                                  bottom: -12,
+                                  child: Once(
+                                    delay: const Duration(milliseconds: 1300),
+                                    duration: const Duration(milliseconds: 460),
+                                    curve: Curves.easeOutBack,
+                                    builder: (_, t) => Opacity(
+                                      opacity: t.clamp(0, 1),
+                                      child: Transform.scale(
+                                        scale: 2 - t,
+                                        child: const Seal(size: 58),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        shoot.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: left ? TextAlign.start : TextAlign.end,
-                        style: text.headlineSmall?.copyWith(height: 1.02),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        done
-                            ? tr('{n} photos, all sorted', {'n': shoot.total})
-                            : tr('{u} to sort out of {n}', {
-                                'u': shoot.undecided,
-                                'n': shoot.total,
-                              }),
-                        style: text.bodyLarge?.copyWith(
-                          color: done ? Hue.moss : Hue.soft,
+                        const SizedBox(height: 12),
+                        Text(
+                          shoot.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: left ? TextAlign.start : TextAlign.end,
+                          style: text.headlineSmall?.copyWith(height: 1.02),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          done
+                              ? tr('{n} photos sorted', {'n': shoot.total})
+                              : shoot.undecided == shoot.total
+                              ? tr('{n} photos to sort', {'n': shoot.total})
+                              : tr('{n} left to sort', {'n': shoot.undecided}),
+                          style: text.bodyLarge?.copyWith(
+                            color: done ? Hue.moss : Hue.soft,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -370,8 +384,10 @@ class _TrailPainter extends CustomPainter {
     required this.drawn,
     required this.walked,
     required this.print,
+    required this.mood,
   });
 
+  final Mood? mood;
   final int index;
   final bool last;
   final double drawn, walked, print;
@@ -428,6 +444,20 @@ class _TrailPainter extends CustomPainter {
           h,
         );
     }
+    if (mood case final mood?) {
+      wash(
+        canvas,
+        Rect.fromLTWH(
+          index.isEven ? -14 : size.width - print * 1.16 - 14,
+          -8,
+          print * 1.16 + 28,
+          print * 0.68 + 118,
+        ),
+        mood,
+        index * 13 + 2,
+        drawn,
+      );
+    }
     final m = path.computeMetrics().first;
     final from = m.length * walked;
     for (var d = from + 6; d < m.length * drawn; d += 15) {
@@ -451,49 +481,49 @@ class _TrailPainter extends CustomPainter {
     }
     final r = math.Random(index * 7 + 5);
     final edge = side + free * 0.46;
-    switch (index % 3) {
-      case 0:
-        mountain(canvas, Offset(x(edge), h * 0.27), 30, r, drawn);
-        mountain(canvas, Offset(x(edge - 24), h * 0.285), 18, r, drawn);
-        if (!last) {
-          waves(
-            canvas,
-            Offset(x(size.width * 0.22) - 40, h - 34),
-            90,
-            r,
-            drawn,
-          );
-        }
-      case 1:
+    // Beside the print, then in the open below it.
+    final near = Offset(x(edge).clamp(36, size.width - 36), h * 0.27);
+    final below = Offset(x(size.width * 0.2), h - 26);
+    switch (mood?.land ?? Land.mountains) {
+      case Land.mountains:
+        mountain(canvas, near, 30, r, drawn);
+        mountain(canvas, near.translate(-22, 6), 18, r, drawn);
+        if (!last) mountain(canvas, below.translate(0, 10), 38, r, drawn);
+      case Land.forest:
         for (var i = 0; i < 6; i++) {
           tree(
             canvas,
-            Offset(x(edge - 14 + r.nextDouble() * 26), h * 0.3 + i * 11),
+            near.translate(r.nextDouble() * 30 - 15, i * 11),
             19 + r.nextDouble() * 6,
             r,
             drawn,
           );
         }
-        if (!last) {
-          mountain(canvas, Offset(x(size.width * 0.2), h - 16), 38, r, drawn);
-        }
-      default:
-        waves(canvas, Offset(x(edge) - 30, h * 0.26), 60, r, drawn);
         for (var i = 0; i < 5 && !last; i++) {
           tree(
             canvas,
-            Offset(x(size.width * 0.1 + i * 17), h - 26 + r.nextDouble() * 14),
-            20,
+            below.translate(i * 17 - 38, r.nextDouble() * 14),
+            21,
             r,
             drawn,
           );
         }
+      case Land.sea:
+        waves(canvas, near.translate(-26, -8), 62, r, drawn);
+        if (!last) waves(canvas, below.translate(-44, -8), 100, r, drawn);
+      case Land.stars:
+        constellation(canvas, near.translate(-4, 0), 52, r, drawn);
+        if (!last) constellation(canvas, below, 96, r, drawn);
+      case Land.dunes:
+        dunes(canvas, near.translate(-26, 0), 58, r, drawn);
+        if (!last) dunes(canvas, below.translate(-48, -8), 104, r, drawn);
     }
   }
 
   @override
   bool shouldRepaint(_TrailPainter old) =>
       old.drawn != drawn ||
+      old.mood != mood ||
       old.walked != walked ||
       old.print != print ||
       old.last != last ||
@@ -510,7 +540,7 @@ class _DemoNotice extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                tr('Demo: everything stays on this device, nothing is sent.'),
+                tr('Example photos. Nothing leaves this device.'),
                 style: const TextStyle(color: Hue.soft),
               ),
             ),
@@ -529,7 +559,7 @@ Future<void> leaveDemo(BuildContext context) async {
     context,
     tr('Leave the demo?'),
     tr(
-      'The sorting done here will be forgotten. Your own photos stay where they are.',
+      'The sorting done in the demo will be forgotten. Your own photos are not affected.',
     ),
     tr('Leave'),
   )) {
@@ -555,7 +585,7 @@ class TransferStatus extends StatelessWidget {
     } else if (failed.isNotEmpty) {
       message = tr('{n} files could not be sent.', {'n': failed.length});
     } else if (left.files > 0 && !app.isDemo) {
-      message = tr('{n} files to send, {size}', {
+      message = tr('Sending {n} files, {size}', {
         'n': left.files,
         'size': bytes(left.bytes),
       });

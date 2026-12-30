@@ -129,9 +129,10 @@ class SystemNotifier extends Notifier {
 
 String troubleText(Trouble trouble) => tr(switch (trouble) {
   Trouble.none => 'Everything is up to date',
-  Trouble.offline => 'The server cannot be reached. Sorting goes on, sending resumes on its own.',
-  Trouble.loggedOut => 'This device was disconnected from the server.',
+  Trouble.offline =>
+    'The server cannot be reached. Keep sorting: sending resumes on its own.',
+  Trouble.loggedOut => 'This device is no longer connected to the server.',
   Trouble.cardMissing => 'Plug the card back in to go on.',
   Trouble.serverDiskFull => 'The disk of the server is full.',
-  Trouble.serverError => 'The server answered with an error.',
+  Trouble.serverError => 'The server had a problem.',
 });

@@ -130,38 +130,28 @@ class _VellumPainter extends CustomPainter {
       );
     }
     // The candle stands above the middle; the corners stay in the dark.
-    canvas
-      ..drawRect(
-        all,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            Offset(size.width * 0.5, size.height * 0.3),
-            size.longestSide * 0.62,
-            const [Color(0x40FFF1C6), Color(0x00FFF1C6)],
-          ),
-      )
-      ..drawRect(
-        all,
-        Paint()
-          ..blendMode = BlendMode.multiply
-          ..shader = ui.Gradient.radial(
-            Offset.zero,
-            1,
-            const [
-              Color(0xFFFFFFFF),
-              Color(0xFFFDF9F1),
-              Color(0xFFF0DAB2),
-              Color(0xFFCB9F66),
-              Color(0xFF8A5A2C),
-            ],
-            const [0.25, 0.6, 0.8, 0.92, 1],
-            TileMode.clamp,
-            (Matrix4.identity()
-                  ..translateByDouble(size.width / 2, size.height * 0.47, 0, 1)
-                  ..scaleByDouble(size.width * 0.82, size.height * 0.74, 1, 1))
-                .storage,
-          ),
-      );
+    canvas.drawRect(
+      all,
+      Paint()
+        ..blendMode = BlendMode.multiply
+        ..shader = ui.Gradient.radial(
+          Offset.zero,
+          1,
+          const [
+            Color(0xFFFFFFFF),
+            Color(0xFFFDF9F1),
+            Color(0xFFF0DAB2),
+            Color(0xFFCB9F66),
+            Color(0xFF8A5A2C),
+          ],
+          const [0.25, 0.6, 0.8, 0.92, 1],
+          TileMode.clamp,
+          (Matrix4.identity()
+                ..translateByDouble(size.width / 2, size.height * 0.4, 0, 1)
+                ..scaleByDouble(size.width * 0.82, size.height * 0.82, 1, 1))
+              .storage,
+        ),
+    );
   }
 
   @override
@@ -646,6 +636,7 @@ class Press extends StatefulWidget {
     this.selected,
     this.tooltip,
     this.depth = 0.05,
+    this.tilt = false,
   });
 
   final Widget child;
@@ -654,12 +645,55 @@ class Press extends StatefulWidget {
   final bool? selected;
   final double depth;
 
+  /// Leans towards the finger or the mouse, and catches the light.
+  final bool tilt;
+
   @override
   State<Press> createState() => _PressState();
 }
 
 class _PressState extends State<Press> {
   bool _down = false, _over = false, _focused = false;
+  Offset _lean = Offset.zero;
+
+  void _leanTo(Offset at) {
+    if (!widget.tilt || still(context)) return;
+    final size = context.size;
+    if (size == null || size.isEmpty) return;
+    setState(
+      () => _lean = Offset(
+        (at.dx / size.width * 2 - 1).clamp(-1, 1),
+        (at.dy / size.height * 2 - 1).clamp(-1, 1),
+      ),
+    );
+  }
+
+  Widget _leaning(Widget child) => !widget.tilt
+      ? child
+      : TweenAnimationBuilder(
+          tween: Tween(end: _lean),
+          duration: Duration(milliseconds: _lean == Offset.zero ? 620 : 160),
+          curve: _lean == Offset.zero ? Curves.elasticOut : Curves.easeOut,
+          child: child,
+          builder: (_, lean, child) => lean == Offset.zero
+              ? child!
+              : Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.0014)
+                    ..rotateX(-lean.dy * 0.13)
+                    ..rotateY(lean.dx * 0.13),
+                  child: CustomPaint(
+                    foregroundPainter: _Glint(lean),
+                    child: child,
+                  ),
+                ),
+        );
+
+  void _release() => setState(() {
+    _down = false;
+    if (!_over) _lean = Offset.zero;
+  });
 
   void _tap() {
     unawaited(HapticFeedback.selectionClick());
@@ -677,7 +711,10 @@ class _PressState extends State<Press> {
       child: FocusableActionDetector(
         enabled: on,
         mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
-        onShowHoverHighlight: (v) => setState(() => _over = v),
+        onShowHoverHighlight: (v) => setState(() {
+          _over = v;
+          if (!v) _lean = Offset.zero;
+        }),
         onShowFocusHighlight: (v) => setState(() => _focused = v),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
@@ -687,33 +724,42 @@ class _PressState extends State<Press> {
             },
           ),
         },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: on ? (_) => setState(() => _down = true) : null,
-          onTapUp: on ? (_) => setState(() => _down = false) : null,
-          onTapCancel: on ? () => setState(() => _down = false) : null,
-          onTap: on ? _tap : null,
-          child: AnimatedScale(
-            scale: still(context)
-                ? 1
-                : _down
-                ? 1 - widget.depth
-                : _over
-                ? 1 + widget.depth * 0.3
-                : 1,
-            duration: Duration(milliseconds: _down ? 70 : 380),
-            curve: _down ? Curves.easeOut : Curves.elasticOut,
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                border: _focused
-                    ? Border.all(
-                        color: Theme.of(context).colorScheme.secondary,
-                        width: 2,
-                      )
-                    : null,
+        child: MouseRegion(
+          opaque: false,
+          onHover: on && widget.tilt ? (e) => _leanTo(e.localPosition) : null,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: on
+                ? (d) {
+                    setState(() => _down = true);
+                    _leanTo(d.localPosition);
+                  }
+                : null,
+            onTapUp: on ? (_) => _release() : null,
+            onTapCancel: on ? _release : null,
+            onTap: on ? _tap : null,
+            child: AnimatedScale(
+              scale: still(context)
+                  ? 1
+                  : _down
+                  ? 1 - widget.depth
+                  : _over
+                  ? 1 + widget.depth * 0.3
+                  : 1,
+              duration: Duration(milliseconds: _down ? 70 : 380),
+              curve: _down ? Curves.easeOut : Curves.elasticOut,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: _focused
+                      ? Border.all(
+                          color: Theme.of(context).colorScheme.secondary,
+                          width: 2,
+                        )
+                      : null,
+                ),
+                child: _leaning(widget.child),
               ),
-              child: widget.child,
             ),
           ),
         ),
@@ -723,6 +769,34 @@ class _PressState extends State<Press> {
         ? press
         : Tooltip(message: widget.tooltip, child: press);
   }
+}
+
+/// Light on the raised side of something that leans.
+class _Glint extends CustomPainter {
+  const _Glint(this.lean);
+
+  final Offset lean;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = Offset.zero & size;
+    final force = lean.distance.clamp(0.0, 1.0);
+    canvas.drawRect(
+      all,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Alignment(-lean.dx, -lean.dy).withinRect(all),
+          size.longestSide * 0.75,
+          [
+            Colors.white.withValues(alpha: 0.26 * force),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Glint old) => old.lean != lean;
 }
 
 /// A number that rolls to its new value.
