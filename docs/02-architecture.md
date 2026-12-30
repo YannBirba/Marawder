@@ -243,6 +243,7 @@ There are no statistics, not even anonymous ones.
 | Connection lost during upload | The incomplete file is discarded, then sent again |
 | Same file sent twice | Same identifier and same hash: the server answers "already received" |
 | Corrupted file | Refused with a clear message; the app reports it and carries on |
+| File deleted by hand on the server | Asked for again if another device imports the card |
 | Unrecognized RAW file | Kept and marked "no preview available", never lost |
 | Disk almost full | Uploads are refused before the disk fills up |
 | Job run twice | Same result; only one job per photo and per type |

@@ -57,14 +57,29 @@ class UploadController
                 // Same content under another identifier: the app adopts ours.
                 $existing ??= Photo::where('library_id', $library->id)->whereHas('files',
                     fn ($q) => $q->where('role', '!=', 'xmp')->whereIn('sha256', array_column($p['files'], 'sha256')))->first();
-                if (! $existing) {
-                    $existing = $this->create($library, $shoot, $p);
-                }
+                $existing ? $this->checkStillThere($library, $existing) : $existing = $this->create($library, $shoot, $p);
                 $answer[$p['id']] = $existing->load('files', 'decision', 'edit', 'analyses')->toSync();
             }
 
             return ['photos' => $answer, 'shoot_id' => $shoot->id];
         });
+    }
+
+    /**
+     * The app is about to say that the card can be erased: a file removed from
+     * the disk by hand must be asked for again, whatever the database says.
+     */
+    private function checkStillThere($library, Photo $photo): void
+    {
+        $lost = $photo->files()->where('role', '!=', 'xmp')->whereNotNull('received_at')->get()
+            ->reject(fn (PhotoFile $f) => @filesize($f->setRelation('library', $library)->absolutePath()) === $f->size);
+        if ($lost->isEmpty()) {
+            return;
+        }
+        PhotoFile::whereIn('id', $lost->pluck('id'))->update(['received_at' => null]);
+        Photo::whereKey($photo->id)->where('state', 'received')->update(['state' => 'announced']);
+        $library->touchPhotos([$photo->id]);
+        $photo->refresh();
     }
 
     private function create($library, Shoot $shoot, array $p): Photo

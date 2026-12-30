@@ -52,6 +52,22 @@ class UploadTest extends TestCase
         $this->assertSame(1, Photo::count());
     }
 
+    public function test_a_file_lost_on_the_server_is_asked_for_again(): void
+    {
+        $library = $this->library($user = $this->user());
+        $bytes = $this->dng();
+        $photo = $this->received($user, $library, 'IMG_1.DNG', $bytes);
+        $path = PhotoFile::first()->absolutePath();
+        unlink($path);
+        $again = $this->announce($user, $library, 'IMG_1.DNG', $bytes);
+
+        $this->assertSame($photo['id'], $again['id']);
+        $this->assertFalse($again['files'][0]['received']);
+        $this->send($user, $again, $bytes)->assertOk()->assertJson(['status' => 'received']);
+        $this->assertFileExists($path);
+        $this->assertSame('received', Photo::first()->state);
+    }
+
     public function test_two_cameras_may_use_the_same_file_name(): void
     {
         $library = $this->library($user = $this->user());

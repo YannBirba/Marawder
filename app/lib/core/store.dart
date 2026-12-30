@@ -573,13 +573,15 @@ from photos p''';
   }
 
   /// Photos read from a card on this device: safe ones, and those whose
-  /// original is not on the server yet, whatever the reason.
+  /// original is not on the server yet, whatever the reason. One in the trash
+  /// is not called safe: it is about to be deleted.
   ({int safe, int onlyOnCard}) cardStatus(String shoot) {
     final r = _db
         .select(
           '''
-select coalesce(sum(left_over = 0), 0) safe, coalesce(sum(left_over > 0), 0) rest from (
-  select sum(f.received = 0) left_over from files f join photos p on p.id = f.photo_id
+select coalesce(sum(left_over = 0 and state <> 'trashed'), 0) safe,
+  coalesce(sum(left_over > 0), 0) rest from (
+  select p.state, sum(f.received = 0) left_over from files f join photos p on p.id = f.photo_id
   where p.shoot_id = ? and f.uri is not null group by p.id)''',
           [shoot],
         )

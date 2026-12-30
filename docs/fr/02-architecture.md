@@ -243,6 +243,7 @@ Il n'y a aucune statistique, même anonyme.
 | Coupure pendant l'envoi | Le fichier incomplet est jeté, puis renvoyé |
 | Même fichier envoyé deux fois | Même identifiant et même empreinte : le serveur répond « déjà reçu » |
 | Fichier corrompu | Refus avec un message clair ; l'app le signale et continue |
+| Fichier effacé à la main sur le serveur | Redemandé si un autre appareil importe la carte |
 | RAW non reconnu | Conservé et marqué « aperçu impossible », jamais perdu |
 | Disque presque plein | Les envois sont refusés avant de saturer le disque |
 | Tâche exécutée deux fois | Même résultat ; une seule tâche par photo et par type |
