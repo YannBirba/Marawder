@@ -110,6 +110,50 @@ void main() {
             child: SealButton(label: 'Seal', icon: Icons.key, onTap: () {}),
           ),
         ),
+        'vellum+wax' => const Vellum(
+          child: Center(child: Seal(size: 68, color: Hue.oxblood, icon: null)),
+        ),
+        'vellum+icon' => const Vellum(
+          child: Center(
+            child: Icon(
+              Icons.key,
+              size: 34,
+              shadows: [Shadow(offset: Offset(0, -1.4), color: Colors.black54)],
+            ),
+          ),
+        ),
+        'vellum+strip' => const Vellum(
+          child: Center(
+            child: SizedBox(
+              width: 220,
+              height: 56,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(9)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x59301A08),
+                      blurRadius: 10,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(color: Hue.ink, shape: HandCut()),
+                ),
+              ),
+            ),
+          ),
+        ),
+        'vellum+press' => Vellum(
+          child: Center(
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: 1,
+              child: Press(onTap: () {}, child: const Text('Seal')),
+            ),
+          ),
+        ),
         'unfold+vellum' => const Unfold(
           child: Vellum(child: SizedBox.expand()),
         ),
