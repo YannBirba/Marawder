@@ -58,8 +58,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install
         run: |
-          mkdir data && sudo chown 1000:1000 data
-          printf 'DB_PASSWORD=only-for-this-test\nMARAWDER_VISION_URL=http://vision:8900\n' > .env
+          # Outside the checkout, which flutter-action reads in full.
+          mkdir /tmp/data && sudo chown 1000:1000 /tmp/data
+          printf 'MARAWDER_PHOTOS=/tmp/data\nDB_PASSWORD=only-for-this-test\nMARAWDER_VISION_URL=http://vision:8900\n' > .env
           docker compose --profile vision up -d --build
           for i in $(seq 60); do curl -fsS -o /dev/null $SERVER/setup && break; sleep 2; done
           .github/scripts/first-account.sh $SERVER test@example.com journey-pass-1
@@ -81,7 +82,7 @@ jobs:
           docker compose exec -T server php artisan marawder:backup
           docker compose exec -T database psql -U marawder -c 'delete from decisions'
           # Only the server's user may list this folder.
-          sudo sh -c 'cat data/backups/*.dump' > /tmp/backup.dump
+          sudo sh -c 'cat /tmp/data/backups/*.dump' > /tmp/backup.dump
           .github/scripts/restore.sh /tmp/backup.dump
           test "$(count)" = "$before"
           for i in $(seq 30); do curl -fsS $SERVER/health && exit 0; sleep 2; done; exit 1
