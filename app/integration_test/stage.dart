@@ -37,6 +37,14 @@ class Stage {
 
   /// Taps something that a small screen may hide.
   Future<void> press(Finder what) async {
+    // Far down a list, it does not exist yet.
+    for (var i = 0; i < 8 && what.evaluate().isEmpty; i++) {
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -300),
+      );
+      await settle(900);
+    }
     if (what.hitTestable().evaluate().isEmpty) {
       await tester.ensureVisible(what);
       await settle(200);

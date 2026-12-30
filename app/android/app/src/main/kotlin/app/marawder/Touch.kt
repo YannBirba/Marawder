@@ -23,14 +23,16 @@ class Touch(context: Context) {
     /** A primitive, how strong, and how long after the one before. */
     private class Note(val primitive: Int, val force: Float, val after: Int = 0)
 
-    private val rich = Build.VERSION.SDK_INT >= 31 && vibrator.areAllPrimitivesSupported(
-        Composition.PRIMITIVE_CLICK,
-        Composition.PRIMITIVE_TICK,
-        Composition.PRIMITIVE_LOW_TICK,
-        Composition.PRIMITIVE_THUD,
-        Composition.PRIMITIVE_QUICK_RISE,
-        Composition.PRIMITIVE_QUICK_FALL,
-    )
+    private fun has(primitive: Int) = Build.VERSION.SDK_INT >= 30 && vibrator.areAllPrimitivesSupported(primitive)
+
+    // Few motors play them all: the others stand in for those that are missing.
+    private val click = Composition.PRIMITIVE_CLICK
+    private val tick = Composition.PRIMITIVE_TICK
+    private val rich = has(click) && has(tick)
+    private val low = if (has(Composition.PRIMITIVE_LOW_TICK)) Composition.PRIMITIVE_LOW_TICK else tick
+    private val thud = if (has(Composition.PRIMITIVE_THUD)) Composition.PRIMITIVE_THUD else click
+    private val fall = if (has(Composition.PRIMITIVE_QUICK_FALL)) Composition.PRIMITIVE_QUICK_FALL else click
+    private val rise = if (has(Composition.PRIMITIVE_QUICK_RISE)) Composition.PRIMITIVE_QUICK_RISE else tick
 
     fun play(what: String, force: Float) {
         if (!vibrator.hasVibrator()) return
@@ -48,25 +50,20 @@ class Touch(context: Context) {
     }
 
     private fun composed(what: String, f: Float): VibrationEffect? {
-        if (Build.VERSION.SDK_INT < 31) return null
-        val click = Composition.PRIMITIVE_CLICK
-        val tick = Composition.PRIMITIVE_TICK
-        val low = Composition.PRIMITIVE_LOW_TICK
-        val thud = Composition.PRIMITIVE_THUD
+        if (Build.VERSION.SDK_INT < 30) return null
         val notes = when (what) {
-            "tick" -> listOf(Note(tick, 0.7f))
-            "pull" -> listOf(Note(low, 0.25f + 0.6f * f.coerceAtMost(1f)))
-            "armed" -> listOf(Note(click, 0.85f))
-            "eased" -> listOf(Note(low, 0.5f))
-            "stamp" -> listOf(Note(thud, 1f), Note(tick, 0.5f, 40))
-            "strike" -> listOf(Note(Composition.PRIMITIVE_QUICK_FALL, 0.8f), Note(click, 1f, 30))
-            "stars" -> List(f.toInt().coerceIn(1, 5)) { Note(tick, 0.45f + 0.13f * it, if (it == 0) 0 else 55) }
-            "undo" -> listOf(Note(Composition.PRIMITIVE_QUICK_RISE, 0.6f), Note(tick, 0.6f))
-            "unfold" -> listOf(Note(low, 0.6f, 120), Note(thud, 0.35f, 330), Note(low, 0.6f, 40), Note(thud, 0.5f, 120))
-            "arrive" -> listOf(
-                Note(thud, 1f, 60),
-                Note(tick, 0.7f, 90), Note(tick, 0.45f, 90), Note(tick, 0.25f, 90),
-            )
+            "tick" -> listOf(Note(click, 0.55f))
+            "notch" -> listOf(Note(tick, 0.65f))
+            "edge" -> listOf(Note(thud, 0.35f + 0.35f * f.coerceAtMost(1f)))
+            "pull" -> listOf(Note(tick, 0.4f + 0.6f * f.coerceAtMost(1f)))
+            "armed" -> listOf(Note(click, 1f))
+            "eased" -> listOf(Note(low, 0.8f))
+            "stamp" -> listOf(Note(thud, 1f), Note(click, 0.8f, 40))
+            "strike" -> listOf(Note(fall, 1f), Note(click, 1f, 60))
+            "stars" -> List(f.toInt().coerceIn(1, 5)) { Note(click, 0.4f + 0.15f * it, if (it == 0) 0 else 60) }
+            "undo" -> listOf(Note(rise, 0.8f), Note(click, 0.7f, 20))
+            "unfold" -> listOf(Note(tick, 0.8f, 120), Note(thud, 0.5f, 330), Note(tick, 0.8f, 40), Note(thud, 0.8f, 120))
+            "arrive" -> listOf(Note(thud, 1f, 60), Note(click, 0.8f, 90), Note(click, 0.5f, 90), Note(tick, 0.5f, 90))
             else -> return null
         }
         val composition = VibrationEffect.startComposition()
@@ -74,33 +71,36 @@ class Touch(context: Context) {
         return composition.compose()
     }
 
-    /** Silence, then vibration, and so on; strengths from 0 to 255. */
+    /**
+     * Strengths go from 0 to 255. Under some 15 ms most motors have not started to move, so
+     * single taps are left to the effects the maker tuned.
+     */
     private fun waveform(what: String, f: Float): VibrationEffect? {
         val (times, forces) = when (what) {
-            "tick" -> longArrayOf(12) to intArrayOf(90)
-            "pull" -> longArrayOf(9) to intArrayOf((35 + 75 * f.coerceAtMost(1f)).toInt())
-            "armed" -> longArrayOf(20) to intArrayOf(190)
-            "eased" -> longArrayOf(10) to intArrayOf(60)
-            "stamp" -> longArrayOf(34, 40, 12) to intArrayOf(255, 0, 90)
-            "strike" -> longArrayOf(16, 60, 24) to intArrayOf(150, 0, 230)
+            "pull" -> longArrayOf(16) to intArrayOf((80 + 130 * f.coerceAtMost(1f)).toInt())
+            "edge" -> longArrayOf(26) to intArrayOf((110 + 90 * f.coerceAtMost(1f)).toInt())
+            "eased" -> longArrayOf(18) to intArrayOf(110)
+            "stamp" -> longArrayOf(42, 45, 20) to intArrayOf(255, 0, 170)
+            "strike" -> longArrayOf(24, 70, 34) to intArrayOf(200, 0, 255)
             "stars" -> {
                 val n = f.toInt().coerceIn(1, 5)
-                LongArray(n * 2) { if (it % 2 == 0) 12L else 55L } to
-                    IntArray(n * 2) { if (it % 2 == 0) 80 + it * 18 else 0 }
+                LongArray(n * 2) { if (it % 2 == 0) 18L else 60L } to
+                    IntArray(n * 2) { if (it % 2 == 0) 130 + it * 15 else 0 }
             }
-            "undo" -> longArrayOf(10, 40, 14) to intArrayOf(60, 0, 120)
-            "unfold" -> longArrayOf(120, 14, 330, 22, 160, 26) to intArrayOf(0, 60, 0, 110, 0, 150)
-            "arrive" -> longArrayOf(60, 40, 80, 14, 90, 12) to intArrayOf(0, 255, 0, 130, 0, 80)
-            else -> return null
+            "undo" -> longArrayOf(16, 40, 22) to intArrayOf(120, 0, 200)
+            "unfold" -> longArrayOf(120, 20, 330, 30, 160, 36) to intArrayOf(0, 120, 0, 180, 0, 230)
+            "arrive" -> longArrayOf(60, 45, 80, 22, 90, 18) to intArrayOf(0, 255, 0, 190, 0, 130)
+            else -> return simple(what)
         }
         return VibrationEffect.createWaveform(times, forces, -1)
     }
 
-    private fun simple(what: String): VibrationEffect? = when (what) {
-        "pull", "eased" -> null
-        "tick", "undo", "stars", "unfold" -> VibrationEffect.EFFECT_TICK
-        "armed" -> VibrationEffect.EFFECT_CLICK
-        "strike" -> VibrationEffect.EFFECT_DOUBLE_CLICK
-        else -> VibrationEffect.EFFECT_HEAVY_CLICK
-    }?.let(VibrationEffect::createPredefined)
+    private fun simple(what: String): VibrationEffect = VibrationEffect.createPredefined(
+        when (what) {
+            "notch", "pull", "eased" -> VibrationEffect.EFFECT_TICK
+            "tick", "undo", "stars", "unfold", "edge" -> VibrationEffect.EFFECT_CLICK
+            "strike" -> VibrationEffect.EFFECT_DOUBLE_CLICK
+            else -> VibrationEffect.EFFECT_HEAVY_CLICK
+        },
+    )
 }

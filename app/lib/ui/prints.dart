@@ -179,6 +179,8 @@ class Print extends StatelessWidget {
     this.mount,
     this.ink = const Color(0xFF8A6A3C),
     this.lift = 1,
+    this.foot = 0,
+    this.scalloped = false,
   });
 
   final Widget child;
@@ -190,16 +192,27 @@ class Print extends StatelessWidget {
   /// 0 lies flat, 1 stands off the map.
   final double lift;
 
+  /// More paper under the image, to write on.
+  final double foot;
+
+  /// Cut in waves, as old postcards.
+  final bool scalloped;
+
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _PaperPainter(seed, lift),
-    foregroundPainter: _MountPainter(border, mount, ink),
-    child: Padding(padding: EdgeInsets.all(border), child: child),
+    painter: _PaperPainter(seed, lift, scalloped),
+    foregroundPainter: _MountPainter(border, foot, mount, ink),
+    child: Padding(
+      padding: EdgeInsets.all(border) + EdgeInsets.only(bottom: foot),
+      child: child,
+    ),
   );
 }
 
 class _PaperPainter extends CustomPainter {
-  const _PaperPainter(this.seed, this.lift);
+  const _PaperPainter(this.seed, this.lift, this.scalloped);
+
+  final bool scalloped;
 
   final int seed;
   final double lift;
@@ -238,7 +251,9 @@ class _PaperPainter extends CustomPainter {
     // The edge was torn along a ruler, never quite straight.
     final r = math.Random(seed);
     double j() => (r.nextDouble() - 0.5) * 1.3;
-    final edge = Path()..moveTo(j(), j());
+    final edge = Path();
+    if (scalloped) edge.addPath(waved(Offset.zero & size, 7), Offset.zero);
+    edge.moveTo(j(), j());
     for (var x = 9.0; x < w; x += 9) {
       edge.lineTo(x, j());
     }
@@ -267,19 +282,25 @@ class _PaperPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PaperPainter old) => old.seed != seed || old.lift != lift;
+  bool shouldRepaint(_PaperPainter old) =>
+      old.seed != seed || old.lift != lift || old.scalloped != scalloped;
 }
 
 class _MountPainter extends CustomPainter {
-  const _MountPainter(this.border, this.mount, this.ink);
+  const _MountPainter(this.border, this.foot, this.mount, this.ink);
 
-  final double border;
+  final double border, foot;
   final Mount? mount;
   final Color ink;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final image = (Offset.zero & size).deflate(border);
+    final image = Rect.fromLTRB(
+      border,
+      border,
+      size.width - border,
+      size.height - border - foot,
+    );
     // The image sits in a hollow: shade above, light below.
     canvas
       ..drawPath(
@@ -479,7 +500,31 @@ class _MountPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MountPainter old) =>
-      old.border != border || old.mount != mount || old.ink != ink;
+      old.border != border ||
+      old.foot != foot ||
+      old.mount != mount ||
+      old.ink != ink;
+}
+
+/// Small half circles all around [area], outside it.
+Path waved(Rect area, double step) {
+  final path = Path();
+  final nx = (area.width / step).round(), ny = (area.height / step).round();
+  final dx = area.width / nx, dy = area.height / ny;
+  path.addRect(area);
+  for (var i = 0; i < nx; i++) {
+    final x = area.left + dx * (i + 0.5);
+    for (final y in [area.top, area.bottom]) {
+      path.addOval(Rect.fromCircle(center: Offset(x, y), radius: dx * 0.42));
+    }
+  }
+  for (var i = 0; i < ny; i++) {
+    final y = area.top + dy * (i + 0.5);
+    for (final x in [area.left, area.right]) {
+      path.addOval(Rect.fromCircle(center: Offset(x, y), radius: dy * 0.42));
+    }
+  }
+  return path;
 }
 
 /// From an old brown print, 0, to the colors of the photo, 1.

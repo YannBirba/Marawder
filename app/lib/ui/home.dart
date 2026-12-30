@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/engine.dart';
@@ -8,20 +9,44 @@ import '../core/models.dart';
 import 'app.dart';
 import 'import.dart';
 import 'ink.dart';
+import 'keepsake.dart';
 import 'life.dart';
 import 'pieces.dart';
 import 'prints.dart';
 import 'settings.dart';
 import 'shoot.dart';
 import 'system_notifier.dart';
+import 'snap.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'wax.dart';
 
 /// Shoots are the places of a map, joined by a trail. The footprints on it
 /// show how far each one is sorted.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _places = GlobalKey();
+
+  /// Where the page rests to show a place: in the middle, above the button.
+  double _rest(ScrollMetrics page, int i) {
+    final list = _places.currentContext?.findRenderObject();
+    if (list is! RenderSliver || list.geometry == null) return page.pixels;
+    final height = _PlaceState.heightIn(list.constraints.crossAxisExtent);
+    final middle =
+        list.constraints.precedingScrollExtent +
+        height * i +
+        (height - _PlaceState._gap) / 2;
+    return (middle - (page.viewportDimension - 96) / 2).clamp(
+      page.minScrollExtent,
+      page.maxScrollExtent,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +56,10 @@ class HomeScreen extends StatelessWidget {
         ? const <Shoot>[]
         : app.store.shoots(library.id);
     final libraries = app.store.libraries();
+    List<double> stops(ScrollMetrics page) => [
+      page.minScrollExtent,
+      for (var i = 0; i < shoots.length; i++) _rest(page, i),
+    ];
     final canImport = library != null && library.isManaged && library.canSort;
     return Scaffold(
       body: Stack(
@@ -39,67 +68,79 @@ class HomeScreen extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Column720(
-              child: CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(24, 14, 10, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: libraries.length < 2
-                                ? Text(
-                                    library?.name ?? 'Marawder',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .displayMedium,
-                                  )
-                                : _LibraryPicker(libraries, library!),
-                          ),
-                          Press(
-                            tooltip: tr('Settings'),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => const SettingsScreen(),
-                              ),
-                            ),
-                            child: const _Compass(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 24),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        children: [_DemoNotice(), TransferStatus()],
-                      ),
-                    ),
-                  ),
-                  if (shoots.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _Empty(canImport: library?.canSort ?? false),
-                    )
-                  else
+              child: Notches(
+                stops: stops,
+                child: CustomScrollView(
+                  physics: shoots.isEmpty ? null : Snap(stops),
+                  slivers: [
                     SliverPadding(
-                      padding: const EdgeInsets.only(bottom: 104),
-                      sliver: SliverList.builder(
-                        itemCount: shoots.length,
-                        itemBuilder: (context, i) => _Place(
-                          shoots[i],
-                          key: ValueKey(shoots[i].id),
-                          cover: shoots[i].coverId == null
-                              ? null
-                              : app.store.photo(shoots[i].coverId!),
-                          index: i,
-                          last: i == shoots.length - 1,
+                      padding: const EdgeInsets.fromLTRB(24, 14, 10, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: libraries.length < 2
+                                  ? Text(
+                                      library?.name ?? 'Marawder',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .displayMedium,
+                                    )
+                                  : _LibraryPicker(libraries, library!),
+                            ),
+                            Press(
+                              tooltip: tr('Settings'),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const SettingsScreen(),
+                                ),
+                              ),
+                              child: const _Compass(),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                ],
+                    const SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: 24),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          children: [_DemoNotice(), TransferStatus()],
+                        ),
+                      ),
+                    ),
+                    if (shoots.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _Empty(canImport: library?.canSort ?? false),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.only(bottom: 104),
+                        sliver: SliverList.builder(
+                          key: _places,
+                          itemCount: shoots.length,
+                          itemBuilder: (context, i) => _Place(
+                            shoots[i],
+                            key: ValueKey(shoots[i].id),
+                            cover: shoots[i].coverId == null
+                                ? null
+                                : app.store.photo(shoots[i].coverId!),
+                            samples: app.store.samples(
+                              shoots[i].id,
+                              not: shoots[i].coverId,
+                            ),
+                            // Counted from the oldest: a new shoot changes no other.
+                            kind: Keepsake.values[(shoots.length - 1 - i) % 4],
+                            rest: (page) => _rest(page, i),
+                            index: i,
+                            last: i == shoots.length - 1,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -240,12 +281,18 @@ class _Place extends StatefulWidget {
     this.shoot, {
     super.key,
     required this.cover,
+    required this.samples,
+    required this.kind,
+    required this.rest,
     required this.index,
     required this.last,
   });
 
   final Shoot shoot;
   final Photo? cover;
+  final List<Photo> samples;
+  final Keepsake kind;
+  final double Function(ScrollMetrics page) rest;
   final int index;
   final bool last;
 
@@ -255,6 +302,10 @@ class _Place extends StatefulWidget {
 
 class _PlaceState extends State<_Place> {
   static const _gap = 92.0, _words = 96.0;
+
+  static double _wide(double page) => math.min(page * 0.62, 400);
+  static double heightIn(double page) =>
+      22 + _wide(page) * 0.68 + _words + _gap;
 
   /// What the map shows. It waits until someone looks: the steps made while
   /// sorting are walked on the way back.
@@ -271,9 +322,9 @@ class _PlaceState extends State<_Place> {
       cover,
       builder: (context, mood) => LayoutBuilder(
         builder: (context, box) {
-          final width = math.min(box.maxWidth * 0.62, 400.0);
+          final width = _wide(box.maxWidth);
           final photo = width * 0.68;
-          final height = 22 + photo + _words + _gap;
+          final height = heightIn(box.maxWidth);
           return SizedBox(
             height: height,
             child: Stack(
@@ -346,31 +397,36 @@ class _PlaceState extends State<_Place> {
                           ? CrossAxisAlignment.start
                           : CrossAxisAlignment.end,
                       children: [
-                        Swing(
-                          loose: const [0.18, 1.0, 0.4, 0.8][index % 4],
+                        SizedBox(
+                          height: photo,
                           child: Transform.rotate(
                             angle: left ? -0.028 : 0.024,
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                Print(
-                                  seed: shoot.id.hashCode,
-                                  mount: Mount.values[index % 4],
-                                  ink: mood?.ink ?? Hue.line,
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    height: photo - 14,
-                                    child: cover == null
-                                        ? const ColoredBox(
-                                            color: Color(0x33543620),
-                                            child: Center(
-                                              child: Pacing(width: 90),
-                                            ),
-                                          )
-                                        : Hero(
-                                            tag: cover.id,
-                                            child: PreviewImage(cover),
-                                          ),
+                                Positioned.fill(
+                                  child: Once(
+                                    delay: Duration(
+                                      milliseconds:
+                                          500 + index.clamp(0, 3) * 200,
+                                    ),
+                                    duration: const Duration(milliseconds: 900),
+                                    curve: Curves.easeOutBack,
+                                    // The pile is dealt when the map opens.
+                                    builder: (_, dealt) => Near(
+                                      rest: widget.rest,
+                                      step: height,
+                                      builder: (_, phase) => KeepsakeView(
+                                        widget.kind,
+                                        cover: cover,
+                                        others: widget.samples,
+                                        date: shoot.shotOn,
+                                        mood: mood,
+                                        seed: shoot.id.hashCode,
+                                        toRight: left,
+                                        phase: phase == 0 ? 1 - dealt : phase,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 if (done)

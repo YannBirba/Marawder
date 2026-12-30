@@ -87,6 +87,63 @@ class _SwingState extends State<Swing> with SingleTickerProviderStateMixin {
   );
 }
 
+/// Builds with the distance between the page and the place where it rests on
+/// this: 0 when it does, 1 or -1 when it is [step] pixels away or more.
+class Near extends StatefulWidget {
+  const Near({
+    super.key,
+    required this.rest,
+    required this.step,
+    required this.builder,
+  });
+
+  final double Function(ScrollMetrics page) rest;
+  final double step;
+  final Widget Function(BuildContext context, double phase) builder;
+
+  @override
+  State<Near> createState() => _NearState();
+}
+
+class _NearState extends State<Near> {
+  final _phase = ValueNotifier(0.0);
+  ScrollPosition? _page;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _page?.removeListener(_moved);
+    _page = still(context) ? null : Scrollable.maybeOf(context)?.position;
+    _page?.addListener(_moved);
+    // The page is not measured yet.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _moved();
+    });
+  }
+
+  void _moved() {
+    final page = _page;
+    if (page == null || !page.hasContentDimensions) return;
+    _phase.value = ((widget.rest(page) - page.pixels) / widget.step).clamp(
+      -1,
+      1,
+    );
+  }
+
+  @override
+  void dispose() {
+    _page?.removeListener(_moved);
+    _phase.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _phase,
+    builder: (context, phase, _) => widget.builder(context, phase),
+  );
+}
+
 /// Runs from 0 to 1 again and again; stays at 0 with reduced motion.
 class Forever extends StatefulWidget {
   const Forever({super.key, required this.every, required this.builder});

@@ -7,6 +7,7 @@ import 'ui/connect.dart';
 import 'ui/home.dart';
 import 'ui/ink.dart';
 import 'ui/pieces.dart';
+import 'ui/snap.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -45,6 +46,7 @@ class MarawderApp extends StatelessWidget {
       title: 'Marawder',
       debugShowCheckedModeBanner: false,
       theme: parchmentTheme(),
+      builder: (_, child) => Hand(child: child!),
       home: Builder(
         builder: (context) {
           final app = App.of(context);

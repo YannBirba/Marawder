@@ -28,7 +28,7 @@ void main() {
     }
     final library = app.library!;
     final shoots = app.store.shoots(library.id);
-    expect(shoots.map((s) => s.total), [5, 11]);
+    expect(shoots.map((s) => s.total), [4, 4, 5, 11]);
     expect(shoots.every((s) => s.coverId != null), isTrue);
     final birds = app.store.photos(shoots.last.id);
     expect(birds.where((p) => p.stackId != null).length, 5);

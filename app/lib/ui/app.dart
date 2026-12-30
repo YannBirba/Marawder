@@ -157,18 +157,21 @@ class App extends ChangeNotifier {
       );
     }
     final photos = pairFiles(await listFolder(folder.path));
-    bool birds(FoundPhoto p) => p.files.first.name.compareTo('DEMO_12') < 0;
-    for (final (name, day, some) in [
-      (tr('Birds of the lagoon'), DateTime(2026, 5, 14), photos.where(birds)),
-      (
-        tr('Northern lights from space'),
-        DateTime(2026, 6, 2),
-        photos.where((p) => !birds(p)),
-      ),
+    // Each shoot takes the photos up to a number.
+    var from = 0;
+    for (final (name, day, to) in [
+      (tr('Birds of the lagoon'), DateTime(2026, 5, 14), 11),
+      (tr('Northern lights from space'), DateTime(2026, 6, 2), 16),
+      (tr('Night launch'), DateTime(2026, 6, 20), 20),
+      (tr('The osprey nest'), DateTime(2026, 7, 8), 24),
     ]) {
       store.addShoot('demo', name, day, false, [
-        for (final p in some) p.toNew(),
+        for (final p in photos)
+          if (int.parse(p.files.first.name.substring(5, 7)) case final n
+              when n > from && n <= to)
+            p.toNew(),
       ]);
+      from = to;
     }
     store.set('demo', '1');
     engine.start();
