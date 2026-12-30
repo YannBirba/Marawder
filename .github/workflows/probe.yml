@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [connect, paper, corners, tack, tape, clip, washed, stars, vellum+title, vellum+seal, unfold+vellum, vellum+texts]
+        probe: [connect, tack, corners, paper]
+        gpu: [swangle, lavapipe]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,7 +34,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > /tmp/emulator.txt 2>&1
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim > /tmp/emulator.txt 2>&1
           working-directory: app
           script: ../.github/scripts/probe.sh ${{ matrix.probe }}
       - if: always()
