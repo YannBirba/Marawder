@@ -33,6 +33,7 @@ class SummaryScreen extends StatefulWidget {
 class _SummaryScreenState extends State<SummaryScreen> {
   bool _busy = false;
   Timer? _follow;
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -54,6 +55,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   @override
   void dispose() {
     _follow?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -80,13 +82,26 @@ class _SummaryScreenState extends State<SummaryScreen> {
     await _refresh();
   }
 
-  Future<void> _export(String kind, List<Photo> photos) => _run((app) async {
-    await app.api.post('libraries/${app.library!.id}/exports', {
-      'kind': kind,
-      'photo_ids': [for (final p in photos) p.id],
+  Future<void> _export(String kind, List<Photo> photos) async {
+    var started = false;
+    await _run((app) async {
+      await app.api.post('libraries/${app.library!.id}/exports', {
+        'kind': kind,
+        'photo_ids': [for (final p in photos) p.id],
+      });
+      started = true;
+      return tr('Started. Follow the progress below.');
     });
-    return tr('Started. Follow the progress below.');
-  });
+    if (!started) return;
+    // The progress is the last thing on the screen, a phone hides it.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !_scroll.hasClients) return;
+    await _scroll.animateTo(
+      _scroll.position.maxScrollExtent,
+      duration: Duration(milliseconds: still(context) ? 1 : 400),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   Future<void> _cleanUp(Library library, List<Photo> rejected) async {
     if (!await confirm(
@@ -230,159 +245,167 @@ class _SummaryScreenState extends State<SummaryScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(shoot.name)),
       body: Column720(
-        child: ListView(
+        child: SingleChildScrollView(
+          controller: _scroll,
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
-            if (kept.isNotEmpty) _Fan(kept.take(5).toList()),
-            _Arrival(done: shoot.undecided == 0, play: widget.arrived),
-            Text(
-              shoot.undecided == 0
-                  ? tr('All sorted')
-                  : tr('{n} photos still to sort', {'n': shoot.undecided}),
-              textAlign: TextAlign.center,
-              style: text.displaySmall,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 24,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final (n, label, color) in [
-                  (shoot.kept, tr('Kept photos', {'n': shoot.kept}), Hue.moss),
-                  (
-                    shoot.rejected,
-                    tr('Rejected photos', {'n': shoot.rejected}),
-                    Hue.oxblood,
-                  ),
-                ])
-                  TweenAnimationBuilder(
-                    tween: IntTween(begin: still(context) ? n : 0, end: n),
-                    duration: const Duration(milliseconds: 900),
-                    curve: Curves.easeOutCubic,
-                    builder: (_, shown, _) => Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '$shown ',
-                            style: TextStyle(
-                              fontFamily: headline,
-                              fontSize: 40,
-                              color: color,
-                            ),
-                          ),
-                          TextSpan(text: label, style: text.titleMedium),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const TransferStatus(),
-            if (app.isDemo) ...[
-              const SizedBox(height: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (kept.isNotEmpty) _Fan(kept.take(5).toList()),
+              _Arrival(done: shoot.undecided == 0, play: widget.arrived),
               Text(
-                tr('The demo copies nothing: do not format your card.'),
-                style: text.titleMedium,
+                shoot.undecided == 0
+                    ? tr('All sorted')
+                    : tr('{n} photos still to sort', {'n': shoot.undecided}),
+                textAlign: TextAlign.center,
+                style: text.displaySmall,
               ),
-            ] else if (card.safe + card.onlyOnCard > 0) ...[
-              const SizedBox(height: 16),
-              _CardStatus(card.safe, card.onlyOnCard),
-            ],
-            const SizedBox(height: 20),
-            if (library.canSort) ...[
-              _Action(
-                icon: Icons.link,
-                title: tr('Share a gallery'),
-                text: tr(
-                  'The kept photos on a web page, opened by a secret link.',
-                ),
-                blocked: app.isDemo
-                    ? tr('Available with a server.')
-                    : kept.isEmpty
-                    ? tr('Keep a photo first.')
-                    : null,
-                onTap: _busy ? null : () => _share(shoot, kept),
-              ),
-              _Action(
-                icon: Icons.photo_library_outlined,
-                title: tr('Export {n} photos as JPEG', {
-                  'n': app.isDemo ? kept.length : keptThere.length,
-                }),
-                text: tr('The kept photos, with your edits.'),
-                blocked: app.isDemo
-                    ? tr('Available with a server.')
-                    : editing?['enabled'] != true
-                    ? tr('This feature is turned off on the server.')
-                    : keptThere.isEmpty
-                    ? tr('No kept photo has reached the server yet.')
-                    : null,
-                onTap: _busy ? null : () => _export('jpeg', keptThere),
-              ),
-            ],
-            if (library.isOwner)
-              _Action(
-                icon: Icons.delete_outline,
-                title: tr('Move rejected photos to the trash'),
-                text: tr('{n} photos, restorable for {days} days.', {
-                  'n': rejected.length,
-                  'days': library.trashDays,
-                }),
-                blocked: !library.canDelete
-                    ? tr('Not allowed in this library.')
-                    : rejected.isEmpty
-                    ? tr('No rejected photos.')
-                    : null,
-                onTap: _busy ? null : () => _cleanUp(library, rejected),
-              ),
-            if (library.canSort)
-              More(
-                title: tr('Use in other software'),
-                child: Column(
-                  children: [
-                    _Action(
-                      icon: Icons.label_outline,
-                      title: tr('Create XMP files'),
-                      text: tr(
-                        'Your stars, colors and rejections, readable by Lightroom and darktable.',
-                      ),
-                      blocked: app.isDemo
-                          ? tr('Available with a server.')
-                          : !library.canWriteXmp
-                          ? tr('Not allowed in this library.')
-                          : judged.isEmpty
-                          ? tr('No sorted photo has reached the server yet.')
-                          : null,
-                      onTap: _busy ? null : () => _export('xmp', judged),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 24,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final (n, label, color) in [
+                    (
+                      shoot.kept,
+                      tr('Kept photos', {'n': shoot.kept}),
+                      Hue.moss,
                     ),
-                    if (library.hasImmich)
-                      _Action(
-                        icon: Icons.cloud_upload_outlined,
-                        title: tr('Send to Immich'),
-                        text: tr(
-                          'The kept photos, with their XMP files if you created them.',
+                    (
+                      shoot.rejected,
+                      tr('Rejected photos', {'n': shoot.rejected}),
+                      Hue.oxblood,
+                    ),
+                  ])
+                    TweenAnimationBuilder(
+                      tween: IntTween(begin: still(context) ? n : 0, end: n),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, shown, _) => Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '$shown ',
+                              style: TextStyle(
+                                fontFamily: headline,
+                                fontSize: 40,
+                                color: color,
+                              ),
+                            ),
+                            TextSpan(text: label, style: text.titleMedium),
+                          ],
                         ),
-                        blocked: keptThere.isEmpty
-                            ? tr('No kept photo has reached the server yet.')
-                            : null,
-                        onTap: _busy
-                            ? null
-                            : () => _export('immich', keptThere),
                       ),
-                  ],
+                    ),
+                ],
+              ),
+              const TransferStatus(),
+              if (app.isDemo) ...[
+                const SizedBox(height: 16),
+                Text(
+                  tr('The demo copies nothing: do not format your card.'),
+                  style: text.titleMedium,
                 ),
-              ),
-            for (final e in exports.take(5))
-              _ExportLine(
-                e,
-                onRetry: () => _run((app) async {
-                  await app.api.post('exports/${e['id']}/retry', {});
-                  return null;
-                }),
-                onSave: e['kind'] == 'jpeg' && ids.isNotEmpty
-                    ? () => _save(e, photos)
-                    : null,
-              ),
-          ],
+              ] else if (card.safe + card.onlyOnCard > 0) ...[
+                const SizedBox(height: 16),
+                _CardStatus(card.safe, card.onlyOnCard),
+              ],
+              const SizedBox(height: 20),
+              if (library.canSort) ...[
+                _Action(
+                  icon: Icons.link,
+                  title: tr('Share a gallery'),
+                  text: tr(
+                    'The kept photos on a web page, opened by a secret link.',
+                  ),
+                  blocked: app.isDemo
+                      ? tr('Available with a server.')
+                      : kept.isEmpty
+                      ? tr('Keep a photo first.')
+                      : null,
+                  onTap: _busy ? null : () => _share(shoot, kept),
+                ),
+                _Action(
+                  icon: Icons.photo_library_outlined,
+                  title: tr('Export {n} photos as JPEG', {
+                    'n': app.isDemo ? kept.length : keptThere.length,
+                  }),
+                  text: tr('The kept photos, with your edits.'),
+                  blocked: app.isDemo
+                      ? tr('Available with a server.')
+                      : editing?['enabled'] != true
+                      ? tr('This feature is turned off on the server.')
+                      : keptThere.isEmpty
+                      ? tr('No kept photo has reached the server yet.')
+                      : null,
+                  onTap: _busy ? null : () => _export('jpeg', keptThere),
+                ),
+              ],
+              if (library.isOwner)
+                _Action(
+                  icon: Icons.delete_outline,
+                  title: tr('Move rejected photos to the trash'),
+                  text: tr('{n} photos, restorable for {days} days.', {
+                    'n': rejected.length,
+                    'days': library.trashDays,
+                  }),
+                  blocked: !library.canDelete
+                      ? tr('Not allowed in this library.')
+                      : rejected.isEmpty
+                      ? tr('No rejected photos.')
+                      : null,
+                  onTap: _busy ? null : () => _cleanUp(library, rejected),
+                ),
+              if (library.canSort)
+                More(
+                  title: tr('Use in other software'),
+                  child: Column(
+                    children: [
+                      _Action(
+                        icon: Icons.label_outline,
+                        title: tr('Create XMP files'),
+                        text: tr(
+                          'Your stars, colors and rejections, readable by Lightroom and darktable.',
+                        ),
+                        blocked: app.isDemo
+                            ? tr('Available with a server.')
+                            : !library.canWriteXmp
+                            ? tr('Not allowed in this library.')
+                            : judged.isEmpty
+                            ? tr('No sorted photo has reached the server yet.')
+                            : null,
+                        onTap: _busy ? null : () => _export('xmp', judged),
+                      ),
+                      if (library.hasImmich)
+                        _Action(
+                          icon: Icons.cloud_upload_outlined,
+                          title: tr('Send to Immich'),
+                          text: tr(
+                            'The kept photos, with their XMP files if you created them.',
+                          ),
+                          blocked: keptThere.isEmpty
+                              ? tr('No kept photo has reached the server yet.')
+                              : null,
+                          onTap: _busy
+                              ? null
+                              : () => _export('immich', keptThere),
+                        ),
+                    ],
+                  ),
+                ),
+              for (final e in exports.take(5))
+                _ExportLine(
+                  e,
+                  onRetry: () => _run((app) async {
+                    await app.api.post('exports/${e['id']}/retry', {});
+                    return null;
+                  }),
+                  onSave: e['kind'] == 'jpeg' && ids.isNotEmpty
+                      ? () => _save(e, photos)
+                      : null,
+                ),
+            ],
+          ),
         ),
       ),
     );
