@@ -230,7 +230,7 @@ class _ProgressPainter extends CustomPainter {
       old.value != value || old.color != color;
 }
 
-/// The map is taken out folded in three, and opens.
+/// A blank map unfolds in three panels, then the ink of [child] shows up.
 class Unfold extends StatefulWidget {
   const Unfold({super.key, required this.child});
 
@@ -241,19 +241,11 @@ class Unfold extends StatefulWidget {
 }
 
 class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
-  final _snapshot = SnapshotController(allowSnapshotting: true);
   late final _play = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1250),
-  )..addListener(_tick);
-  late final _painter = _FoldPainter(_play);
+  );
   bool _started = false;
-
-  void _tick() {
-    // What is on the map keeps moving while it opens.
-    _snapshot.clear();
-    if (_play.isCompleted) _snapshot.allowSnapshotting = false;
-  }
 
   @override
   void didChangeDependencies() {
@@ -261,7 +253,7 @@ class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
     if (_started) return;
     _started = true;
     if (still(context)) {
-      _snapshot.allowSnapshotting = false;
+      _play.value = 1;
     } else {
       unawaited(_play.forward());
     }
@@ -270,59 +262,49 @@ class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _play.dispose();
-    _painter.dispose();
-    _snapshot.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => SnapshotWidget(
-    controller: _snapshot,
-    painter: _painter,
-    mode: SnapshotMode.permissive,
-    child: widget.child,
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      widget.child,
+      IgnorePointer(
+        child: RepaintBoundary(
+          child: CustomPaint(painter: _FoldPainter(_play)),
+        ),
+      ),
+    ],
   );
 }
 
-class _FoldPainter extends SnapshotPainter {
-  _FoldPainter(this.play) {
-    play.addListener(notifyListeners);
-  }
+class _FoldPainter extends CustomPainter {
+  _FoldPainter(this.play)
+    : super(repaint: Listenable.merge([play, vellumReady]));
 
   final Animation<double> play;
 
   @override
-  void paint(
-    PaintingContext context,
-    Offset offset,
-    Size size,
-    void Function(PaintingContext, Offset) painter,
-  ) => painter(context, offset);
-
-  @override
-  void paintSnapshot(
-    PaintingContext context,
-    Offset offset,
-    Size size,
-    ui.Image image,
-    Size sourceSize,
-    double pixelRatio,
-  ) {
+  void paint(Canvas canvas, Size size) {
+    if (play.isCompleted) return;
     double phase(double from, double to) => Curves.easeInOutCubic.transform(
       ((play.value - from) / (to - from)).clamp(0, 1),
     );
-    final right = phase(0.05, 0.72), left = phase(0.3, 1);
-    final near = 0.8 + 0.2 * phase(0.1, 1);
+    final all = Offset.zero & size;
+    final right = phase(0.02, 0.56), left = phase(0.2, 0.74);
+    final ink = phase(0.7, 1);
+    final near = 0.8 + 0.2 * phase(0.06, 0.74);
     final w = size.width / 3, h = size.height;
-    final sw = image.width / 3, sh = image.height.toDouble();
-    final canvas = context.canvas
-      ..save()
-      ..clipRect(offset & size)
-      ..translate(offset.dx + size.width / 2, offset.dy + h / 2)
-      ..drawRect(
-        Rect.fromCenter(center: Offset.zero, width: size.width, height: h),
-        Paint()..color = const Color(0xFF170D06),
-      )
+    if (ink > 0) {
+      canvas.saveLayer(all, Paint()..color = Color.fromRGBO(0, 0, 0, 1 - ink));
+    } else {
+      canvas.save();
+    }
+    canvas
+      ..clipRect(all)
+      ..drawRect(all, Paint()..color = const Color(0xFF170D06))
+      ..translate(size.width / 2, h / 2)
       ..scale(near);
     void panel(int i, double open) {
       final angle = (1 - open) * math.pi;
@@ -332,12 +314,10 @@ class _FoldPainter extends SnapshotPainter {
         ..setEntry(3, 2, 0.0007)
         ..translateByDouble(hinge, 0, 0, 1)
         ..rotateY(i == 1 ? 0 : angle * out);
+      final rect = Rect.fromLTWH(i == 2 ? 0 : -w, -h / 2, w, h);
       canvas
         ..save()
         ..transform(m.storage);
-      final rect = i == 1
-          ? Rect.fromLTWH(-w, -h / 2, w, h)
-          : Rect.fromLTWH(i == 0 ? -w : 0, -h / 2, w, h);
       if (angle > math.pi / 2 && i != 1) {
         // The back of the map.
         canvas.drawRect(
@@ -349,13 +329,13 @@ class _FoldPainter extends SnapshotPainter {
             ]),
         );
       } else {
-        canvas.drawImageRect(
-          image,
-          Rect.fromLTWH(i * sw, 0, sw, sh),
+        canvas
+          ..save()
           // Hides the seam between two panels.
-          rect.inflate(0.3),
-          Paint()..filterQuality = FilterQuality.low,
-        );
+          ..clipRect(rect.inflate(0.3))
+          ..translate(rect.left - i * w, rect.top);
+        paintVellum(canvas, size);
+        canvas.restore();
         if (i != 1) {
           canvas.drawRect(
             rect,
@@ -367,24 +347,14 @@ class _FoldPainter extends SnapshotPainter {
     }
 
     panel(1, 1);
-    if (right < 0.5 && left >= 0.5) {
-      panel(2, right);
-      panel(0, left);
-    } else {
-      panel(0, left);
-      panel(2, right);
-    }
+    // The left panel was folded last: it lies above the right one.
+    panel(2, right);
+    panel(0, left);
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_FoldPainter old) => old.play != play;
-
-  @override
-  void dispose() {
-    play.removeListener(notifyListeners);
-    super.dispose();
-  }
 }
 
 /// More, for those who ask.

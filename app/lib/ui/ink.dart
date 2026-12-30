@@ -108,54 +108,60 @@ class _VellumPainter extends CustomPainter {
   final ValueNotifier<double> scroll;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final all = Offset.zero & size;
-    canvas.drawRect(all, Paint()..color = Hue.paper);
-    final sheet = _VellumState._sheet;
-    if (sheet != null) {
-      final scale = size.width / sheet.width;
-      canvas.drawRect(
-        all,
-        Paint()
-          ..filterQuality = FilterQuality.low
-          ..shader = ui.ImageShader(
-            sheet,
-            TileMode.mirror,
-            TileMode.mirror,
-            (Matrix4.identity()
-                  ..translateByDouble(0, -scroll.value, 0, 1)
-                  ..scaleByDouble(scale, scale, 1, 1))
-                .storage,
-          ),
-      );
-    }
-    // The candle stands above the middle; the corners stay in the dark.
+  void paint(Canvas canvas, Size size) =>
+      paintVellum(canvas, size, scroll.value);
+
+  @override
+  bool shouldRepaint(_VellumPainter old) => old.scroll != scroll;
+}
+
+/// Changes when the sheet is drawn anew.
+Listenable get vellumReady => _VellumState._ready;
+
+void paintVellum(Canvas canvas, Size size, [double scroll = 0]) {
+  final all = Offset.zero & size;
+  canvas.drawRect(all, Paint()..color = Hue.paper);
+  final sheet = _VellumState._sheet;
+  if (sheet != null) {
+    final scale = size.width / sheet.width;
     canvas.drawRect(
       all,
       Paint()
-        ..blendMode = BlendMode.multiply
-        ..shader = ui.Gradient.radial(
-          Offset.zero,
-          1,
-          const [
-            Color(0xFFFFFFFF),
-            Color(0xFFFDF9F1),
-            Color(0xFFF0DAB2),
-            Color(0xFFCB9F66),
-            Color(0xFF8A5A2C),
-          ],
-          const [0.25, 0.6, 0.8, 0.92, 1],
-          TileMode.clamp,
+        ..filterQuality = FilterQuality.low
+        ..shader = ui.ImageShader(
+          sheet,
+          TileMode.mirror,
+          TileMode.mirror,
           (Matrix4.identity()
-                ..translateByDouble(size.width / 2, size.height * 0.4, 0, 1)
-                ..scaleByDouble(size.width * 0.82, size.height * 0.82, 1, 1))
+                ..translateByDouble(0, -scroll, 0, 1)
+                ..scaleByDouble(scale, scale, 1, 1))
               .storage,
         ),
     );
   }
-
-  @override
-  bool shouldRepaint(_VellumPainter old) => old.scroll != scroll;
+  // The candle stands above the middle; the corners stay in the dark.
+  canvas.drawRect(
+    all,
+    Paint()
+      ..blendMode = BlendMode.multiply
+      ..shader = ui.Gradient.radial(
+        Offset.zero,
+        1,
+        const [
+          Color(0xFFFFFFFF),
+          Color(0xFFFDF9F1),
+          Color(0xFFF0DAB2),
+          Color(0xFFCB9F66),
+          Color(0xFF8A5A2C),
+        ],
+        const [0.25, 0.6, 0.8, 0.92, 1],
+        TileMode.clamp,
+        (Matrix4.identity()
+              ..translateByDouble(size.width / 2, size.height * 0.4, 0, 1)
+              ..scaleByDouble(size.width * 0.82, size.height * 0.82, 1, 1))
+            .storage,
+      ),
+  );
 }
 
 // Drawing with a nib
