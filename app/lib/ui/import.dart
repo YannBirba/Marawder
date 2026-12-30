@@ -222,39 +222,41 @@ class _ImportScreenState extends State<ImportScreen> {
             const SizedBox(height: 16),
             for (final (i, s) in _shoots.indexed) _shoot(i, s, text),
             const SizedBox(height: 12),
-            Text(tr('Which originals to send?'), style: text.titleLarge),
-            RadioGroup<bool>(
-              groupValue: _keptOnly,
-              onChanged: (v) => setState(() => _keptOnly = v!),
-              child: Column(
-                children: [
-                  RadioListTile(
-                    value: false,
-                    title: Text(tr('All of them')),
-                    subtitle: Text(
-                      tr('The safest: rejected photos are saved too.'),
+            if (!App.of(context).isDemo) ...[
+              Text(tr('Which originals to send?'), style: text.titleLarge),
+              RadioGroup<bool>(
+                groupValue: _keptOnly,
+                onChanged: (v) => setState(() => _keptOnly = v!),
+                child: Column(
+                  children: [
+                    RadioListTile(
+                      value: false,
+                      title: Text(tr('All of them')),
+                      subtitle: Text(
+                        tr('The safest: rejected photos are saved too.'),
+                      ),
                     ),
-                  ),
-                  RadioListTile(
-                    value: true,
-                    title: Text(tr('Kept photos only')),
-                    subtitle: Text(
-                      tr('The others will exist only on the card.'),
+                    RadioListTile(
+                      value: true,
+                      title: Text(tr('Kept photos only')),
+                      subtitle: Text(
+                        tr('The others will exist only on the card.'),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SwitchListTile(
-              value: _copyFirst,
-              onChanged: (v) => setState(() => _copyFirst = v),
-              title: Text(tr('Copy to this device first')),
-              subtitle: Text(
-                tr('To unplug the card sooner. Needs {size} of free space.', {
-                  'size': bytes(size),
-                }),
+              SwitchListTile(
+                value: _copyFirst,
+                onChanged: (v) => setState(() => _copyFirst = v),
+                title: Text(tr('Copy to this device first')),
+                subtitle: Text(
+                  tr('To unplug the card sooner. Needs {size} of free space.', {
+                    'size': bytes(size),
+                  }),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

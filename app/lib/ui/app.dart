@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/api.dart';
@@ -11,6 +12,7 @@ import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/notifier.dart';
 import '../core/previews.dart';
+import '../core/shoots.dart';
 import '../core/source.dart';
 import '../core/store.dart';
 import 'system_notifier.dart';
@@ -45,7 +47,7 @@ class App extends ChangeNotifier {
             : Api(Uri.parse(server), token),
       ),
     );
-    if (app.isConnected) app.engine.start();
+    if (app.isConnected || app.isDemo) app.engine.start();
     return app;
   }
 
@@ -54,6 +56,9 @@ class App extends ChangeNotifier {
   final Engine engine;
 
   bool get isConnected => engine.api != null;
+
+  /// Sorting without a server: everything stays on this device.
+  bool get isDemo => store.setting('demo') == '1';
   Api get api => engine.api!;
 
   Library? get library {
@@ -64,6 +69,12 @@ class App extends ChangeNotifier {
 
   void selectLibrary(String id) {
     store.set('library', id);
+    notifyListeners();
+  }
+
+  /// After a change made outside [decide]: shows it, and asks the server.
+  void refresh() {
+    engine.wake(pull: true);
     notifyListeners();
   }
 
@@ -119,6 +130,49 @@ class App extends ChangeNotifier {
     notifyListeners();
   }
 
+  Directory get _demoFolder => Directory('${engine.copies.parent.path}/demo');
+
+  Future<void> startDemo() async {
+    store.clear();
+    store.saveLibraries([
+      {
+        'id': 'demo',
+        'name': tr('Demo'),
+        'kind': 'managed',
+        'role': 'owner',
+        'can_delete': true,
+      },
+    ]);
+    // Written as files, so that they are read like those of a card.
+    final folder = _demoFolder..createSync(recursive: true);
+    final all = await AssetManifest.loadFromAssetBundle(rootBundle);
+    for (final asset in all.listAssets()) {
+      if (!asset.startsWith('assets/demo/')) continue;
+      final bytes = await rootBundle.load(asset);
+      await File('${folder.path}/${path.basename(asset)}').writeAsBytes(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      );
+    }
+    final photos = pairFiles(await listFolder(folder.path));
+    bool birds(FoundPhoto p) => p.files.first.name.compareTo('DEMO_12') < 0;
+    for (final (name, day, some) in [
+      (tr('Birds of the lagoon'), DateTime(2026, 5, 14), photos.where(birds)),
+      (
+        tr('Northern lights from space'),
+        DateTime(2026, 6, 2),
+        photos.where((p) => !birds(p)),
+      ),
+    ]) {
+      store.addShoot('demo', name, day, false, [
+        for (final p in some) p.toNew(),
+      ]);
+    }
+    store.set('demo', '1');
+    engine.start();
+    notifyListeners();
+  }
+
+  /// Leaves a server or the demo.
   Future<void> disconnect() async {
     try {
       await engine.api?.post('logout', {});
@@ -129,7 +183,9 @@ class App extends ChangeNotifier {
     engine.previews.api = engine.api = null;
     engine.activity.clear();
     await previews.clear();
-    if (engine.copies.existsSync()) engine.copies.deleteSync(recursive: true);
+    for (final folder in [engine.copies, _demoFolder]) {
+      if (folder.existsSync()) folder.deleteSync(recursive: true);
+    }
     notifyListeners();
   }
 

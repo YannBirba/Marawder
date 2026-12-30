@@ -86,20 +86,23 @@ class _SummaryScreenState extends State<SummaryScreen> {
     if (!await confirm(
       context,
       tr('Move {n} photos to the trash?', {'n': rejected.length}),
-      tr(
-        'They can be restored for {days} days, then they are deleted for good.',
-        {'days': library.trashDays},
-      ),
+      App.read(context).isDemo
+          ? tr('In the demo, no file is ever deleted.')
+          : tr(
+              'They can be restored for {days} days, then they are deleted for good.',
+              {'days': library.trashDays},
+            ),
       tr('Move to the trash'),
     )) {
       return;
     }
     await _run((app) async {
-      await app.api.post('libraries/${library.id}/trash', {
-        'photo_ids': [for (final p in rejected) p.id],
-      });
-      app.store.setState([for (final p in rejected) p.id], 'trashed');
-      app.engine.wake(pull: true);
+      final ids = [for (final p in rejected) p.id];
+      if (!app.isDemo) {
+        await app.api.post('libraries/${library.id}/trash', {'photo_ids': ids});
+      }
+      app.store.setState(ids, 'trashed');
+      app.refresh();
       return tr('{n} photos moved to the trash.', {'n': rejected.length});
     });
   }
@@ -269,7 +272,15 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 ],
               ),
               const TransferStatus(),
-              if (card.safe + card.onlyOnCard > 0) ...[
+              if (app.isDemo) ...[
+                const SizedBox(height: 16),
+                Text(
+                  tr(
+                    'Demo: no photo is copied anywhere. Do not format your card.',
+                  ),
+                  style: text.titleMedium,
+                ),
+              ] else if (card.safe + card.onlyOnCard > 0) ...[
                 const SizedBox(height: 16),
                 _CardStatus(card.safe, card.onlyOnCard),
               ],
@@ -281,7 +292,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   text: tr(
                     'Stars, colors and rejections, for Lightroom, darktable and others.',
                   ),
-                  blocked: !library.canWriteXmp
+                  blocked: app.isDemo
+                      ? tr('Needs a server.')
+                      : !library.canWriteXmp
                       ? tr('Not allowed in this library.')
                       : judged.isEmpty
                       ? tr('No sorted photo has reached the server yet.')
@@ -290,9 +303,13 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 ),
                 _Action(
                   icon: Icons.photo_library_outlined,
-                  title: tr('Export {n} JPEG files', {'n': keptThere.length}),
+                  title: tr('Export {n} JPEG files', {
+                    'n': app.isDemo ? kept.length : keptThere.length,
+                  }),
                   text: tr('Kept photos, with your edits.'),
-                  blocked: editing?['enabled'] != true
+                  blocked: app.isDemo
+                      ? tr('Needs a server.')
+                      : editing?['enabled'] != true
                       ? tr('This feature is turned off on the server.')
                       : keptThere.isEmpty
                       ? tr('No kept photo has reached the server yet.')
@@ -305,7 +322,11 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   text: tr(
                     'A web page with the kept photos, behind a secret link.',
                   ),
-                  blocked: kept.isEmpty ? tr('Keep a photo first.') : null,
+                  blocked: app.isDemo
+                      ? tr('Needs a server.')
+                      : kept.isEmpty
+                      ? tr('Keep a photo first.')
+                      : null,
                   onTap: _busy ? null : () => _share(shoot, kept),
                 ),
                 if (library.hasImmich)

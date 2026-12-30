@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/i18n.dart';
 import '../core/models.dart';
 import 'app.dart';
+import 'home.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -61,11 +62,13 @@ class SettingsScreen extends StatelessWidget {
                   MaterialPageRoute<void>(builder: (_) => TrashScreen(library)),
                 ),
               ),
-            heading(tr('Notifications')),
-            toggle('notify_safe', tr('Card safe to format')),
-            toggle('notify_stuck', tr('Upload stuck')),
-            toggle('notify_analysis', tr('Analysis finished')),
-            toggle('notify_export', tr('Export ready')),
+            if (!app.isDemo) ...[
+              heading(tr('Notifications')),
+              toggle('notify_safe', tr('Card safe to format')),
+              toggle('notify_stuck', tr('Upload stuck')),
+              toggle('notify_analysis', tr('Analysis finished')),
+              toggle('notify_export', tr('Export ready')),
+            ],
             heading(tr('This device')),
             ListTile(
               title: Text(tr('Language')),
@@ -97,34 +100,44 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            ListTile(
-              title: Text(tr('Server')),
-              subtitle: Text(app.store.setting('server') ?? ''),
-              trailing: TextButton(
-                child: Text(tr('Disconnect')),
-                onPressed: () async {
-                  final left = app.store.outstanding().files;
-                  final navigator = Navigator.of(context);
-                  if (!await confirm(
-                    context,
-                    tr('Disconnect this device?'),
-                    left > 0
-                        ? tr(
-                            '{n} files are not on the server yet: they will have to be imported again from the card.',
-                            {'n': left},
-                          )
-                        : tr(
-                            'Everything is on the server. Nothing will be lost.',
-                          ),
-                    tr('Disconnect'),
-                  )) {
-                    return;
-                  }
-                  await app.disconnect();
-                  navigator.popUntil((r) => r.isFirst);
-                },
+            if (app.isDemo)
+              ListTile(
+                title: Text(tr('Demo')),
+                subtitle: Text(tr('The example photos come from NASA.')),
+                trailing: TextButton(
+                  onPressed: () => leaveDemo(context),
+                  child: Text(tr('Leave')),
+                ),
+              )
+            else
+              ListTile(
+                title: Text(tr('Server')),
+                subtitle: Text(app.store.setting('server') ?? ''),
+                trailing: TextButton(
+                  child: Text(tr('Disconnect')),
+                  onPressed: () async {
+                    final left = app.store.outstanding().files;
+                    final navigator = Navigator.of(context);
+                    if (!await confirm(
+                      context,
+                      tr('Disconnect this device?'),
+                      left > 0
+                          ? tr(
+                              '{n} files are not on the server yet: they will have to be imported again from the card.',
+                              {'n': left},
+                            )
+                          : tr(
+                              'Everything is on the server. Nothing will be lost.',
+                            ),
+                      tr('Disconnect'),
+                    )) {
+                      return;
+                    }
+                    await app.disconnect();
+                    navigator.popUntil((r) => r.isFirst);
+                  },
+                ),
               ),
-            ),
             ListTile(
               title: Text(tr('Licenses')),
               trailing: const Icon(Icons.chevron_right),
@@ -148,10 +161,15 @@ class TrashScreen extends StatelessWidget {
   Future<void> _restore(BuildContext context, List<Photo> photos) async {
     final app = App.read(context);
     try {
-      await app.api.post('libraries/${library.id}/restore', {
-        'photo_ids': [for (final p in photos) p.id],
-      });
-      app.engine.wake(pull: true);
+      final ids = [for (final p in photos) p.id];
+      if (app.isDemo) {
+        app.store.setState(ids, 'announced');
+      } else {
+        await app.api.post('libraries/${library.id}/restore', {
+          'photo_ids': ids,
+        });
+      }
+      app.refresh();
       if (context.mounted) {
         say(context, tr('{n} photos restored.', {'n': photos.length}));
       }

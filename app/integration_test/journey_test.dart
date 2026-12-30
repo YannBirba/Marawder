@@ -11,9 +11,7 @@
 // The account must own an empty managed library called "Photos", as the first
 // account of a new server does. make_card.sh prepares a card.
 import 'dart:io';
-import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -21,17 +19,17 @@ import 'package:marawder/core/models.dart';
 import 'package:marawder/core/notifier.dart';
 import 'package:marawder/core/shoots.dart';
 import 'package:marawder/core/source.dart';
-import 'package:marawder/main.dart';
 import 'package:marawder/ui/app.dart';
 import 'package:marawder/ui/edit.dart';
 import 'package:marawder/ui/import.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'stage.dart';
+
 const _server = String.fromEnvironment('SERVER');
 const _email = String.fromEnvironment('EMAIL');
 const _password = String.fromEnvironment('PASSWORD');
 const _card = String.fromEnvironment('CARD');
-const _shots = String.fromEnvironment('SHOTS');
 
 class _Heard extends Notifier {
   final transfers = <(int, int)>[];
@@ -50,47 +48,9 @@ void main() {
     final heard = _Heard();
     final app = await App.open(folder: folder, notifier: heard);
     app.changeSetting('language', 'fr');
-    final frame = GlobalKey();
-    await tester.pumpWidget(
-      RepaintBoundary(key: frame, child: MarawderApp(app)),
-    );
-
-    Future<void> until(bool Function() ready, String what) async {
-      for (var i = 0; i < 300; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-        if (ready()) return;
-      }
-      fail('Too long: $what (${app.engine.trouble})');
-    }
-
-    Future<void> settle([int ms = 700]) async {
-      for (var i = 0; i < ms ~/ 50; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-    }
-
-    Future<void> shoot(String name) async {
-      await settle();
-      if (_shots.isEmpty) return;
-      final boundary =
-          frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 2);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      final bytes = png!.buffer.asUint8List();
-      if (Platform.isAndroid) {
-        await platformChannel.invokeMethod<void>('saveImage', {
-          'name': '$name.png',
-          'bytes': bytes,
-        });
-      } else {
-        File('$_shots/$name.png').writeAsBytesSync(bytes);
-      }
-    }
-
-    Future<void> size(double w, double h) async {
-      await tester.binding.setSurfaceSize(Size(w, h));
-      await settle(200);
-    }
+    final stage = Stage(tester, app);
+    final Stage(:until, :settle, :shoot, :size) = stage;
+    await stage.open();
 
     await size(412, 892);
     await shoot('01-connect');

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs journey_test.dart on a connected Android device, with photos "taken" by
+# Runs journey_test.dart and demo_test.dart on a connected Android device, with photos "taken" by
 # it. usage: android.sh SCREENSHOTS_FOLDER, from the folder of the app
 set -eu
 flags="--dart-define=SERVER=http://10.0.2.2:8080 --dart-define=EMAIL=test@example.com
@@ -32,6 +32,7 @@ adb logcat -c
 status=0
 # shellcheck disable=SC2086
 flutter test integration_test/journey_test.dart -d emulator-5554 $flags || status=$?
+flutter test integration_test/demo_test.dart -d emulator-5554 --dart-define=SHOTS=pictures || status=$?
 adb logcat -d -t 400 '*:W' > "$1/logcat.txt" || true
 adb pull /sdcard/Pictures/Marawder "$1" || true
 exit $status

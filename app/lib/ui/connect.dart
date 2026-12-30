@@ -163,6 +163,12 @@ class _ConnectScreenState extends State<ConnectScreen> {
                         onPressed: _busy ? null : _login,
                         child: Text(_busy ? tr('Connecting…') : tr('Connect')),
                       ),
+                      OutlinedButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _run(App.read(context).startDemo),
+                        child: Text(tr('Try without a server')),
+                      ),
                     ],
                   ),
                 ),
