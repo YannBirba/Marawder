@@ -143,12 +143,13 @@ This simple rule is acceptable because no decision ever deletes a file.
 
 | Where | What | When |
 |---|---|---|
-| App | Sharpness and exposure, simple computation on the preview | As soon as the card is read |
+| App | Blur, with a very small neural network; exposure, by simple computation | As soon as the card is read |
 | Server, if the feature is on | Faces, face sharpness, closed eyes, best photo in a burst | When previews arrive, in the background |
 
 - If both results exist, the server's is shown.
 - A suggestion never changes a decision.
 - Each result keeps the model version, so the analysis can be run again after an update.
+- Blur: 19 measures of the preview and a network of 505 numbers, trained for this project. It says "blurry" when it is sure, and "maybe blurry" when a second look is worth it. What it finds and misses is [measured](../vision/models/README.md). The app and the server have the same one.
 - Face detection: [YuNet](https://huggingface.co/opencv/face_detection_yunet), a small MIT-licensed model that runs on the CPU.
 - Closed eyes: [open-closed-eye-0001](https://github.com/openvinotoolkit/open_model_zoo/tree/master/models/public/open-closed-eye-0001), a very small Apache 2.0 model. It has only been checked on three faces so far.
 

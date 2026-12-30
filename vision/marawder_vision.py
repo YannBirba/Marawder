@@ -17,15 +17,16 @@ from urllib.parse import parse_qs, urlparse
 import cv2
 import numpy as np
 
+import blur
+
 MODELS = Path(__file__).parent / "models"
-MODEL_VERSION = "yunet-2023mar+eyes-0001+rules-1"
+MODEL_VERSION = "yunet-2023mar+eyes-0001+blur-1+rules-2"
 MAX_BYTES = 10 * 1024 * 1024
 MAX_EDGE = 4096
 DETECT_EDGE = 1280
 
 # First guesses, to be adjusted with annotated photos (docs/04-roadmap.md, step 4).
 BLURRY_FACE = 25.0
-BLURRY_PHOTO = 25.0
 CLOSED = 0.85
 
 
@@ -90,13 +91,16 @@ class Analyzer:
                 reasons.add("blurry_face")
             if any(f["closed"] is not None and f["closed"] > CLOSED for f in main):
                 reasons.add("eyes_closed")
-        elif whole < BLURRY_PHOTO:
-            reasons.add("blurry")
         dark, bright = float((gray < 8).mean()), float((gray > 250).mean())
         if dark > 0.6:
             reasons.add("too_dark")
         if bright > 0.4:
             reasons.add("too_bright")
+        # Where nothing shows, nothing is sharp.
+        if not main and not reasons:
+            soft = blur.blurriness(shrink(gray))
+            if soft > blur.MAYBE:
+                reasons.add("blurry" if soft > blur.ABOVE else "maybe_blurry")
         return {
             "model_version": MODEL_VERSION,
             "sharpness": round(whole, 2),
@@ -112,10 +116,14 @@ def sharpness(gray):
     return float(cv2.Laplacian(cv2.GaussianBlur(gray, (3, 3), 0), cv2.CV_64F).var())
 
 
+def shrink(gray):
+    scale = min(1.0, 1024 / max(gray.shape))
+    return cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+
+
 def sharpest_area(gray):
     """A blurred background is normal, so only the sharpest tiles count."""
-    scale = min(1.0, 1024 / max(gray.shape))
-    small = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    small = shrink(gray)
     h, w = small.shape
     tiles = [sharpness(small[y:y + 64, x:x + 64]) for y in range(0, max(1, h - 63), 64) for x in range(0, max(1, w - 63), 64)]
     return float(np.mean(sorted(tiles)[-max(1, len(tiles) // 20):]))

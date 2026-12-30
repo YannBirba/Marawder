@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/models.dart';
 import 'app.dart';
 import 'ink.dart';
+import 'light.dart';
+import 'paper.dart';
+import 'theme.dart';
 
 /// What surrounds the photos of a shoot: an ink, and the land that goes with
 /// it. It comes from the colors of the cover, so no two shoots look alike.
@@ -198,19 +201,102 @@ class Print extends StatelessWidget {
   /// Cut in waves, as old postcards.
   final bool scalloped;
 
+  /// What the years did to one corner. Those that something holds are whole.
+  Wear get wear => plain || scalloped || mount == Mount.corners
+      ? Wear.none
+      : const [
+          Wear.torn,
+          Wear.none,
+          Wear.folded,
+          Wear.torn,
+          Wear.creased,
+        ][(seed ^ (seed >> 7)).abs() % 5];
+
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _PaperPainter(seed, lift, scalloped),
-    foregroundPainter: _MountPainter(border, foot, mount, ink),
-    child: Padding(
+  Widget build(BuildContext context) {
+    final inside = Padding(
       padding: EdgeInsets.all(border) + EdgeInsets.only(bottom: foot),
-      child: child,
-    ),
+      child: Gloss(seed: seed, child: child),
+    );
+    return CustomPaint(
+      painter: _PaperPainter(seed, lift, scalloped, wear),
+      foregroundPainter: _MountPainter(border, foot, mount, ink, seed, wear),
+      child: wear == Wear.none
+          ? inside
+          : ClipPath(clipper: _Worn(seed, wear), child: inside),
+    );
+  }
+}
+
+/// How a corner ended.
+enum Wear { none, torn, folded, creased }
+
+/// The corner that suffered, how much of each side is gone, and its rip.
+({Offset at, Offset a, Offset b, Path rip}) _corner(Size size, int seed) {
+  final r = math.Random(seed ^ 0x5bd1);
+  // Never at the top left, where the badges are, nor under the seal.
+  final right = r.nextBool();
+  final at = Offset(right ? size.width : 0, right ? 0 : size.height);
+  final deep = math.min(size.shortestSide * 0.26, 36.0);
+  final a = at.translate(
+    (right ? -1 : 1) * deep * (0.6 + 0.6 * r.nextDouble()),
+    0,
   );
+  final b = at.translate(
+    0,
+    (right ? 1 : -1) * deep * (0.5 + 0.6 * r.nextDouble()),
+  );
+  final path = Path()..moveTo(a.dx, a.dy);
+  rip(path, a, b, r);
+  return (at: at, a: a, b: b, rip: path);
+}
+
+/// A print without its corner.
+class _Worn extends CustomClipper<Path> {
+  const _Worn(this.seed, this.wear);
+
+  final int seed;
+  final Wear wear;
+
+  @override
+  Path getClip(Size size) => _whole(size, seed, wear);
+
+  @override
+  bool shouldReclip(_Worn old) => old.seed != seed || old.wear != wear;
+}
+
+Path _whole(Size size, int seed, Wear wear, [double margin = 0]) {
+  final box = (Offset.zero & size).inflate(margin);
+  if (wear == Wear.none || wear == Wear.creased) return Path()..addRect(box);
+  final (:at, :a, :b, :rip) = _corner(size, seed);
+  final path = Path()..moveTo(a.dx, a.dy);
+  if (wear == Wear.torn) {
+    path.extendWithPath(rip, Offset.zero);
+  } else {
+    path.lineTo(b.dx, b.dy);
+  }
+  final right = at.dx > 0;
+  return right
+      ? (path
+          ..lineTo(box.right, b.dy)
+          ..lineTo(box.right, box.bottom)
+          ..lineTo(box.left, box.bottom)
+          ..lineTo(box.left, box.top)
+          ..lineTo(a.dx, box.top)
+          ..close())
+      : (path
+          ..lineTo(box.left, b.dy)
+          ..lineTo(box.left, box.top)
+          ..lineTo(box.right, box.top)
+          ..lineTo(box.right, box.bottom)
+          ..lineTo(a.dx, box.bottom)
+          ..close());
 }
 
 class _PaperPainter extends CustomPainter {
-  const _PaperPainter(this.seed, this.lift, this.scalloped);
+  const _PaperPainter(this.seed, this.lift, this.scalloped, this.wear);
+
+  final Wear wear;
 
   final bool scalloped;
 
@@ -269,6 +355,8 @@ class _PaperPainter extends CustomPainter {
     for (var y = h - 9; y > 0; y -= 9) {
       edge.lineTo(j(), y);
     }
+    canvas.save();
+    if (wear != Wear.none) canvas.clipPath(_whole(size, seed, wear, 2));
     // Paper never has the same white twice.
     final warm = r.nextDouble();
     canvas.drawPath(
@@ -279,6 +367,7 @@ class _PaperPainter extends CustomPainter {
           Color.lerp(const Color(0xFFEDE0C3), const Color(0xFFE4D0A6), warm)!,
         ]),
     );
+    canvas.restore();
   }
 
   @override
@@ -287,7 +376,17 @@ class _PaperPainter extends CustomPainter {
 }
 
 class _MountPainter extends CustomPainter {
-  const _MountPainter(this.border, this.foot, this.mount, this.ink);
+  const _MountPainter(
+    this.border,
+    this.foot,
+    this.mount,
+    this.ink,
+    this.seed,
+    this.wear,
+  );
+
+  final int seed;
+  final Wear wear;
 
   final double border, foot;
   final Mount? mount;
@@ -316,18 +415,8 @@ class _MountPainter extends CustomPainter {
           ..lineTo(image.right, image.bottom)
           ..lineTo(image.left, image.bottom),
         nib(1.2, color: Colors.white, alpha: 0.75),
-      )
-      // Light slides along the glossy paper, away from the middle.
-      ..drawRect(
-        image,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            image.topLeft,
-            image.bottomRight,
-            const [Color(0x3DFFFFFF), Color(0x00FFFFFF)],
-            const [0, 0.42],
-          ),
       );
+    if (wear != Wear.none) _hurt(canvas, size);
     switch (mount) {
       case Mount.corners:
         _corners(canvas, size);
@@ -339,6 +428,57 @@ class _MountPainter extends CustomPainter {
       case Mount.clip:
         _clip(canvas, Offset(size.width * 0.2, -9));
       case null:
+    }
+  }
+
+  void _hurt(Canvas canvas, Size size) {
+    final (:at, :a, :b, :rip) = _corner(size, seed);
+    switch (wear) {
+      case Wear.torn:
+        // The white of the fibers, under the image that came off with it.
+        canvas
+          ..drawPath(rip, nib(3.4, color: const Color(0xFFFFFCF3)))
+          ..drawPath(
+            rip.shift((at - Offset.lerp(a, b, 0.5)!) * -0.12),
+            nib(0.8, color: const Color(0xFF3A2410), alpha: 0.35),
+          );
+      case Wear.folded:
+        // Folded over: the back of the paper, and the shadow it throws.
+        final along = (b - a) / math.max((b - a).distance, 0.01);
+        final foot =
+            a + along * ((at - a).dx * along.dx + (at - a).dy * along.dy);
+        final back = foot * 2 - at;
+        final flap = Path()..addPolygon([a, b, back], true);
+        canvas
+          ..drawPath(
+            flap.shift(const Offset(0.8, 1.8)),
+            nib(2.6, color: const Color(0xFF1E0F04), alpha: 0.28),
+          )
+          ..drawPath(
+            flap,
+            Paint()
+              ..shader = ui.Gradient.linear(
+                Offset.lerp(a, b, 0.5)!,
+                back,
+                const [Color(0xFFD9C59B), Color(0xFFFFF8E6), Color(0xFFEBDAB4)],
+                const [0, 0.35, 1],
+              ),
+          )
+          ..drawLine(a, b, nib(0.8, color: Colors.white, alpha: 0.8));
+      case Wear.creased:
+        // Folded once, then flattened: the ink cracked along the line.
+        canvas
+          ..drawLine(
+            a.translate(0.8, 0.9),
+            b.translate(0.8, 0.9),
+            nib(1, color: const Color(0xFF1E0F04), alpha: 0.35),
+          )
+          ..drawLine(
+            a,
+            b,
+            nib(1.1, color: const Color(0xFFFFFBF0), alpha: 0.8),
+          );
+      case Wear.none:
     }
   }
 

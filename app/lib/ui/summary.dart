@@ -9,6 +9,7 @@ import 'package:path/path.dart' as path;
 import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/source.dart';
+import 'ease.dart';
 import 'app.dart';
 import 'home.dart';
 import 'ink.dart';
@@ -18,6 +19,9 @@ import 'theme.dart';
 import 'touch.dart';
 import 'wax.dart';
 import 'widgets.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 /// Where a shoot ends: the counts, then what to do next. Nothing starts alone.
 class SummaryScreen extends StatefulWidget {
@@ -101,7 +105,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
     await _scroll.animateTo(
       _scroll.position.maxScrollExtent,
       duration: Duration(milliseconds: still(context) ? 1 : 400),
-      curve: Curves.easeOutCubic,
+      curve: Ease.out,
     );
   }
 
@@ -131,7 +135,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   }
 
   Future<void> _share(Shoot shoot, List<Photo> kept) async {
-    final request = await showDialog<(String, int, String)>(
+    final request = await showNote<(String, int, String)>(
       context: context,
       builder: (_) => _ShareDialog(shoot.name),
     );
@@ -148,7 +152,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
       return null;
     });
     if (url == null || !mounted) return;
-    await showDialog<void>(
+    await showNote<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(tr('The gallery is ready')),
@@ -224,7 +228,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
     final text = Theme.of(context).textTheme;
     if (library == null || shoot == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(leading: const Leave()),
         body: Center(child: Text(tr('No photo here.'))),
       );
     }
@@ -245,7 +249,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
             .cast<Map<String, dynamic>>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(shoot.name)),
+      appBar: AppBar(leading: const Leave(), title: Penned(shoot.name)),
       body: Column720(
         child: SingleChildScrollView(
           controller: _scroll,
@@ -260,7 +264,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                     ? tr('All sorted')
                     : tr('{n} photos still to sort', {'n': shoot.undecided}),
                 textAlign: TextAlign.center,
-                style: text.displaySmall,
+                style: text.displaySmall?.copyWith(
+                  fontSize: text.displaySmall!.fontSize! * 0.9,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -282,14 +288,14 @@ class _SummaryScreenState extends State<SummaryScreen> {
                     TweenAnimationBuilder(
                       tween: IntTween(begin: still(context) ? n : 0, end: n),
                       duration: const Duration(milliseconds: 900),
-                      curve: Curves.easeOutCubic,
+                      curve: Ease.out,
                       builder: (_, shown, _) => Text.rich(
                         TextSpan(
                           children: [
                             TextSpan(
                               text: '$shown ',
                               style: TextStyle(
-                                fontFamily: headline,
+                                fontFamily: titleFont,
                                 fontSize: 40,
                                 color: color,
                               ),
@@ -315,7 +321,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               const SizedBox(height: 20),
               if (library.canSort) ...[
                 _Action(
-                  icon: Icons.link,
+                  icon: Signs.link,
                   title: tr('Share a gallery'),
                   text: tr(
                     'The kept photos on a web page, opened by a secret link.',
@@ -328,7 +334,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   onTap: _busy ? null : () => _share(shoot, kept),
                 ),
                 _Action(
-                  icon: Icons.photo_library_outlined,
+                  icon: Signs.photos,
                   title: tr('Export {n} photos as JPEG', {
                     'n': app.isDemo ? kept.length : keptThere.length,
                   }),
@@ -345,7 +351,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               ],
               if (library.isOwner)
                 _Action(
-                  icon: Icons.delete_outline,
+                  icon: Signs.bin,
                   title: tr('Move rejected photos to the trash'),
                   text: tr('{n} photos, restorable for {days} days.', {
                     'n': rejected.length,
@@ -364,7 +370,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   child: Column(
                     children: [
                       _Action(
-                        icon: Icons.label_outline,
+                        icon: Signs.tag,
                         title: tr('Create XMP files'),
                         text: tr(
                           'Your stars, colors and rejections, readable by Lightroom and darktable.',
@@ -380,7 +386,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       ),
                       if (library.hasImmich)
                         _Action(
-                          icon: Icons.cloud_upload_outlined,
+                          icon: Signs.upload,
                           title: tr('Send to Immich'),
                           text: tr(
                             'The kept photos, with their XMP files if you created them.',
@@ -423,12 +429,10 @@ class _CardStatus extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 12,
     children: [
-      Icon(
-        onlyOnCard == 0
-            ? Icons.verified_outlined
-            : Icons.sd_card_alert_outlined,
+      Sign(
+        onlyOnCard == 0 ? Signs.safe : Signs.alert,
         color: onlyOnCard == 0 ? Hue.moss : Hue.oxblood,
-        size: 30,
+        size: 34,
       ),
       Expanded(
         child: Text(
@@ -457,7 +461,7 @@ class _Action extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Signs icon;
   final String title, text;
 
   /// Why it cannot be used now. The action stays visible.
@@ -477,15 +481,15 @@ class _Action extends StatelessWidget {
           child: Row(
             spacing: 16,
             children: [
-              Icon(icon, size: 28),
+              Sign(icon, size: 28),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    Penned(
                       title,
-                      style: const TextStyle(
-                        fontFamily: headline,
+                      style: TextStyle(
+                        fontFamily: titleFont,
                         fontSize: 22,
                         height: 1.15,
                       ),
@@ -535,7 +539,7 @@ class _Fan extends StatelessWidget {
     child: Once(
       delay: const Duration(milliseconds: 250),
       duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutBack,
+      curve: Ease.settle,
       builder: (context, t) => Stack(
         alignment: Alignment.center,
         children: [
@@ -693,7 +697,7 @@ class _ShareDialogState extends State<_ShareDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(tr('Share a gallery')),
+    title: Penned(tr('Share a gallery')),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -707,17 +711,19 @@ class _ShareDialogState extends State<_ShareDialog> {
               counterText: '',
             ),
           ),
-          DropdownButtonFormField<int>(
-            initialValue: _days,
-            decoration: InputDecoration(labelText: tr('Link valid for')),
-            items: [
-              for (final d in [7, 30, 90, 365])
-                DropdownMenuItem(
-                  value: d,
-                  child: Text(tr('{n} days', {'n': d})),
-                ),
+          Row(
+            children: [
+              Expanded(child: Text(tr('Link valid for'))),
+              Choice(
+                label: tr('Link valid for'),
+                value: _days,
+                options: [
+                  for (final d in [7, 30, 90, 365])
+                    (d, tr('{n} days', {'n': d})),
+                ],
+                onChanged: (v) => setState(() => _days = v),
+              ),
             ],
-            onChanged: (v) => _days = v!,
           ),
           TextField(
             controller: _password,

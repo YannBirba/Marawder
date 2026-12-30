@@ -10,6 +10,9 @@ import 'app.dart';
 import 'theme.dart';
 import 'touch.dart';
 import 'widgets.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 /// Exposure, white balance and crop, shown at once on the preview.
 class EditScreen extends StatefulWidget {
@@ -71,18 +74,21 @@ class _EditScreenState extends State<EditScreen> {
     child: Builder(
       builder: (context) => Scaffold(
         appBar: AppBar(
-          title: Text(tr('Edit')),
+          leading: const Leave(),
+          title: Penned(tr('Edit')),
           actions: [
-            TextButton(
-              onPressed: _edit.isNone
+            SignButton(
+              Signs.again,
+              tooltip: tr('Reset'),
+              onTap: _edit.isNone
                   ? null
                   : () => setState(() => _edit = EditSettings.none),
-              child: Text(tr('Reset')),
             ),
             TextButton(
               onPressed: _image == null ? null : _save,
               child: Text(tr('Save')),
             ),
+            const SizedBox(width: 10),
           ],
         ),
         body: SafeArea(
@@ -127,14 +133,10 @@ class _EditScreenState extends State<EditScreen> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: false, label: Text(tr('Light and color'))),
-            ButtonSegment(value: true, label: Text(tr('Crop'))),
-          ],
-          selected: {_cropping},
-          onSelectionChanged: (s) => setState(() => _cropping = s.first),
+        Tabs(
+          value: _cropping,
+          options: [(false, tr('Light and color')), (true, tr('Crop'))],
+          onChanged: (v) => setState(() => _cropping = v),
         ),
         const SizedBox(height: 6),
         if (_cropping) ...[

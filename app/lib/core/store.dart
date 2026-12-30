@@ -110,10 +110,12 @@ create index files_by_source on files (source_key);
           value,
         ]);
 
-  /// Forgets the account. Photos not yet sent stay on their card.
+  /// Forgets the account, not how this device was set. Photos not yet sent stay
+  /// on their card.
   void clear() => _db.execute(
     'delete from files; delete from photos; delete from shoots; '
-    "delete from libraries; delete from settings where key <> 'language';",
+    "delete from libraries; delete from settings where key not in "
+    "('language', 'pause', 'suggestions', 'vibrations', 'sounds', 'bold');",
   );
 
   // Libraries and shoots

@@ -2,12 +2,17 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'ease.dart';
 import 'ink.dart';
+import 'light.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
-/// A wax seal: verdigris for a kept photo, red for a call to act.
+/// A wax seal: verdigris for a kept photo, red for a call to act, or one of the
+/// five colors. The wax was sculpted and rendered beforehand: tool/seals.py.
 class Seal extends StatelessWidget {
   const Seal({
     super.key,
@@ -20,72 +25,131 @@ class Seal extends StatelessWidget {
   });
 
   /// Where the light usually comes from.
-  static const candle = Offset(-0.55, -0.75);
+  static const candle = Offset(-0.55, -0.70);
+
+  /// How much wax there is in a picture, the rest is room for its edges.
+  static const inner = 0.80;
 
   final double size, press, seed;
   final Color color;
   final Emblem emblem;
   final Offset light;
 
+  String get _name {
+    final wax = _Wax.names[color.toARGB32()] ?? 'moss';
+    return switch (wax) {
+      'moss' => const [
+        'moss_check',
+        'moss_check2',
+        'moss_check3',
+      ][seed.round() % 3],
+      'oxblood' => switch (emblem) {
+        Emblem.key => 'oxblood_key',
+        Emblem.photos => 'oxblood_photos',
+        Emblem.scan => 'oxblood_scan',
+        _ => 'oxblood_prints',
+      },
+      _ => wax,
+    };
+  }
+
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _SealPainter(this));
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _SealPainter(this, _name, MediaQuery.devicePixelRatioOf(context)),
+  );
 }
 
 class _SealPainter extends CustomPainter {
-  _SealPainter(this.seal) : super(repaint: _Wax.ready);
+  _SealPainter(this.seal, this.name, this.ratio)
+    : super(repaint: Listenable.merge([_Wax.ready, Light.lean]));
 
   final Seal seal;
+  final String name;
+  final double ratio;
 
   @override
   void paint(Canvas canvas, Size size) {
     final r = size.shortestSide / 2, at = size.center(Offset.zero);
+    final lean = Light.lean.value;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCircle(center: at.translate(0, r * 0.1), radius: r * 0.84),
-        Radius.circular(r * 0.84),
+        Rect.fromCircle(
+          center: at.translate(-lean.dx * r * 0.06, r * 0.1),
+          radius: r * 0.92,
+        ),
+        Radius.circular(r * 0.92),
       ),
       shade(r * 0.12, alpha: 0.5, color: const Color(0xFF1C0D03)),
     );
-    final shader = _Wax.shader;
-    if (shader == null) {
-      canvas.drawCircle(at, r * 0.86, Paint()..color = seal.color);
-      return;
-    }
-    final c = seal.color;
-    shader
-      ..setFloat(0, r * 2)
-      ..setFloat(1, r * 2)
-      ..setFloat(2, c.r)
-      ..setFloat(3, c.g)
-      ..setFloat(4, c.b)
-      ..setFloat(5, seal.light.dx)
-      ..setFloat(6, seal.light.dy)
-      ..setFloat(7, seal.seed)
-      ..setFloat(8, 1)
-      ..setFloat(9, seal.press)
-      ..setImageSampler(0, _Wax.stamp(seal.emblem));
+    final side = r * 2 / Seal.inner;
+    // Wax not stamped yet is a smooth drop.
+    if (seal.press < 1) _draw(canvas, 'moss_drop', at, side, 1);
+    if (seal.press > 0) _draw(canvas, name, at, side, seal.press);
+  }
+
+  void _draw(Canvas canvas, String name, Offset at, double side, double part) {
+    final wax = _Wax.of(name, side * ratio);
+    if (wax == null) return;
+    final area = Rect.fromLTWH(0, 0, side, side);
     canvas
       ..save()
-      ..translate(at.dx - r, at.dy - r)
-      ..drawRect(Rect.fromLTWH(0, 0, r * 2, r * 2), Paint()..shader = shader)
-      ..restore();
+      ..translate(at.dx - side / 2, at.dy - side / 2);
+    if (_Wax.shader case final shader?) {
+      final light = seal.light + Light.lean.value * 1.5;
+      shader
+        ..setFloat(0, side)
+        ..setFloat(1, side)
+        ..setFloat(2, light.dx)
+        ..setFloat(3, light.dy)
+        ..setFloat(4, part)
+        ..setImageSampler(0, wax.body, filterQuality: FilterQuality.low)
+        ..setImageSampler(1, wax.relief, filterQuality: FilterQuality.low);
+      canvas.drawRect(area, Paint()..shader = shader);
+    } else {
+      paintImage(
+        canvas: canvas,
+        rect: area,
+        image: wax.body,
+        opacity: part,
+        filterQuality: FilterQuality.medium,
+      );
+    }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_SealPainter old) =>
-      old.seal.color != seal.color ||
-      old.seal.emblem != seal.emblem ||
+      old.name != name ||
+      old.ratio != ratio ||
       old.seal.light != seal.light ||
-      old.seal.press != seal.press ||
-      old.seal.seed != seal.seed;
+      old.seal.press != seal.press;
 }
 
+typedef _Cast = ({ui.Image body, ui.Image relief});
+
 abstract final class _Wax {
+  static final names = {
+    Hue.moss.toARGB32(): 'moss',
+    Hue.oxblood.toARGB32(): 'oxblood',
+    for (final MapEntry(:key, :value) in starColors.entries)
+      value.toARGB32(): key.name,
+  };
+
   static ui.FragmentShader? _shader;
-  static final ready = ValueNotifier(false);
+  static final ready = ValueNotifier(0);
   static bool _asked = false;
-  static final _stamps = <Emblem, ui.Image>{};
+
+  /// Smaller copies are made for small seals: they stay crisp.
+  static const _sizes = [96, 176, 304, 448];
+  static final _casts = <(String, int), _Cast?>{};
+
+  /// Ready for the first image of the app.
+  static Future<void> warm() async {
+    shader;
+    _casts[('oxblood_prints', _sizes.last)] = null;
+    await _cast('oxblood_prints', _sizes.last);
+  }
 
   static ui.FragmentShader? get shader {
     if (!_asked) {
@@ -93,126 +157,53 @@ abstract final class _Wax {
       unawaited(
         ui.FragmentProgram.fromAsset('shaders/wax.frag').then((p) {
           _shader = p.fragmentShader();
-          ready.value = true;
+          ready.value++;
         }, onError: (_) {}),
       );
     }
     return _shader;
   }
 
-  /// The emblem with soft sides, for the light to catch.
-  static ui.Image stamp(Emblem emblem) => _stamps[emblem] ??= () {
-    const side = 160.0;
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)
-      ..saveLayer(
-        null,
-        Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: 2.4, sigmaY: 2.4),
+  static _Cast? of(String name, double pixels) {
+    final size = _sizes.firstWhere(
+      (s) => s >= pixels * 0.9,
+      orElse: () => _sizes.last,
+    );
+    if (!_casts.containsKey((name, size))) {
+      _casts[(name, size)] = null;
+      unawaited(_cast(name, size));
+    }
+    // Another size will do until this one is there.
+    return _casts[(name, size)] ??
+        _sizes.map((s) => _casts[(name, s)]).nonNulls.firstOrNull;
+  }
+
+  static Future<void> _cast(String name, int size) async {
+    Future<ui.Image> read(String file, int size) async {
+      final codec = await ui.instantiateImageCodecFromBuffer(
+        await rootBundle.loadBuffer('assets/wax/$file.webp'),
+        targetWidth: size,
       );
-    _engrave(canvas, emblem);
-    canvas.restore();
-    return recorder.endRecording().toImageSync(side.toInt(), side.toInt());
-  }();
+      final image = (await codec.getNextFrame()).image;
+      codec.dispose();
+      return image;
+    }
+
+    final both = await Future.wait([
+      read(name, size),
+      read('${name}_n', math.min(size, 224)),
+    ]);
+    _casts[(name, size)] = (body: both[0], relief: both[1]);
+    ready.value++;
+  }
 }
 
 /// What a stamp leaves in the wax.
 enum Emblem { none, check, key, photos, prints, scan }
 
-/// On a square of 160.
-void _engrave(Canvas canvas, Emblem emblem) {
-  final fill = Paint()..color = Colors.white;
-  final line = nib(12, color: Colors.white);
-  switch (emblem) {
-    case Emblem.none:
-      break;
-    case Emblem.check:
-      // One stroke of a wide pen.
-      canvas.drawPath(
-        Path()
-          ..moveTo(26, 80)
-          ..quadraticBezierTo(48, 72, 66, 102)
-          ..quadraticBezierTo(92, 52, 138, 26)
-          ..quadraticBezierTo(100, 74, 74, 136)
-          ..quadraticBezierTo(54, 100, 26, 80),
-        fill,
-      );
-    case Emblem.key:
-      canvas
-        ..translate(80, 80)
-        ..rotate(-math.pi / 4)
-        ..translate(-80, -80);
-      for (final c in const [Offset(28, 80), Offset(46, 62), Offset(46, 98)]) {
-        canvas.drawCircle(c, 12, nib(10, color: Colors.white));
-      }
-      canvas
-        ..drawLine(const Offset(56, 80), const Offset(146, 80), line)
-        ..drawLine(const Offset(140, 80), const Offset(140, 106), line)
-        ..drawLine(const Offset(118, 80), const Offset(118, 100), line)
-        ..drawLine(const Offset(70, 70), const Offset(70, 90), line);
-    case Emblem.photos:
-      canvas
-        ..translate(80, 80)
-        ..rotate(-0.1)
-        ..translate(-80, -80)
-        ..drawRRect(
-          RRect.fromLTRBR(20, 34, 140, 126, const Radius.circular(8)),
-          nib(10, color: Colors.white),
-        )
-        ..drawCircle(const Offset(106, 60), 10, fill)
-        ..drawPath(
-          Path()
-            ..moveTo(32, 114)
-            ..lineTo(66, 62)
-            ..lineTo(88, 94)
-            ..lineTo(100, 80)
-            ..lineTo(128, 114)
-            ..close(),
-          fill,
-        );
-    case Emblem.prints:
-      footprint(
-        canvas,
-        const Offset(52, 98),
-        0.22,
-        true,
-        1,
-        size: 5.6,
-        color: Colors.white,
-      );
-      footprint(
-        canvas,
-        const Offset(106, 64),
-        0.22,
-        false,
-        1,
-        size: 5.6,
-        color: Colors.white,
-      );
-    case Emblem.scan:
-      for (var i = 0; i < 4; i++) {
-        canvas
-          ..save()
-          ..translate(80, 80)
-          ..rotate(i * math.pi / 2)
-          ..drawPath(
-            Path()
-              ..moveTo(-52, -24)
-              ..lineTo(-52, -52)
-              ..lineTo(-24, -52),
-            line,
-          );
-        if (i != 2) {
-          canvas.drawRRect(
-            RRect.fromLTRBR(-32, -32, -8, -8, const Radius.circular(4)),
-            fill,
-          );
-        } else {
-          canvas.drawCircle(const Offset(-18, -18), 7, fill);
-        }
-        canvas.restore();
-      }
-  }
-}
+/// So that the app opens on the seal of its splash screen, not on a hole.
+Future<void> warmWax() =>
+    _Wax.warm().timeout(const Duration(seconds: 1), onTimeout: () {});
 
 /// A seal in the light of a candle: a gleam runs over it now and then, and the
 /// wax gives way under the finger.
@@ -275,7 +266,7 @@ class _LiveSealState extends State<LiveSeal>
     child: TweenAnimationBuilder(
       tween: Tween(end: widget.down ? 1.0 : 0.0),
       duration: Duration(milliseconds: widget.down ? 80 : 420),
-      curve: widget.down ? Curves.easeOut : Curves.elasticOut,
+      curve: widget.down ? Curves.easeOut : Ease.wobble,
       builder: (_, down, _) => AnimatedBuilder(
         animation: _gleam,
         builder: (_, _) {
@@ -368,9 +359,7 @@ class _StampingState extends State<Stamping>
         final t = _press.value;
         // The stamp comes down in the first fifth; then the wax settles.
         final hit = Curves.easeIn.transform((t / 0.2).clamp(0, 1));
-        final settle = Curves.elasticOut.transform(
-          ((t - 0.2) / 0.8).clamp(0, 1),
-        );
+        final settle = Ease.wobble.transform(((t - 0.2) / 0.8).clamp(0, 1));
         final wide = 1 + 0.24 * hit * (1 - settle);
         return CustomPaint(
           foregroundPainter: SparksPainter(
@@ -410,7 +399,7 @@ class SparksPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (t <= 0 || t >= 1) return;
     final at = size.center(Offset.zero), r = math.Random(n);
-    final out = Curves.easeOutCubic.transform(t);
+    final out = Ease.out.transform(t);
     for (var i = 0; i < n; i++) {
       final a = (i + r.nextDouble() * 0.8) / n * 2 * math.pi;
       final far = reach * (0.75 + 0.6 * r.nextDouble());

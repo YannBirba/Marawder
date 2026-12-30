@@ -58,8 +58,8 @@ When a card is plugged in, the app splits the photos into shoots wherever there 
 | Reject | Swipe left | `X` |
 | Skip without deciding | Swipe up | `→` |
 | Go back | Swipe down | `←` |
-| Stars | Details, opened by the button between the two seals | `0` to `5` |
-| Color | Details | `6` to `9` |
+| Stars | Always there, between the two verdicts: tap, or slide over them | `0` to `5` |
+| Color | Always there, under the stars | `6` to `9` |
 | 100% zoom | Double tap | `Z` |
 | Compare | Button inside a burst | `C` |
 | Undo | Always-visible button | `Ctrl` or `Cmd` + `Z` |
@@ -70,7 +70,7 @@ Every kind of judgment is available at all times, with no mode to switch:
 
 - **Keep and reject move to the next photo.** Stars and colors do not, so they can be combined before the final gesture.
 - **Giving a star to an undecided photo keeps it.** Undo reverts both.
-- **The screen starts simple:** the photo, reject, keep. One button opens stars, colors, editing and zoom, and stays open for those who want them. Keyboard shortcuts work either way.
+- **Everything lies under the thumb:** reject, stars, colors, keep, on one strip that never moves and never hides. A tap on the text above it shows the name and time of the photo.
 
 In a burst, picking the best photo offers to reject all the others at once.
 
@@ -83,12 +83,15 @@ A magical world: parchment, ink, and animations inspired by an old map that draw
 - **Thumbnails are real prints.** Torn paper edge, lifted corners, light that follows the finger. Relief carries the decision: kept photos rise, rejected ones sink and fade to brown, a ribbon ties a burst together.
 - **Judging is physical.** A drop of wax grows as the photo is dragged and takes the stamp when it has gone far enough; rejecting strikes the photo out in ink and turns it brown. A photo that is not thrown far enough springs back.
 - **The hand feels it too.** Each gesture has its own vibration: the photo resists, the wax gives way, the pen strikes twice, a tap for each star, a notch at each place of a list. A setting turns them off.
+- **One light for everything.** Wax, prints, negatives and buttons catch the same candle, and its reflections move when the phone is tilted. Each print has its own scratches and its own torn, folded or creased corner. The photo being judged has none of this.
+- **Small sounds of paper, wax and pen,** made for the app. They follow the phone's silent mode, and a setting turns them off.
+- **Everything is made of the same things.** Buttons are scraps of paper, menus unroll like scrolls, switches are wax, sliders are rulers. Titles are written by hand: no two letters stand quite alike.
 - **One main action per screen,** always the one with the wax seal. The rest waits behind "details" or a menu.
 
 - **Photos come first.** On the sorting screen, the area around the photo is plain dark ink, because a colored background distorts how exposure and tones are judged. Parchment is used for bars, home, import and summary screens.
 - **Animations never slow sorting down.** The next photo is there at once and can be judged while the previous one flies away. They follow the device's "reduce motion" setting.
 - **An original world.** Apart from the wink in the project's name, nothing is taken from the Harry Potter films or books: no images, characters, fonts or quotes.
-- Text on parchment keeps a readable contrast (WCAG AA).
+- Text on parchment keeps a readable contrast (WCAG AA). A high contrast setting, on by itself when the device asks for it, goes further: plain background, larger and darker text, straight letters, no ornaments.
 
 ## The summary screen
 

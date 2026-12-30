@@ -40,13 +40,19 @@ flutter:
   assets:
     - assets/fonts/OFL-imfellenglish.txt
     - assets/fonts/OFL-alegreyasans.txt
+    - assets/fonts/OFL-alegreya.txt
     - assets/demo/
+    - assets/wax/
+    - assets/sounds/
   fonts:
     - family: IM Fell English
       fonts:
         - asset: assets/fonts/IMFeENrm28P.ttf
         - asset: assets/fonts/IMFeENit28P.ttf
           style: italic
+    - family: Alegreya
+      fonts:
+        - asset: assets/fonts/Alegreya.ttf
     - family: Alegreya Sans
       fonts:
         - asset: assets/fonts/AlegreyaSans-Regular.ttf

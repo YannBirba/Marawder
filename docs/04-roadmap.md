@@ -11,7 +11,7 @@ Every chosen feature is in v1. The order follows two rules: first remove whateve
 - RAW files straight from the memory card of a recent camera, and HEIC files. Previews of 29 sample files are read on every change, among them Canon EOS R3 and R8 (CR3), Sony A7 IV (ARW) and a phone (DNG)
 - The XMP files in Lightroom Classic and Capture One. darktable 4.6 and Immich 4.0.1 were tried and work
 - A real 2-core, 2 GB machine, and an external library of real photos
-- AI suggestions on ordinary photos: the blur thresholds are first guesses
+- AI suggestions on more photos of recent cameras: blur was measured on 1,000 photos, most of them from compact cameras
 
 ### Measured with 50,000 photos
 
@@ -80,7 +80,8 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 - [x] Performance test and one switch per feature
 - [x] Reasons shown, and suggestions that can be turned off
 - [x] "AI analysis finished" notification
-- [ ] Annotated test photos, to measure errors
+- [x] Blur measured on annotated photos
+- [ ] Annotated portraits, to measure closed eyes
 
 **Done when:** the error rate is measured and published, and sorting works just as well without Vision.
 

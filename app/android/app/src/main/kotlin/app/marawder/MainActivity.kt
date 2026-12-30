@@ -18,6 +18,7 @@ import com.google.zxing.client.android.Intents
 import com.google.zxing.integration.android.IntentIntegrator
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
 
@@ -32,10 +33,12 @@ class MainActivity : FlutterActivity() {
     private var pendingPhotos: MethodChannel.Result? = null
     private var channel: MethodChannel? = null
     private val touch by lazy { Touch(this) }
+    private val sounds = lazy { Sounds(this) }
     private val worker = Executors.newFixedThreadPool(3)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "marawder/lean").setStreamHandler(Lean(this))
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "marawder/platform").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -75,6 +78,10 @@ class MainActivity : FlutterActivity() {
                     "initialLink" -> result.success(pairingLink(intent))
                     "feel" -> {
                         touch.play(call.argument<String>("what")!!, call.argument<Double>("force")!!.toFloat())
+                        result.success(null)
+                    }
+                    "sound" -> {
+                        sounds.value.play(call.argument<String>("name")!!, call.argument<Double>("rate")!!.toFloat())
                         result.success(null)
                     }
                     "device" -> result.success("${Build.MANUFACTURER} ${Build.MODEL}")
@@ -291,6 +298,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         worker.shutdown()
+        if (sounds.isInitialized()) sounds.value.release()
         super.onDestroy()
     }
 }

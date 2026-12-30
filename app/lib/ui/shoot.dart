@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/i18n.dart';
 import '../core/models.dart';
+import 'ease.dart';
 import 'app.dart';
 import 'home.dart';
 import 'ink.dart';
@@ -14,6 +15,9 @@ import 'summary.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'wax.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 enum _Filter { all, undecided, kept, rejected, suggested }
 
@@ -83,12 +87,13 @@ class _ShootScreenState extends State<ShootScreen> {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
+        leading: const Leave(),
         actions: [
           if (library!.canSort)
-            IconButton(
+            SignButton(
+              Signs.quill,
               tooltip: tr('Rename'),
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () async {
+              onTap: () async {
                 final name = await askText(
                   context,
                   tr('Name of the shoot'),
@@ -130,7 +135,7 @@ class _ShootScreenState extends State<ShootScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(shoot.name, style: text.displaySmall),
+                            Penned(shoot.name, style: text.displaySmall),
                             Text(
                               longDate(shoot.shotOn),
                               style: text.titleMedium?.copyWith(
@@ -349,7 +354,6 @@ class _Count extends StatelessWidget {
     selected: selected,
     onTap: onTap,
     child: CustomPaint(
-      foregroundPainter: selected ? _Underline(color) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -361,7 +365,7 @@ class _Count extends StatelessWidget {
             Rolling(
               n,
               style: TextStyle(
-                fontFamily: headline,
+                fontFamily: titleFont,
                 fontSize: 30,
                 height: 1,
                 color: color,
@@ -375,26 +379,6 @@ class _Count extends StatelessWidget {
   );
 }
 
-class _Underline extends CustomPainter {
-  const _Underline(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final y = size.height - 4;
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, y)
-        ..quadraticBezierTo(size.width * 0.4, y - 4, size.width, y - 1),
-      nib(2.6, color: color),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Underline old) => old.color != color;
-}
-
 /// A wash of the shoot's own ink behind its name.
 class _Sky extends CustomPainter {
   const _Sky(this.mood);
@@ -403,7 +387,7 @@ class _Sky extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (mood == null) return;
+    if (mood == null || plain) return;
     wash(
       canvas,
       Rect.fromCenter(
@@ -470,7 +454,7 @@ class _Tile extends StatelessWidget {
       child: TweenAnimationBuilder(
         tween: Tween(end: kept ? 1.0 : (rejected ? 0.0 : 0.45)),
         duration: quick,
-        curve: Curves.easeOutCubic,
+        curve: Ease.out,
         child: image,
         builder: (_, lift, image) => Transform.scale(
           scale: rejected ? 0.94 : 1,
@@ -512,7 +496,7 @@ class _Tile extends StatelessWidget {
                 child: AnimatedScale(
                   scale: kept ? 1 : 0,
                   duration: quick,
-                  curve: Curves.easeOutBack,
+                  curve: Ease.settle,
                   child: Seal(size: 42, seed: photo.id.hashCode % 90),
                 ),
               ),
@@ -530,7 +514,7 @@ class _Tile extends StatelessWidget {
                         emblem: Emblem.none,
                       ),
                     if (suggestions && photo.reasons.isNotEmpty && !rejected)
-                      const _Badge(icon: Icons.visibility_outlined),
+                      const _Badge(sign: Signs.eye),
                   ],
                 ),
               ),
@@ -575,9 +559,9 @@ class _Ribbon extends CustomPainter {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge({this.icon, this.text});
+  const _Badge({this.sign, this.text});
 
-  final IconData? icon;
+  final Signs? sign;
   final String? text;
 
   @override
@@ -587,8 +571,8 @@ class _Badge extends StatelessWidget {
       color: const Color(0xCC151515),
       borderRadius: BorderRadius.circular(3),
     ),
-    child: icon != null
-        ? Icon(icon, size: 15, color: Hue.nightText)
+    child: sign != null
+        ? Sign(sign!, size: 16, color: Hue.nightText)
         : Text(
             text!,
             style: const TextStyle(color: Hue.nightText, fontSize: 13),

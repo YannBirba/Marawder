@@ -9,6 +9,9 @@ import '../core/previews.dart';
 import 'app.dart';
 import 'ink.dart';
 import 'prints.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 const starColors = {
   PhotoColor.red: Color(0xFFD9503F),
@@ -113,7 +116,7 @@ class _PreviewImageState extends State<PreviewImage> {
                       ),
               ),
         errorBuilder: (_, _, _) =>
-            Center(child: Icon(Icons.broken_image_outlined, color: soft)),
+            Center(child: Sign(Signs.broken, color: soft)),
       );
     }
     final waiting =
@@ -170,10 +173,10 @@ Future<bool> confirm(
   String text,
   String action,
 ) async =>
-    await showDialog<bool>(
+    await showNote<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(title),
+        title: Penned(title),
         content: Text(text),
         actions: [
           TextButton(
@@ -196,10 +199,10 @@ Future<String?> askText(
   String action,
 ) {
   final field = TextEditingController(text: initial);
-  return showDialog<String>(
+  return showNote<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(title),
+      title: Penned(title),
       content: TextField(
         controller: field,
         autofocus: true,

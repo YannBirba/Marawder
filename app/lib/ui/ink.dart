@@ -5,8 +5,11 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import 'snap.dart';
+import 'ease.dart';
 import 'theme.dart';
 import 'touch.dart';
+import 'flights.dart';
+import 'light.dart';
 
 /// The materials of the app: vellum, ink, footprints and wax.
 
@@ -104,7 +107,9 @@ class _VellumState extends State<Vellum> {
 
 class _VellumPainter extends CustomPainter {
   _VellumPainter(this.scroll)
-    : super(repaint: Listenable.merge([_VellumState._ready, scroll]));
+    : super(
+        repaint: Listenable.merge([_VellumState._ready, scroll, Light.lean]),
+      );
 
   final ValueNotifier<double> scroll;
 
@@ -121,6 +126,7 @@ Listenable get vellumReady => _VellumState._ready;
 
 void paintVellum(Canvas canvas, Size size, [double scroll = 0]) {
   final all = Offset.zero & size;
+  if (plain) return canvas.drawRect(all, Paint()..color = Hue.blank);
   canvas.drawRect(all, Paint()..color = Hue.paper);
   final sheet = _VellumState._sheet;
   if (sheet != null) {
@@ -140,7 +146,9 @@ void paintVellum(Canvas canvas, Size size, [double scroll = 0]) {
         ),
     );
   }
-  // The candle stands above the middle; the corners stay in the dark.
+  // The candle stands above the middle; the corners stay in the dark. It
+  // leans with the phone.
+  final lean = Light.lean.value;
   canvas.drawRect(
     all,
     Paint()
@@ -158,7 +166,12 @@ void paintVellum(Canvas canvas, Size size, [double scroll = 0]) {
         const [0.25, 0.6, 0.8, 0.92, 1],
         TileMode.clamp,
         (Matrix4.identity()
-              ..translateByDouble(size.width / 2, size.height * 0.4, 0, 1)
+              ..translateByDouble(
+                size.width * (0.5 + 0.16 * lean.dx),
+                size.height * (0.4 + 0.1 * lean.dy),
+                0,
+                1,
+              )
               ..scaleByDouble(size.width * 0.82, size.height * 0.82, 1, 1))
             .storage,
       ),
@@ -446,7 +459,7 @@ class Once extends StatefulWidget {
     required this.builder,
     this.duration = const Duration(milliseconds: 700),
     this.delay = Duration.zero,
-    this.curve = Curves.easeOutCubic,
+    this.curve = Ease.out,
     this.onEnd,
   });
 
@@ -611,7 +624,7 @@ class _PressState extends State<Press> {
       : TweenAnimationBuilder(
           tween: Tween(end: _lean),
           duration: Duration(milliseconds: _lean == Offset.zero ? 620 : 160),
-          curve: _lean == Offset.zero ? Curves.elasticOut : Curves.easeOut,
+          curve: _lean == Offset.zero ? Ease.wobble : Curves.easeOut,
           child: child,
           builder: (_, lean, child) => lean == Offset.zero
               ? child!
@@ -687,7 +700,7 @@ class _PressState extends State<Press> {
                     ? 1 + widget.depth * 0.3
                     : 1,
                 duration: Duration(milliseconds: _down ? 70 : 380),
-                curve: _down ? Curves.easeOut : Curves.elasticOut,
+                curve: _down ? Curves.easeOut : Ease.wobble,
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
@@ -701,7 +714,7 @@ class _PressState extends State<Press> {
                   child: TweenAnimationBuilder(
                     tween: Tween(end: _drops.toDouble()),
                     duration: Duration(milliseconds: still(context) ? 0 : 520),
-                    curve: Curves.easeOutCubic,
+                    curve: Ease.out,
                     child: _leaning(widget.child),
                     builder: (_, t, child) => CustomPaint(
                       foregroundPainter: _Bloom(
@@ -785,7 +798,7 @@ class Rolling extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: Duration(milliseconds: still(context) ? 0 : 320),
-    switchInCurve: Curves.easeOutBack,
+    switchInCurve: Ease.settle,
     switchOutCurve: Curves.easeIn,
     transitionBuilder: (child, animation) => ClipRect(
       child: SlideTransition(
@@ -807,7 +820,7 @@ class SheetOver extends PageTransitionsBuilder {
   const SheetOver();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 460);
+  Duration get transitionDuration => const Duration(milliseconds: 560);
 
   @override
   Widget buildTransitions<T>(
@@ -822,32 +835,25 @@ class SheetOver extends PageTransitionsBuilder {
     if (still(context)) return FadeTransition(opacity: animation, child: page);
     final coming = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
-    final under = CurvedAnimation(
-      parent: secondary,
-      curve: Curves.easeInOutCubic,
+      curve: Ease.out,
+      reverseCurve: Ease.away.flipped,
     );
     return AnimatedBuilder(
-      animation: Listenable.merge([coming, under]),
-      child: page,
-      builder: (context, child) {
-        // A sheet thrown on the others: it lands straight. The one below
-        // steps back into the shade.
+      animation: coming,
+      child: Under(secondary, child: page),
+      builder: (context, page) {
+        // A sheet slid over the others: it lands straight.
         final away = 1 - coming.value, size = MediaQuery.sizeOf(context);
-        final back = under.value;
-        final sheet = Transform(
+        return Transform(
           alignment: Alignment.bottomCenter,
           transform: Matrix4.identity()
             ..translateByDouble(
-              away * size.width * 0.16,
+              away * size.width * 0.08,
               away * size.height,
               0,
               1,
             )
-            ..rotateZ(away * 0.14)
-            ..scaleByDouble(1 - 0.05 * back, 1 - 0.05 * back, 1, 1),
+            ..rotateZ(away * 0.07),
           child: DecoratedBox(
             decoration: BoxDecoration(
               boxShadow: [
@@ -859,20 +865,8 @@ class SheetOver extends PageTransitionsBuilder {
                   ),
               ],
             ),
-            child: child,
+            child: page,
           ),
-        );
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            sheet,
-            if (back > 0)
-              IgnorePointer(
-                child: ColoredBox(
-                  color: Hue.ink.withValues(alpha: 0.42 * back),
-                ),
-              ),
-          ],
         );
       },
     );
@@ -890,10 +884,7 @@ class InkRoute<T> extends PageRouteBuilder<T> {
           if (still(context)) {
             return FadeTransition(opacity: animation, child: child);
           }
-          final spread = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeInOutCubic,
-          );
+          final spread = CurvedAnimation(parent: animation, curve: Ease.move);
           return AnimatedBuilder(
             animation: spread,
             child: child,

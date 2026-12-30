@@ -2,7 +2,7 @@ FROM python:3.13-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY marawder_vision.py LICENSE ./
+COPY marawder_vision.py blur.py LICENSE ./
 COPY models models
 USER nobody
 EXPOSE 8900

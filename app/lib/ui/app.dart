@@ -49,6 +49,7 @@ class App extends ChangeNotifier {
       ),
     );
     vibrates = app.flag('vibrations');
+    sounds = app.flag('sounds');
     if (app.isConnected || app.isDemo) app.engine.start();
     return app;
   }
@@ -86,6 +87,7 @@ class App extends ChangeNotifier {
   void setFlag(String key, bool value) {
     store.set(key, value ? '1' : '0');
     if (key == 'vibrations') vibrates = value;
+    if (key == 'sounds') sounds = value;
     notifyListeners();
   }
 

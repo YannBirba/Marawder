@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/i18n.dart';
 import '../core/shoots.dart';
 import '../core/source.dart';
+import 'ease.dart';
 import 'app.dart';
 import 'ink.dart';
 import 'pieces.dart';
@@ -13,6 +14,9 @@ import 'shoot.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'wax.dart';
+import 'paper.dart';
+import 'penned.dart';
+import 'sign.dart';
 
 Future<void> startImport(BuildContext context) async {
   final app = App.read(context);
@@ -100,18 +104,13 @@ class _FromSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (from, icon, title) in [
-          (_From.folder, Icons.sd_card_outlined, tr('Memory card or folder')),
-          (_From.phoneLately, Icons.smartphone, tr('This phone, last 30 days')),
-          (
-            _From.phoneAll,
-            Icons.photo_library_outlined,
-            tr('This phone, every photo'),
-          ),
+          (_From.folder, Signs.card, tr('Memory card or folder')),
+          (_From.phoneLately, Signs.phone, tr('This phone, last 30 days')),
+          (_From.phoneAll, Signs.photos, tr('This phone, every photo')),
         ])
-          ListTile(
-            leading: Icon(icon),
-            title: Text(title),
-            minTileHeight: 56,
+          Entry(
+            start: Sign(icon, size: 28),
+            title: title,
             onTap: () => Navigator.pop(context, from),
           ),
       ],
@@ -152,7 +151,7 @@ class _ImportScreenState extends State<ImportScreen> {
 
   Future<void> _split(int i) async {
     final shoot = _shoots[i];
-    final at = await showDialog<int>(
+    final at = await showNote<int>(
       context: context,
       builder: (_) => _SplitDialog(shoot),
     );
@@ -202,7 +201,7 @@ class _ImportScreenState extends State<ImportScreen> {
     final photos = chosen.fold(0, (n, s) => n + s.photos.length);
     final size = chosen.fold(0, (n, s) => n + s.bytes);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(leading: const Leave()),
       body: Column720(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -229,37 +228,31 @@ class _ImportScreenState extends State<ImportScreen> {
                 title: tr('Upload options'),
                 child: Column(
                   children: [
-                    RadioGroup<bool>(
-                      groupValue: _keptOnly,
-                      onChanged: (v) => setState(() => _keptOnly = v!),
-                      child: Column(
-                        children: [
-                          RadioListTile(
-                            value: false,
-                            title: Text(tr('Send everything')),
-                            subtitle: Text(
-                              tr('The safest: rejected photos are kept too.'),
-                            ),
-                          ),
-                          RadioListTile(
-                            value: true,
-                            title: Text(tr('Send kept photos only')),
-                            subtitle: Text(
-                              tr('The others stay on the card only.'),
-                            ),
-                          ),
-                        ],
+                    for (final (only, title, text) in [
+                      (
+                        false,
+                        tr('Send everything'),
+                        tr('The safest: rejected photos are kept too.'),
                       ),
-                    ),
-                    SwitchListTile(
+                      (
+                        true,
+                        tr('Send kept photos only'),
+                        tr('The others stay on the card only.'),
+                      ),
+                    ])
+                      Tick(
+                        on: _keptOnly == only,
+                        onTap: () => setState(() => _keptOnly = only),
+                        title: title,
+                        text: text,
+                      ),
+                    Toggle(
                       value: _copyFirst,
                       onChanged: (v) => setState(() => _copyFirst = v),
-                      title: Text(tr('Copy to this device first')),
-                      subtitle: Text(
-                        tr(
-                          'You can unplug the card sooner. Needs {size} of free space.',
-                          {'size': bytes(size)},
-                        ),
+                      title: tr('Copy to this device first'),
+                      text: tr(
+                        'You can unplug the card sooner. Needs {size} of free space.',
+                        {'size': bytes(size)},
                       ),
                     ),
                   ],
@@ -311,7 +304,7 @@ class _ImportScreenState extends State<ImportScreen> {
                 AnimatedScale(
                   scale: s.selected ? 1 : 0,
                   duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeOutBack,
+                  curve: Ease.settle,
                   child: Seal(size: 50, seed: i * 5.0),
                 ),
               ],
@@ -338,7 +331,6 @@ class _ImportScreenState extends State<ImportScreen> {
                     counterText: '',
                     isDense: true,
                     filled: false,
-                    border: const UnderlineInputBorder(),
                     hintText: tr('Name of the shoot'),
                   ),
                 ),
@@ -353,21 +345,18 @@ class _ImportScreenState extends State<ImportScreen> {
           ),
         ),
         if (i > 0 || s.photos.length > 1)
-          PopupMenuButton<VoidCallback>(
-            tooltip: tr('Merge or split'),
-            onSelected: (act) => act(),
-            itemBuilder: (_) => [
-              if (i > 0)
-                PopupMenuItem(
-                  value: () => _merge(i),
-                  child: Text(tr('Merge with the previous one')),
-                ),
-              if (s.photos.length > 1)
-                PopupMenuItem(
-                  value: () => unawaited(_split(i)),
-                  child: Text(tr('Split')),
-                ),
-            ],
+          Builder(
+            builder: (context) => SignButton(
+              Signs.more,
+              tooltip: tr('Merge or split'),
+              onTap: () async {
+                final merge = await unroll(context, [
+                  if (i > 0) (true, tr('Merge with the previous one')),
+                  if (s.photos.length > 1) (false, tr('Split')),
+                ]);
+                if (merge != null) merge ? _merge(i) : await _split(i);
+              },
+            ),
           ),
       ],
     ),
@@ -390,24 +379,28 @@ class _SplitDialog extends StatelessWidget {
             .compareTo(p[a].time.difference(p[a - 1].time)),
       );
     final best = cuts.take(8).toList()..sort();
-    return SimpleDialog(
-      title: Text(tr('Where does the new shoot start?')),
-      children: [
-        for (final i in best)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, i),
-            child: Text(
-              tr(
-                'At {time}, after a pause of {minutes} min ({n} photos before)',
-                {
-                  'time': hour(p[i].time),
-                  'minutes': p[i].time.difference(p[i - 1].time).inMinutes,
-                  'n': i,
-                },
+    return AlertDialog(
+      title: Penned(tr('Where does the new shoot start?')),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final i in best)
+              Entry(
+                onTap: () => Navigator.pop(context, i),
+                title: tr(
+                  'At {time}, after a pause of {minutes} min ({n} photos before)',
+                  {
+                    'time': hour(p[i].time),
+                    'minutes': p[i].time.difference(p[i - 1].time).inMinutes,
+                    'n': i,
+                  },
+                ),
               ),
-            ),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }

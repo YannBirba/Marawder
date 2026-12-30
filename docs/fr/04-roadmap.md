@@ -11,7 +11,7 @@ Toutes les fonctions choisies sont dans la V1. L'ordre suit deux règles : lever
 - Des RAW lus directement sur la carte d'un appareil récent, et des fichiers HEIC. Les aperçus de 29 fichiers d'exemple sont lus à chaque changement, dont Canon EOS R3 et R8 (CR3), Sony A7 IV (ARW) et un téléphone (DNG)
 - Les XMP dans Lightroom Classic et Capture One. darktable 4.6 et Immich 4.0.1 ont été essayés et fonctionnent
 - Une vraie machine de 2 cœurs et 2 Go, et une bibliothèque externe de vraies photos
-- Les suggestions d'IA sur des photos ordinaires : les seuils de flou sont une première estimation
+- Les suggestions d'IA sur plus de photos d'appareils récents : le flou a été mesuré sur 1 000 photos, surtout d'appareils compacts
 
 ### Mesuré avec 50 000 photos
 
@@ -80,7 +80,8 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 - [x] Test de performances et interrupteurs par fonction
 - [x] Raisons affichées et suggestions désactivables
 - [x] Notification « Analyse IA terminée »
-- [ ] Jeu de photos de test annotées, pour mesurer les erreurs
+- [x] Flou mesuré sur des photos annotées
+- [ ] Portraits annotés, pour mesurer les yeux fermés
 
 **Fini quand :** le taux d'erreur est mesuré et publié, et le tri marche aussi bien sans Vision.
 

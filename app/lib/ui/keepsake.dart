@@ -10,6 +10,7 @@ import 'life.dart';
 import 'prints.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'penned.dart';
 
 /// What was brought back from a shoot. Neighbors on the map are never of the
 /// same kind.
@@ -191,7 +192,7 @@ class KeepsakeView extends StatelessWidget {
                         border: kind == Keepsake.postcard ? 6 : 8,
                         foot: kind == Keepsake.instant ? 25 : 0,
                         scalloped: kind == Keepsake.postcard,
-                        child: _Image(cover, phase),
+                        child: _Image(cover),
                       ),
                     ),
                     if (kind == Keepsake.instant)
@@ -200,12 +201,12 @@ class KeepsakeView extends StatelessWidget {
                         right: 12,
                         bottom: 4,
                         child: ExcludeSemantics(
-                          child: Text(
+                          child: Penned(
                             longDate(date),
                             maxLines: 1,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: headline,
+                            style: TextStyle(
+                              fontFamily: titleFont,
                               fontStyle: FontStyle.italic,
                               fontSize: 17,
                               height: 1.4,
@@ -238,52 +239,20 @@ class KeepsakeView extends StatelessWidget {
   );
 }
 
-/// The cover under a gloss that slides over it as the page moves.
 class _Image extends StatelessWidget {
-  const _Image(this.photo, this.phase);
+  const _Image(this.photo);
 
   final Photo? photo;
-  final double phase;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: _GlossPainter(phase),
-    child: SizedBox.expand(
-      child: photo == null
-          ? const ColoredBox(
-              color: Color(0x33543620),
-              child: Center(child: Pacing(width: 90)),
-            )
-          : Hero(tag: photo!.id, child: PreviewImage(photo!)),
-    ),
+  Widget build(BuildContext context) => SizedBox.expand(
+    child: photo == null
+        ? const ColoredBox(
+            color: Color(0x33543620),
+            child: Center(child: Pacing(width: 90)),
+          )
+        : PreviewImage(photo!),
   );
-}
-
-class _GlossPainter extends CustomPainter {
-  const _GlossPainter(this.phase);
-
-  final double phase;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Nothing at rest, nothing one place away.
-    final t = phase.abs();
-    if (t < 0.02 || t > 0.98) return;
-    final x = size.width * (phase > 0 ? 1.5 - 2 * t : 2 * t - 0.5);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset(x - 60, 0),
-          Offset(x + 60, 34),
-          const [Color(0x00FFFFFF), Color(0x66FFFFFF), Color(0x00FFFFFF)],
-          const [0, 0.5, 1],
-        ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_GlossPainter old) => old.phase != phase;
 }
 
 /// Film, with the light on the wrong side.
