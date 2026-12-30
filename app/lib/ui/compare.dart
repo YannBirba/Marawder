@@ -6,6 +6,7 @@ import 'ink.dart';
 import 'sort.dart';
 import 'theme.dart';
 import 'zoom.dart';
+import 'wax.dart';
 
 /// Two to four photos side by side, zoomed and moved together.
 class CompareScreen extends StatefulWidget {

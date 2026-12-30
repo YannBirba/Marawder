@@ -8,9 +8,11 @@ import '../core/i18n.dart';
 import '../core/source.dart';
 import 'app.dart';
 import 'ink.dart';
+import 'life.dart';
 import 'pieces.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'wax.dart';
 
 class ConnectScreen extends StatefulWidget {
   const ConnectScreen({super.key});
@@ -99,6 +101,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
         fit: StackFit.expand,
         children: [
           const Terrain(),
+          const Dust(),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -148,19 +151,19 @@ class _ConnectScreenState extends State<ConnectScreen> {
                         if (_withPassword)
                           SealButton(
                             onTap: _busy ? null : _login,
-                            icon: Icons.key,
+                            emblem: Emblem.key,
                             label: _busy ? tr('Connecting…') : tr('Connect'),
                           )
                         else if (scans)
                           SealButton(
                             onTap: _busy ? null : _scan,
-                            icon: Icons.qr_code_scanner,
+                            emblem: Emblem.scan,
                             label: tr('Scan the QR code'),
                           )
                         else
                           SealButton(
                             onTap: _busy ? null : _unfoldForm,
-                            icon: Icons.key,
+                            emblem: Emblem.key,
                             label: tr('Use my password'),
                           ),
                         if (scans && !_withPassword)

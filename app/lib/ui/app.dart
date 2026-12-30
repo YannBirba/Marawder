@@ -16,6 +16,7 @@ import '../core/shoots.dart';
 import '../core/source.dart';
 import '../core/store.dart';
 import 'system_notifier.dart';
+import 'touch.dart';
 
 /// What every screen needs. One instance for the whole app.
 class App extends ChangeNotifier {
@@ -47,6 +48,7 @@ class App extends ChangeNotifier {
             : Api(Uri.parse(server), token),
       ),
     );
+    vibrates = app.flag('vibrations');
     if (app.isConnected || app.isDemo) app.engine.start();
     return app;
   }
@@ -83,6 +85,7 @@ class App extends ChangeNotifier {
 
   void setFlag(String key, bool value) {
     store.set(key, value ? '1' : '0');
+    if (key == 'vibrations') vibrates = value;
     notifyListeners();
   }
 
@@ -216,5 +219,3 @@ class AppScope extends InheritedNotifier<App> {
   const AppScope({super.key, required App app, required super.child})
     : super(notifier: app);
 }
-
-void tick() => unawaited(HapticFeedback.selectionClick());

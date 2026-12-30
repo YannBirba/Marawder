@@ -15,6 +15,8 @@ import 'ink.dart';
 import 'pieces.dart';
 import 'prints.dart';
 import 'theme.dart';
+import 'touch.dart';
+import 'wax.dart';
 import 'widgets.dart';
 
 /// Where a shoot ends: the counts, then what to do next. Nothing starts alone.
@@ -576,10 +578,26 @@ class _Arrival extends StatelessWidget {
       delay: Duration(milliseconds: play ? 500 : 0),
       duration: Duration(milliseconds: play ? 1500 : 500),
       curve: Curves.linear,
-      builder: (_, t) => CustomPaint(
-        size: const Size(230, 58),
-        painter: _ArrivalPainter(t, done),
-      ),
+      onEnd: () {
+        if (play && done) feel(Feel.arrive);
+      },
+      builder: (_, t) => done
+          ? Stack(
+              alignment: Alignment.centerRight,
+              clipBehavior: Clip.none,
+              children: [
+                CustomPaint(
+                  size: const Size(250, 92),
+                  painter: _ArrivalPainter(t, done),
+                ),
+                if (t >= 0.75)
+                  Stamping(t >= 1 ? 1 : (t - 0.75) * 4, size: 92, seed: 21),
+              ],
+            )
+          : CustomPaint(
+              size: const Size(230, 58),
+              painter: _ArrivalPainter(t, done),
+            ),
     ),
   );
 }
@@ -592,12 +610,14 @@ class _ArrivalPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final h = size.height, end = size.width - 40;
+    final h = size.height, end = size.width - (done ? 80 : 40);
     final path = Path()
       ..moveTo(4, h * 0.7)
       ..cubicTo(end * 0.35, h * 0.1, end * 0.6, h * 1.05, end - 12, h * 0.5);
     if (!done) dashes(canvas, path, 1, nib(2.2, color: Hue.oxblood));
     walk(canvas, path, done ? (t / 0.75).clamp(0, 1) : 0.45 * t);
+    // Where the wax goes when everything is sorted.
+    if (done) return;
     cross(
       canvas,
       Rect.fromCenter(
@@ -605,7 +625,7 @@ class _ArrivalPainter extends CustomPainter {
         width: 34,
         height: 34,
       ),
-      done ? ((t - 0.75) / 0.25).clamp(0, 1) : 1,
+      1,
       nib(7, color: Hue.oxblood),
     );
   }
