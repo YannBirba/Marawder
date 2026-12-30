@@ -63,6 +63,10 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: 20),
+                  sliver: SliverToBoxAdapter(child: _DemoNotice()),
+                ),
+                const SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
                   sliver: SliverToBoxAdapter(child: TransferStatus()),
                 ),
                 if (shoots.isEmpty)
@@ -315,6 +319,52 @@ class _TrailPainter extends CustomPainter {
       old.index != index || old.last != last || old.done != done;
 }
 
+class _DemoNotice extends StatelessWidget {
+  const _DemoNotice();
+
+  @override
+  Widget build(BuildContext context) => !App.of(context).isDemo
+      ? const SizedBox.shrink()
+      : Container(
+          margin: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+          decoration: const BoxDecoration(
+            color: Hue.sheet,
+            border: Border(left: BorderSide(color: Hue.moss, width: 4)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Demo: everything stays on this device, nothing is sent.'),
+                ),
+              ),
+              TextButton(
+                onPressed: () => leaveDemo(context),
+                child: Text(tr('Leave')),
+              ),
+            ],
+          ),
+        );
+}
+
+Future<void> leaveDemo(BuildContext context) async {
+  final app = App.read(context);
+  final navigator = Navigator.of(context);
+  if (!await confirm(
+    context,
+    tr('Leave the demo?'),
+    tr(
+      'The sorting done here will be forgotten. Your own photos stay where they are.',
+    ),
+    tr('Leave'),
+  )) {
+    return;
+  }
+  navigator.popUntil((r) => r.isFirst);
+  await app.disconnect();
+}
+
 /// One line about what is travelling, and what blocks it.
 class TransferStatus extends StatelessWidget {
   const TransferStatus({super.key});
@@ -330,7 +380,7 @@ class TransferStatus extends StatelessWidget {
       message = troubleText(trouble);
     } else if (failed.isNotEmpty) {
       message = tr('{n} files could not be sent.', {'n': failed.length});
-    } else if (left.files > 0) {
+    } else if (left.files > 0 && !app.isDemo) {
       message = tr('{n} files to send, {size}', {
         'n': left.files,
         'size': bytes(left.bytes),

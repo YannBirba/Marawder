@@ -70,12 +70,14 @@ class _ShootScreenState extends State<ShootScreen> {
                 );
                 if (name == null || name.isEmpty) return;
                 try {
-                  await app.api.patch(
-                    'libraries/${library.id}/shoots/${shoot.id}',
-                    {'name': name},
-                  );
+                  if (!app.isDemo) {
+                    await app.api.patch(
+                      'libraries/${library.id}/shoots/${shoot.id}',
+                      {'name': name},
+                    );
+                  }
                   app.store.renameShoot(shoot.id, name);
-                  app.engine.wake(pull: true);
+                  app.refresh();
                 } catch (e) {
                   if (context.mounted) say(context, errorText(e));
                 }

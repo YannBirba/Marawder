@@ -38,6 +38,7 @@ flutter:
   assets:
     - assets/fonts/OFL-imfellenglish.txt
     - assets/fonts/OFL-alegreyasans.txt
+    - assets/demo/
   fonts:
     - family: IM Fell English
       fonts:

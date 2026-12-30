@@ -57,7 +57,10 @@ class Engine extends ChangeNotifier {
   final Map<String, Map<String, dynamic>> activity = {};
   Map<String, dynamic> features = {};
 
-  bool get busy => _reading || store.outstanding().files > 0;
+  /// Files still to be sent. Without a server, none ever will be.
+  int get _left => api == null ? 0 : store.outstanding().files;
+
+  bool get busy => _reading || _left > 0;
 
   void start() {
     _timer ??= Timer.periodic(const Duration(seconds: 20), (_) => wake());
@@ -128,7 +131,11 @@ class Engine extends ChangeNotifier {
         _groupBursts();
       }
       _groupBursts();
-      if (!await _copy()) _setTrouble(Trouble.cardMissing);
+      if (!await _copy()) {
+        _setTrouble(Trouble.cardMissing);
+      } else if (api == null) {
+        _setTrouble(Trouble.none);
+      }
     } finally {
       _reading = false;
       if (!_closed) {
@@ -447,7 +454,7 @@ class Engine extends ChangeNotifier {
       final long =
           DateTime.now().difference(_troubleSince!) >
           const Duration(minutes: 10);
-      if (long && !_stuckNotified && store.outstanding().files > 0) {
+      if (long && !_stuckNotified && _left > 0) {
         _stuckNotified = true;
         notifier.uploadStuck(value);
       }
@@ -462,7 +469,7 @@ class Engine extends ChangeNotifier {
   /// On Android, asks the system not to stop us while there is work.
   Future<void> _keepAlive() async {
     if (!Platform.isAndroid) return;
-    final left = store.outstanding().files;
+    final left = _left;
     final wanted = !_closed && (_reading || (left > 0 && _failures < 30));
     if (!wanted && !_kept) return;
     _kept = wanted;

@@ -19,6 +19,15 @@ Future<void> main() async {
       ], await rootBundle.loadString('assets/fonts/$file.txt'));
     }
   });
+  LicenseRegistry.addLicense(
+    () => Stream.value(
+      const LicenseEntryWithLineBreaks(
+        ['Demo photos'],
+        'Photos of the demo: NASA. Their use here does not imply that NASA '
+        'endorses Marawder.',
+      ),
+    ),
+  );
   runApp(MarawderApp(await App.open()));
 }
 
@@ -35,9 +44,12 @@ class MarawderApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: parchmentTheme(),
       home: Builder(
-        builder: (context) => App.of(context).isConnected
-            ? const HomeScreen()
-            : const ConnectScreen(),
+        builder: (context) {
+          final app = App.of(context);
+          return app.isConnected || app.isDemo
+              ? const HomeScreen()
+              : const ConnectScreen();
+        },
       ),
     ),
   );

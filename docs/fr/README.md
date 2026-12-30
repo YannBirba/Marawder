@@ -17,6 +17,8 @@ Une séance photo, c'est des centaines de RAW très lourds, et les trier demande
 3. **Envoyer** en arrière-plan, soit tout, soit seulement les photos gardées.
 4. **Choisir la suite :** Lightroom, nettoyage, retouche rapide, galerie partagée ou Immich.
 
+**Pas encore de serveur ?** Au premier écran, l'app propose une démo avec des photos d'exemple. On peut aussi y trier ses propres photos. Rien n'est envoyé, et ce qui demande un serveur (XMP, export JPEG, galeries) est désactivé.
+
 ## Fonctions
 
 - **Des apps** pour Android, Windows et Linux ; iOS et macOS suivront

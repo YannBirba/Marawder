@@ -259,4 +259,23 @@ const french = <String, String>{
   'Restore all': 'Tout restaurer',
   'The trash is empty.': 'La corbeille est vide.',
   'Restore': 'Restaurer',
+
+  // Demo
+  'Demo': 'Démo',
+  'Try without a server': 'Essayer sans serveur',
+  'Birds of the lagoon': 'Oiseaux de la lagune',
+  'Northern lights from space': "Aurores vues de l’espace",
+  'Demo: everything stays on this device, nothing is sent.':
+      "Démo : tout reste sur cet appareil, rien n’est envoyé.",
+  'Leave': 'Quitter',
+  'Leave the demo?': 'Quitter la démo ?',
+  'The sorting done here will be forgotten. Your own photos stay where they are.':
+      'Le tri fait ici sera oublié. Tes propres photos restent où elles sont.',
+  'The example photos come from NASA.':
+      "Les photos d’exemple viennent de la NASA.",
+  'In the demo, no file is ever deleted.':
+      "Dans la démo, aucun fichier n’est effacé.",
+  'Demo: no photo is copied anywhere. Do not format your card.':
+      "Démo : aucune photo n’est copiée ailleurs. Ne formate pas ta carte.",
+  'Needs a server.': 'Demande un serveur.',
 };

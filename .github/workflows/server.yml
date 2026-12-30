@@ -73,6 +73,11 @@ jobs:
           xvfb-run -a -s '-screen 0 1400x1000x24' flutter test integration_test/journey_test.dart -d linux \
             --dart-define=SERVER=$SERVER --dart-define=EMAIL=test@example.com \
             --dart-define=PASSWORD=journey-pass-1 --dart-define=CARD=/tmp/card --dart-define=SHOTS=/tmp/shots
+      - name: The demo, without a server
+        working-directory: app
+        run: |
+          xvfb-run -a -s '-screen 0 1400x1000x24' flutter test integration_test/demo_test.dart -d linux \
+            --dart-define=SHOTS=/tmp/shots
       - name: Back up, then restore
         run: |
           count() { docker compose exec -T database psql -U marawder -At -c 'select count(*), sum(stars) from decisions'; }

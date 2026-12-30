@@ -17,6 +17,8 @@ A photo shoot means hundreds of heavy RAW files, and sorting them usually takes 
 3. **Upload** in the background, either everything or only the photos you kept.
 4. **Choose what happens next:** Lightroom, clean-up, quick edits, a shared gallery or Immich.
 
+**No server yet?** On its first screen, the app offers a demo with example photos. You can also sort your own photos in it. Nothing is sent, and what needs a server (XMP files, JPEG export, galleries) is turned off.
+
 ## Features
 
 - **Apps** for Android, Windows and Linux, with iOS and macOS to follow
