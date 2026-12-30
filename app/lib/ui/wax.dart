@@ -255,10 +255,13 @@ class _LiveSealState extends State<LiveSeal>
   }
 
   /// Between two gleams nothing is drawn: a photo may be looked at for long.
-  void _rest() => _next = Timer(const Duration(milliseconds: 3800), () async {
-    if (TickerMode.valuesOf(context).enabled) await _gleam.forward(from: 0);
-    if (mounted) _rest();
-  });
+  void _rest() {
+    _next?.cancel();
+    _next = Timer(const Duration(milliseconds: 3800), () async {
+      if (TickerMode.valuesOf(context).enabled) await _gleam.forward(from: 0);
+      if (mounted) _rest();
+    });
+  }
 
   @override
   void dispose() {
