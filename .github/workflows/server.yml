@@ -127,6 +127,8 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
+          # The last words of an emulator that dies: see android.sh.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > /tmp/shots/emulator.txt 2>&1
           working-directory: app
           script: ../.github/scripts/android.sh /tmp/shots
       - if: failure()

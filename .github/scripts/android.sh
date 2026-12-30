@@ -41,8 +41,7 @@ timeout 10 adb kill-server || true
 if [ "$status" -ne 0 ]; then
   echo '--- Last words of the phone'
   tail -n 80 "$1/logcat.txt"
-  echo '--- Last words of the machine'
-  free -m
-  sudo dmesg | tail -n 30
+  echo '--- Last words of the emulator'
+  tail -n 30 "$1/emulator.txt"
 fi
 exit $status
