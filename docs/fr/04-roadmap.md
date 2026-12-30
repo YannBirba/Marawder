@@ -2,16 +2,30 @@
 
 Toutes les fonctions choisies sont dans la V1. L'ordre suit deux règles : lever d'abord ce qui peut faire échouer le projet, puis garder un produit utilisable à chaque étape.
 
-**Où on en est le 30/12/2026 :** un point coché est écrit et passe des tests automatiques sous Linux. Les critères « Fini quand » demandent plus, de vrais appareils et un vrai usage : aucun n'est encore validé.
+**Où on en est le 30/12/2026 :** un point coché est écrit et passe des tests automatiques. Un test parcourt toute l'app, de l'import au bilan, sous Linux et sur des téléphones Android 10 et 15 émulés. Les critères « Fini quand » demandent plus, de vrais appareils et un vrai usage : aucun n'est encore validé.
 
 ### À essayer sur de vrais appareils
 
 - Toute l'app sur un téléphone Android : carte en USB-C, QR code, envoi écran éteint, fluidité du swipe
 - L'app Windows, seulement compilée jusqu'ici
-- Des fichiers CR3, ARW, DNG de téléphone et HEIC
+- Des RAW lus directement sur la carte d'un appareil récent, et des fichiers HEIC. Les aperçus de 29 fichiers d'exemple sont lus à chaque changement, dont Canon EOS R3 et R8 (CR3), Sony A7 IV (ARW) et un téléphone (DNG)
 - Les XMP dans Lightroom Classic et Capture One. darktable 4.6 et Immich 4.0.1 ont été essayés et fonctionnent
-- Une machine de 2 cœurs et 2 Go, et une bibliothèque externe de 50 000 photos
+- Une vraie machine de 2 cœurs et 2 Go, et une bibliothèque externe de vraies photos
 - Les suggestions d'IA sur des photos ordinaires : les seuils de flou sont une première estimation
+
+### Mesuré avec 50 000 photos
+
+Le 30/12/2026, avec des conteneurs limités à 2 cœurs et 2 Go en tout, et une bibliothèque externe de 50 001 petits JPEG (1200 × 800) sur un disque en lecture seule :
+
+| Étape | Résultat |
+|---|---|
+| Première indexation | 11 minutes |
+| Indexation sans nouveauté | Moins d'une seconde |
+| Aperçus et analyse des visages | Environ 2 photos par seconde, soit une nuit, en arrière-plan |
+| Liste des photos envoyée à un nouvel appareil | 10 secondes |
+| Mémoire du conteneur serveur | Moins de 300 Mo |
+
+Les gros fichiers prennent plus de temps : réduire un JPEG de 24 mégapixels demande environ 0,8 seconde, contre 0,2 pour ceux-ci.
 
 ## Étape 0 : lever les risques
 
@@ -95,7 +109,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 ## Étape 8 : publication
 
 - [x] Installation, mise à jour et sauvegarde documentées
-- [ ] Revue de sécurité
+- [ ] Revue de sécurité par quelqu'un qui n'a pas écrit le code. Une première relecture n'a pas trouvé de faille
 - [x] Vérification quotidienne des nouvelles versions, désactivable
 - [ ] Paquets Windows et Linux, Google Play, APK Android
 - [x] Documentation en anglais et en français
