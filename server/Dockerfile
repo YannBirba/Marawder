@@ -17,7 +17,7 @@ RUN curl -fsSL "https://www.libraw.org/data/LibRaw-${LIBRAW_VERSION}.tar.gz" -o 
 
 FROM dunglas/frankenphp:1-php8.4-trixie
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl gnupg imagemagick libjpeg62-turbo libheif-plugin-libde265 libimage-exiftool-perl supervisor util-linux \
+      ca-certificates curl gnupg imagemagick libjpeg62-turbo libheif-plugin-libde265 libimage-exiftool-perl libvips-tools supervisor util-linux \
  && install -d /usr/share/postgresql-common/pgdg \
  && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/key.asc \
  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/key.asc] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main" > /etc/apt/sources.list.d/pgdg.list \

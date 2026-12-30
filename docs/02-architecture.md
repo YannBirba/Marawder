@@ -183,7 +183,7 @@ An external library is read-only by default. Writing XMP files and deleting file
 - The file name varies: `IMG_1234.xmp` (Adobe) or `IMG_1234.CR3.xmp` (darktable). This is a library setting.
 - Many programs read a rating of `-1` as a rejection, but [not Capture One or DxO](https://forum.dxo.com/t/like-unlike-flags-in-dxo-pl-are-they-written-to-xmp-files/35353).
 - Lightroom Classic has flag fields in XMP [since version 13.2](https://exiftool.org/forum/index.php?msg=85176).
-- Color is stored as text ("Red", "Rouge") that depends on the program's language. The text written is a library setting.
+- Color is stored as text ("Red", "Rouge") that depends on the program's language. The text written is a library setting. darktable only knows the English names, so it always gets those.
 - A DNG file, ProRAW included, often holds its own metadata. Whether a separate XMP file is taken into account needs testing.
 
 An existing XMP file is completed, never replaced.
@@ -192,7 +192,7 @@ An existing XMP file is completed, never replaced.
 
 **Shared gallery.** A read-only web page with a secret link, an expiry date and an optional password. It shows JPEG files, never the RAW files.
 
-**Immich.** Sent through the API along with the XMP file. This API has already changed between versions, so tested versions will be listed.
+**Immich.** Sent through the API along with the XMP file. This API has already changed between versions. Tested with Immich 4.0.1.
 
 ## Notifications
 

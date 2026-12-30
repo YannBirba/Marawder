@@ -22,6 +22,7 @@ return [
         'exiftool' => env('MARAWDER_EXIFTOOL', 'exiftool'),
         'dcraw' => env('MARAWDER_DCRAW', 'dcraw_emu'),
         'convert' => env('MARAWDER_CONVERT', 'convert'),
+        'vipsthumbnail' => env('MARAWDER_VIPSTHUMBNAIL', 'vipsthumbnail'),
         'pg_dump' => env('MARAWDER_PG_DUMP', 'pg_dump'),
     ],
 ];

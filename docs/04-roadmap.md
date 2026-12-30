@@ -2,17 +2,30 @@
 
 Every chosen feature is in v1. The order follows two rules: first remove whatever could sink the project, then keep a usable product at every step.
 
-**Where it stands on 2026-12-30:** a ticked item is written and passes automated tests on Linux. The "Done when" criteria ask for more, real devices and real use: none is validated yet.
+**Where it stands on 2026-12-30:** a ticked item is written and passes automated tests. A test goes through the whole app, from import to summary, on Linux and on emulated Android 10 and 15 phones. The "Done when" criteria ask for more, real devices and real use: none is validated yet.
 
 ### To try on real devices
 
 - The whole app on an Android phone: card over USB-C, QR code, uploading with the screen off, smooth swiping
 - The Windows app, which has only been compiled so far
-- CR3, ARW, phone DNG and HEIC files
-- The XMP files in Lightroom Classic, Capture One and darktable
-- A real Immich server
-- A 2-core, 2 GB machine, and an external library of 50,000 photos
+- RAW files straight from the memory card of a recent camera, and HEIC files. Previews of 29 sample files are read on every change, among them Canon EOS R3 and R8 (CR3), Sony A7 IV (ARW) and a phone (DNG)
+- The XMP files in Lightroom Classic and Capture One. darktable 4.6 and Immich 4.0.1 were tried and work
+- A real 2-core, 2 GB machine, and an external library of real photos
 - AI suggestions on ordinary photos: the blur thresholds are first guesses
+
+### Measured with 50,000 photos
+
+On 2026-12-30, with containers limited to 2 cores and 2 GB in total, and an external library of 50,001 small JPEG files (1200 × 800) on a read-only disk:
+
+| Step | Result |
+|---|---|
+| First scan | 11 minutes |
+| Scan with nothing new | Under 1 second |
+| Previews and face analysis | About 2 photos per second, so one night, in the background |
+| List of photos sent to a new device | 10 seconds |
+| Memory of the server container | Under 300 MB |
+
+Large files take longer: reducing a 24-megapixel JPEG takes about 0.8 seconds, against 0.2 for these.
 
 ## Step 0: remove the risks
 
@@ -33,7 +46,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 ## Step 1: the core loop
 
 - [x] Docker Compose, minimal web administration, first account, connecting a device by QR code or password
-- [ ] Reading a card, a folder and the phone's photo library, with previews in the app
+- [x] Reading a card, a folder and the phone's photo library, with previews in the app
 - [x] Shoots suggested at import, with rename, merge and split
 - [x] Managed library, uploading previews then RAW files
 - [x] Choice between "send everything" and "kept photos only"
@@ -96,7 +109,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 ## Step 8: release
 
 - [x] Installation, updates and backups documented
-- [ ] Security review
+- [ ] Security review by someone who did not write the code. A first reading found no hole
 - [x] Daily check for new versions, which can be turned off
 - [ ] Windows and Linux packages, Google Play, Android APK
 - [x] Documentation in English and French

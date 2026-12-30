@@ -53,6 +53,18 @@ class ScanTest extends TestCase
         app(Xmp::class)->write($photo);
     }
 
+    public function test_an_unreadable_file_does_not_spoil_the_others(): void
+    {
+        $library = $this->external();
+        Process::run(['exiftool', '-overwrite_original', '-DateTimeOriginal=2020:03:04 05:06:07', $this->root.'/Trip/IMG_10.JPG'])->throw();
+        // What ExifTool does when it cannot open one of the files.
+        file_put_contents($tool = $this->data.'/exiftool', "#!/bin/sh\nexiftool \"$@\" /nowhere.jpg\nexit 1\n");
+        chmod($tool, 0755);
+        config(['marawder.tools.exiftool' => $tool]);
+        ScanLibrary::dispatchSync($library->id);
+        $this->assertSame('2020-03-04', Photo::firstWhere('name', 'IMG_10.JPG')->captured_at->format('Y-m-d'));
+    }
+
     public function test_a_lost_file_keeps_its_decision_and_an_unplugged_disk_loses_nothing(): void
     {
         $library = $this->external();

@@ -4,7 +4,7 @@ Laravel and PostgreSQL. It receives photos, keeps the sorting in sync between de
 
 ## Development
 
-Needs PHP 8.3 or later, PostgreSQL, ExifTool, ImageMagick and LibRaw's `dcraw_emu`.
+Needs PHP 8.3 or later, PostgreSQL, ExifTool, ImageMagick, libvips and LibRaw's `dcraw_emu`.
 
 ```
 composer install

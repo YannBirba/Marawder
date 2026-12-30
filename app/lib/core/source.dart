@@ -31,21 +31,36 @@ Future<String?> pickFolder() => Platform.isAndroid
     ? platformChannel.invokeMethod<String>('pickFolder')
     : selector.getDirectoryPath();
 
+List<SourceFile> _fromAndroid(List<Map>? files) => [
+  for (final f in files!)
+    if (roleOf(f['name'] as String) != null)
+      (
+        uri: f['uri'] as String,
+        folder: f['folder'] as String,
+        name: f['name'] as String,
+        size: f['size'] as int,
+        modified: DateTime.fromMillisecondsSinceEpoch(f['modified'] as int),
+      ),
+];
+
+/// Photos taken with this phone. Null when access to them is refused.
+Future<List<SourceFile>?> listPhonePhotos(DateTime? since) async {
+  final allowed = await platformChannel.invokeMethod<bool>('allowPhotos');
+  if (allowed != true) return null;
+  return _fromAndroid(
+    await platformChannel.invokeListMethod<Map>(
+      'listPhotos',
+      since?.millisecondsSinceEpoch ?? 0,
+    ),
+  );
+}
+
 /// Every photo below a folder, subfolders included.
 Future<List<SourceFile>> listFolder(String root) async {
   if (root.startsWith('content:')) {
-    final files = await platformChannel.invokeListMethod<Map>('list', root);
-    return [
-      for (final f in files!)
-        if (roleOf(f['name'] as String) != null)
-          (
-            uri: f['uri'] as String,
-            folder: f['folder'] as String,
-            name: f['name'] as String,
-            size: f['size'] as int,
-            modified: DateTime.fromMillisecondsSinceEpoch(f['modified'] as int),
-          ),
-    ];
+    return _fromAndroid(
+      await platformChannel.invokeListMethod<Map>('list', root),
+    );
   }
   return Isolate.run(() async {
     final files = <SourceFile>[];

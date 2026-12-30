@@ -125,8 +125,10 @@ class ScanLibrary implements ShouldBeUnique, ShouldQueue
             }
             $new = DB::transaction(function () use ($library, $stem, $files, $mains, $meta, $sidecar, $judgment) {
                 $library->newQuery()->whereKey($library->id)->lockForUpdate()->first();
-                $like = addcslashes($stem, '%_\\').'.%';
-                $photo = Photo::where('library_id', $library->id)->whereHas('files', fn ($q) => $q->where('path', 'like', $like))->first();
+                // The index ignores case; the disk may not: IMG_1 and img_1 are two photos.
+                $known = PhotoFile::where('library_id', $library->id)->startingWith("$stem.")->with('photo')->get()
+                    ->first(fn ($f) => str_starts_with($f->path, "$stem."));
+                $photo = $known?->photo;
                 $created = false;
                 if (! $photo) {
                     if (PhotoPaths::role($mains[$stem]) === 'xmp') {
@@ -174,7 +176,10 @@ class ScanLibrary implements ShouldBeUnique, ShouldQueue
         }
     }
 
-    /** One ExifTool process per batch: starting it is the slow part. */
+    /**
+     * One ExifTool process per batch: starting it is the slow part. A file it
+     * cannot open is an error, which must not cost the others their dates.
+     */
     private function metadata(string $root, array $paths): array
     {
         if (! $paths) {
@@ -182,7 +187,7 @@ class ScanLibrary implements ShouldBeUnique, ShouldQueue
         }
         try {
             $json = Tools::run(['exiftool', '-n', '-j', '-fast2', '-DateTimeOriginal', '-CreateDate', '-ModifyDate', '-Make', '-Model', '-ImageWidth', '-ImageHeight', '-ignoreMinorErrors',
-                ...array_map(fn ($p) => "$root/$p", array_values($paths))], 600);
+                ...array_map(fn ($p) => "$root/$p", array_values($paths))], 600, partial: true);
         } catch (\Throwable $e) {
             report($e);
 

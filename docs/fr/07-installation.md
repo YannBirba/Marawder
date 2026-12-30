@@ -40,6 +40,13 @@ docker compose --profile vision up -d --build
 
 Le monter en décommentant la ligne d'exemple de `compose.yaml`, mettre `MARAWDER_EXTERNAL_ROOTS=/photos`, redémarrer, puis ajouter une bibliothèque externe dans l'administration. Marawder la lit sans rien modifier, sauf si on l'autorise à écrire des XMP ou à supprimer des photos. Dans ce cas, retirer `:ro` de la ligne.
 
+### Lightroom, darktable et Immich
+
+Dans l'administration, chaque bibliothèque a ses réglages :
+
+- **Noms des fichiers XMP :** choisir le style darktable si on utilise darktable. Avec l'autre, il ne voit pas les photos rejetées.
+- **Immich :** donner l'adresse de son serveur et une clé d'API, dont la seule autorisation peut être `asset.upload`.
+
 ## Depuis l'extérieur
 
 L'app refuse le simple `http://` hors d'un réseau local ou privé comme Tailscale. Pour joindre le serveur depuis Internet, le placer derrière un reverse proxy qui fournit HTTPS, mettre l'adresse en `https://` dans `MARAWDER_URL` et l'adresse du proxy dans `MARAWDER_TRUSTED_PROXIES`.
@@ -86,6 +93,16 @@ docker compose start server
 ```
 
 Les tests automatiques suivent cette procédure à chaque changement du serveur.
+
+## Mot de passe perdu
+
+Marawder n'envoie pas d'e-mail. La personne qui gère le serveur peut donner un nouveau mot de passe à un compte :
+
+```
+docker compose exec server php artisan marawder:reset-password quelqu.un@example.com
+```
+
+Tous les appareils de ce compte sont déconnectés.
 
 ## En cas de problème
 

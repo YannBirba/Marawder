@@ -129,6 +129,16 @@ class Maintenance
                 File::deleteDirectory($folder);
             }
         }
+        // Once a day: with a large library, this folder holds many files.
+        if (Cache::add('previews_tidied', true, 86400)) {
+            foreach (File::isDirectory("$data/previews") ? File::directories("$data/previews") : [] as $folder) {
+                foreach (glob("$folder/*-full.jpg*") ?: [] as $file) {
+                    if (filemtime($file) < time() - 7 * 86400) {
+                        @unlink($file);
+                    }
+                }
+            }
+        }
         DB::table('pairing_codes')->where('expires_at', '<', now()->subDay())->delete();
         DB::table('invitations')->where('expires_at', '<', now()->subDays(30))->delete();
         DB::table('shares')->where('expires_at', '<', now()->subDays(30))->delete();

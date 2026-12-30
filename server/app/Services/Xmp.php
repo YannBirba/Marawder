@@ -39,7 +39,9 @@ class Xmp
         $path = self::pathFor($library, $original);
         $absolute = $library->absoluteRoot().'/'.$path;
         $d = $photo->decision;
-        $label = $d->color === 'none' ? '' : self::LABELS[$library->label_language][$d->color];
+        // Lightroom expects its own language; darktable only knows English.
+        $language = $library->xmp_style === 'darktable' ? 'en' : $library->label_language;
+        $label = $d->color === 'none' ? '' : self::LABELS[$language][$d->color];
         $pick = ['keep' => 1, 'reject' => -1, 'undecided' => 0][$d->verdict];
         $tags = [
             '-XMP-xmp:Rating='.($d->verdict === 'reject' ? -1 : $d->stars),

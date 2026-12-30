@@ -1,0 +1,26 @@
+name: cameras
+
+on:
+  pull_request:
+    paths: [app/packages/raw_preview/**, .github/workflows/cameras.yml, .github/scripts/cameras.sh]
+
+# A newer push makes the checks of the previous one useless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.50.4, cache: true }
+      - run: .github/scripts/cameras.sh /tmp/raw
+      - working-directory: app/packages/raw_preview
+        run: |
+          dart pub get
+          dart run raw_preview:bench /tmp/raw --jobs 2

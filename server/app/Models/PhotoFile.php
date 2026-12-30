@@ -23,6 +23,12 @@ class PhotoFile extends Model
         return $this->belongsTo(Photo::class);
     }
 
+    /** Files whose path starts with this text, whatever the case. Uses an index. */
+    public function scopeStartingWith($query, string $start)
+    {
+        return $query->whereRaw('lower(path) like lower(?)', [addcslashes($start, '%_\\').'%']);
+    }
+
     public function library(): BelongsTo
     {
         return $this->belongsTo(Library::class);

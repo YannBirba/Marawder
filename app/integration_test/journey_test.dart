@@ -5,6 +5,9 @@
 //     --dart-define=PASSWORD=... --dart-define=CARD=/path/to/photos
 //     [--dart-define=SHOTS=/folder/for/screenshots]
 //
+// On Android, the photos are those of the phone itself, and screenshots are
+// saved in its Pictures folder: see .github/scripts/android.sh.
+//
 // The account must own an empty managed library called "Photos", as the first
 // account of a new server does. make_card.sh prepares a card.
 import 'dart:io';
@@ -73,7 +76,15 @@ void main() {
           frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 2);
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('$_shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+      final bytes = png!.buffer.asUint8List();
+      if (Platform.isAndroid) {
+        await platformChannel.invokeMethod<void>('saveImage', {
+          'name': '$name.png',
+          'bytes': bytes,
+        });
+      } else {
+        File('$_shots/$name.png').writeAsBytesSync(bytes);
+      }
     }
 
     Future<void> size(double w, double h) async {
@@ -94,7 +105,9 @@ void main() {
     );
     await shoot('02-empty');
 
-    final files = await listFolder(_card);
+    final files = Platform.isAndroid
+        ? (await listPhonePhotos(null))!
+        : await listFolder(_card);
     final photos = pairFiles(files);
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     navigator.push(
