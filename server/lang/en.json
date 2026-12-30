@@ -1,0 +1,12 @@
+{
+    "feature.editing": "Editing and JPEG export",
+    "feature.faces": "Face analysis",
+    "feature.eyes": "Closed eyes, best photo in a burst",
+    "note.too_slow": "Too slow on this machine",
+    "note.vision_not_installed": "The Vision container is not installed",
+    "note.test_failed": "The test failed: see the logs",
+    "role.owner": "Owner",
+    "role.sorter": "Sorter",
+    "role.viewer": "Viewer",
+    "role.none": "No access"
+}

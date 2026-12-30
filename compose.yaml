@@ -1,0 +1,54 @@
+# Marawder. Copy .env.example to .env, set the password, then: docker compose up -d
+services:
+  server:
+    build: ./server
+    restart: unless-stopped
+    ports: ["${MARAWDER_PORT:-8080}:8080"]
+    environment:
+      APP_URL: ${MARAWDER_URL:-http://localhost:8080}
+      DB_HOST: database
+      DB_DATABASE: marawder
+      DB_USERNAME: marawder
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MARAWDER_TRUSTED_PROXIES: ${MARAWDER_TRUSTED_PROXIES:-}
+      MARAWDER_CHECK_UPDATES: ${MARAWDER_CHECK_UPDATES:-true}
+      MARAWDER_EXTERNAL_ROOTS: ${MARAWDER_EXTERNAL_ROOTS:-}
+      MARAWDER_VISION_URL: ${MARAWDER_VISION_URL:-}
+    volumes:
+      - ${MARAWDER_PHOTOS:-./data}:/data
+      # An existing photo folder, to list in MARAWDER_EXTERNAL_ROOTS as /photos:
+      # - /path/to/photos:/photos:ro
+    networks: [default, internal]
+    depends_on:
+      database: { condition: service_healthy }
+
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marawder
+      POSTGRES_DB: marawder
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    networks: [internal]
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marawder"]
+      interval: 5s
+      retries: 20
+
+  # Optional: docker compose --profile vision up -d, with MARAWDER_VISION_URL=http://vision:8900
+  vision:
+    build: ./vision
+    profiles: [vision]
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 700m
+    networks: [internal]
+
+networks:
+  default:
+  internal:
+    internal: true
+
+volumes:
+  database:
