@@ -15,7 +15,6 @@ import 'package:marawder/ui/prints.dart';
 import 'package:marawder/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-
 const probe = String.fromEnvironment('PROBE');
 
 class _P extends CustomPainter {
@@ -43,6 +42,13 @@ void main() {
       final program = await ui.FragmentProgram.fromAsset('shaders/paper.frag');
       Widget paint(void Function(Canvas, Size) f) =>
           CustomPaint(size: Size.infinite, painter: _P(f));
+      Widget print(Mount? mount) => Center(
+        child: Print(
+          seed: 1,
+          mount: mount,
+          child: const SizedBox(width: 160, height: 90),
+        ),
+      );
       final child = switch (probe) {
         'vellum' => const Vellum(child: SizedBox.expand()),
         'shader' => paint((c, s) {
@@ -88,21 +94,41 @@ void main() {
         'seal' => Center(
           child: SealButton(label: 'Seal', icon: Icons.key, onTap: () {}),
         ),
-        'prints' => Column(
-          children: [
-            for (final m in Mount.values)
-              Print(
-                seed: m.index,
-                mount: m,
-                child: const SizedBox(width: 160, height: 90),
+        'paper' => print(null),
+        'corners' => print(Mount.corners),
+        'tack' => print(Mount.tack),
+        'tape' => print(Mount.tape),
+        'clip' => print(Mount.clip),
+        'washed' => paint((c, s) => wash(c, Offset.zero & s, Mood.plum, 3, 1)),
+        'stars' => paint(
+          (c, s) =>
+              constellation(c, s.center(Offset.zero), 90, math.Random(1), 1),
+        ),
+        'vellum+title' => const Vellum(child: Terrain()),
+        'vellum+seal' => Vellum(
+          child: Center(
+            child: SealButton(label: 'Seal', icon: Icons.key, onTap: () {}),
+          ),
+        ),
+        'unfold+vellum' => const Unfold(
+          child: Vellum(child: SizedBox.expand()),
+        ),
+        'vellum+texts' => Vellum(
+          child: Column(
+            children: [
+              FittedBox(
+                child: Text(
+                  'Marawder',
+                  style: parchmentTheme().textTheme.displayLarge?.copyWith(
+                    fontFamily: headline,
+                    fontSize: 92,
+                  ),
+                ),
               ),
-            Expanded(
-              child: paint((c, s) {
-                wash(c, Offset.zero & s, Mood.plum, 3, 1);
-                constellation(c, s.center(Offset.zero), 90, math.Random(1), 1);
-              }),
-            ),
-          ],
+              Text('Italic', style: parchmentTheme().textTheme.titleLarge),
+              TextButton(onPressed: () {}, child: const Text('Button')),
+            ],
+          ),
         ),
         _ => const SizedBox.expand(),
       };
