@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/i18n.dart';
@@ -13,15 +15,40 @@ Future<void> startImport(BuildContext context) async {
   final navigator = Navigator.of(context);
   final messenger = ScaffoldMessenger.of(context);
   try {
-    final folder = await pickFolder();
-    if (folder == null) return;
+    final from = Platform.isAndroid
+        ? await showModalBottomSheet<_From>(
+            context: context,
+            builder: (_) => const _FromSheet(),
+          )
+        : _From.folder;
+    if (from == null) return;
+    final folder = from == _From.folder ? await pickFolder() : null;
+    if (from == _From.folder && folder == null) return;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(tr('Reading the card')),
+        content: Text(tr('Looking for photos')),
         duration: const Duration(minutes: 5),
       ),
     );
-    final files = await listFolder(folder);
+    final files = folder != null
+        ? await listFolder(folder)
+        : await listPhonePhotos(
+            from == _From.phoneLately
+                ? DateTime.now().subtract(const Duration(days: 30))
+                : null,
+          );
+    if (files == null) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              tr('Allow access to your photos in the settings of Android.'),
+            ),
+          ),
+        );
+      return;
+    }
     final fresh = <SourceFile>[];
     for (final f in files) {
       final key = sourceKey(f);
@@ -34,7 +61,7 @@ Future<void> startImport(BuildContext context) async {
         SnackBar(
           content: Text(
             files.isEmpty
-                ? tr('No photo in this folder.')
+                ? tr('No photo found here.')
                 : tr('Every photo here is already imported.'),
           ),
         ),
@@ -56,6 +83,36 @@ Future<void> startImport(BuildContext context) async {
         SnackBar(content: Text(tr('This folder cannot be read.'))),
       );
   }
+}
+
+enum _From { folder, phoneLately, phoneAll }
+
+class _FromSheet extends StatelessWidget {
+  const _FromSheet();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (from, icon, title) in [
+          (_From.folder, Icons.sd_card_outlined, tr('Memory card or folder')),
+          (_From.phoneLately, Icons.smartphone, tr('This phone, last 30 days')),
+          (
+            _From.phoneAll,
+            Icons.photo_library_outlined,
+            tr('This phone, every photo'),
+          ),
+        ])
+          ListTile(
+            leading: Icon(icon),
+            title: Text(title),
+            minTileHeight: 56,
+            onTap: () => Navigator.pop(context, from),
+          ),
+      ],
+    ),
+  );
 }
 
 class ImportScreen extends StatefulWidget {

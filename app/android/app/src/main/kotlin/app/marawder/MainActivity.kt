@@ -3,6 +3,7 @@ package app.marawder
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,6 +12,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import android.provider.MediaStore
 import android.provider.MediaStore.Images
 import com.google.zxing.client.android.Intents
 import com.google.zxing.integration.android.IntentIntegrator
@@ -23,8 +25,11 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private val pickRequest = 1
     private val scanRequest = 2
+    private val notificationsRequest = 3
+    private val photosRequest = 4
     private var pendingPick: MethodChannel.Result? = null
     private var pendingScan: MethodChannel.Result? = null
+    private var pendingPhotos: MethodChannel.Result? = null
     private var channel: MethodChannel? = null
     private val worker = Executors.newFixedThreadPool(3)
 
@@ -49,9 +54,11 @@ class MainActivity : FlutterActivity() {
                             .createScanIntent()
                     }
                     "list" -> background(result) { list(Uri.parse(call.arguments as String)) }
+                    "allowPhotos" -> allowPhotos(result)
+                    "listPhotos" -> background(result) { listPhotos((call.arguments as Number).toLong()) }
                     // The descriptor is detached: the Dart side closes it.
                     "openFd" -> background(result) {
-                        contentResolver.openFileDescriptor(Uri.parse(call.arguments as String), "r")!!
+                        contentResolver.openFileDescriptor(original(Uri.parse(call.arguments as String)), "r")!!
                             .detachFd()
                     }
                     "saveImage" -> background(result) {
@@ -131,6 +138,77 @@ class MainActivity : FlutterActivity() {
         return files
     }
 
+    private fun granted(permission: String) =
+        checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    /** Android 14 may give access to a few chosen photos: that is fine too. */
+    private fun mayReadPhotos() = granted(Manifest.permission.ACCESS_MEDIA_LOCATION) && when {
+        Build.VERSION.SDK_INT >= 34 -> granted(Manifest.permission.READ_MEDIA_IMAGES) ||
+            granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        Build.VERSION.SDK_INT >= 33 -> granted(Manifest.permission.READ_MEDIA_IMAGES)
+        else -> granted(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+    private fun allowPhotos(result: MethodChannel.Result) {
+        val whole = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES
+        else Manifest.permission.READ_EXTERNAL_STORAGE
+        if (granted(whole) && mayReadPhotos()) {
+            result.success(true)
+            return
+        }
+        // With partial access, asking again lets the user choose more photos.
+        pendingPhotos?.success(false)
+        pendingPhotos = result
+        val wanted = mutableListOf(whole, Manifest.permission.ACCESS_MEDIA_LOCATION)
+        if (Build.VERSION.SDK_INT >= 34) wanted.add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        requestPermissions(wanted.toTypedArray(), photosRequest)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == photosRequest) {
+            pendingPhotos?.success(mayReadPhotos())
+            pendingPhotos = null
+        }
+    }
+
+    /** The bytes as the camera wrote them, place included. */
+    private fun original(uri: Uri): Uri =
+        if (uri.authority == MediaStore.AUTHORITY) MediaStore.setRequireOriginal(uri) else uri
+
+    /** Photos taken with this phone, RAW files included, since a time in milliseconds. */
+    private fun listPhotos(since: Long): List<Map<String, Any>> {
+        val files = mutableListOf<Map<String, Any>>()
+        val columns = arrayOf(
+            Images.Media._ID,
+            Images.Media.DISPLAY_NAME,
+            Images.Media.RELATIVE_PATH,
+            Images.Media.SIZE,
+            Images.Media.DATE_TAKEN,
+            Images.Media.DATE_MODIFIED,
+        )
+        contentResolver.query(
+            Images.Media.EXTERNAL_CONTENT_URI, columns,
+            "${Images.Media.RELATIVE_PATH} like ?", arrayOf("${Environment.DIRECTORY_DCIM}/%"), null,
+        )?.use {
+            while (it.moveToNext()) {
+                val name = it.getString(1) ?: continue
+                val taken = if (it.isNull(4)) it.getLong(5) * 1000 else it.getLong(4)
+                if (taken < since) continue
+                files.add(
+                    mapOf(
+                        "uri" to ContentUris.withAppendedId(Images.Media.EXTERNAL_CONTENT_URI, it.getLong(0)).toString(),
+                        "folder" to (it.getString(2) ?: ""),
+                        "name" to name,
+                        "size" to it.getLong(3),
+                        "modified" to taken,
+                    )
+                )
+            }
+        }
+        return files
+    }
+
     /** Into Pictures/Marawder, where every gallery app finds it. */
     private fun saveImage(name: String, bytes: ByteArray): Any? {
         val values = ContentValues().apply {
@@ -164,7 +242,7 @@ class MainActivity : FlutterActivity() {
         ) {
             // The first import is when the question makes sense. A refusal is fine.
             notificationsAsked = true
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 3)
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), notificationsRequest)
         }
         for (key in listOf("title", "text", "channel")) service.putExtra(key, texts[key] as String)
         startForegroundService(service)

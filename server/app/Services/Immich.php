@@ -27,9 +27,10 @@ class Immich
         }
         try {
             $response = $request->post(rtrim($library->immich_url, '/').'/api/assets', [
-                // Required up to Immich 2, ignored later.
+                // Required up to Immich 2, ignored later. No "filename" here:
+                // Immich would apply it to the XMP file too, and refuse the photo.
                 'deviceAssetId' => $photo->id, 'deviceId' => 'marawder',
-                'fileCreatedAt' => $date, 'fileModifiedAt' => $date, 'filename' => basename($original->path),
+                'fileCreatedAt' => $date, 'fileModifiedAt' => $date,
             ]);
         } catch (ConnectionException) {
             throw new RuntimeException('immich_unreachable');

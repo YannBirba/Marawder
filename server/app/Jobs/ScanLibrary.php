@@ -174,7 +174,10 @@ class ScanLibrary implements ShouldBeUnique, ShouldQueue
         }
     }
 
-    /** One ExifTool process per batch: starting it is the slow part. */
+    /**
+     * One ExifTool process per batch: starting it is the slow part. A file it
+     * cannot open is an error, which must not cost the others their dates.
+     */
     private function metadata(string $root, array $paths): array
     {
         if (! $paths) {
@@ -182,7 +185,7 @@ class ScanLibrary implements ShouldBeUnique, ShouldQueue
         }
         try {
             $json = Tools::run(['exiftool', '-n', '-j', '-fast2', '-DateTimeOriginal', '-CreateDate', '-ModifyDate', '-Make', '-Model', '-ImageWidth', '-ImageHeight', '-ignoreMinorErrors',
-                ...array_map(fn ($p) => "$root/$p", array_values($paths))], 600);
+                ...array_map(fn ($p) => "$root/$p", array_values($paths))], 600, partial: true);
         } catch (\Throwable $e) {
             report($e);
 

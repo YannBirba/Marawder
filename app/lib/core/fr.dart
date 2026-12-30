@@ -30,6 +30,7 @@ const french = <String, String>{
   'The disk of the server is full.': 'Le disque du serveur est plein.',
   'The server answered with an error.': 'Le serveur a répondu par une erreur.',
   'Reading the card': 'Lecture de la carte',
+  'Looking for photos': 'Recherche des photos',
   'No preview available': 'Aucun aperçu disponible',
   '{k} kept, {r} rejected, {u} undecided':
       'gardées : {k}, rejetées : {r}, à trier : {u}',
@@ -80,7 +81,12 @@ const french = <String, String>{
   'Files not sent': 'Fichiers non envoyés',
   'Details': 'Détails',
   'Retry': 'Réessayer',
-  'No photo in this folder.': 'Aucune photo dans ce dossier.',
+  'No photo found here.': 'Aucune photo trouvée ici.',
+  'Memory card or folder': 'Carte mémoire ou dossier',
+  'This phone, last 30 days': 'Ce téléphone, 30 derniers jours',
+  'This phone, every photo': 'Ce téléphone, toutes les photos',
+  'Allow access to your photos in the settings of Android.':
+      'Autorise l’accès à tes photos dans les réglages d’Android.',
   'Every photo here is already imported.':
       'Toutes les photos de ce dossier sont déjà importées.',
   'This folder cannot be read.': 'Ce dossier est illisible.',

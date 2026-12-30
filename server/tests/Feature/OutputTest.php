@@ -49,6 +49,16 @@ class OutputTest extends TestCase
         $this->assertSame([], glob(dirname($xmp).'/.marawder*'));
     }
 
+    public function test_darktable_always_gets_english_color_names(): void
+    {
+        $library = $this->library($user = $this->user(), values: ['xmp_style' => 'darktable', 'label_language' => 'fr']);
+        $photo = $this->received($user, $library);
+        $this->decide($photo, 'keep', 5, 'blue');
+        $this->export($library, 'xmp', $photo)->assertOk();
+        $xmp = "{$this->data}/libraries/{$library->root}/2026/2026-12-29 Wedding/IMG_1.DNG.xmp";
+        $this->assertSame('Blue', json_decode(Tools::run(['exiftool', '-j', $xmp]), true)[0]['Label']);
+    }
+
     public function test_trash_restores_intact_then_deletes_for_good(): void
     {
         $library = $this->library($user = $this->user());
@@ -105,8 +115,13 @@ class OutputTest extends TestCase
         $library = $this->library($user = $this->user(), values: ['immich_url' => 'https://immich.test', 'immich_key' => 'k3y']);
         $photo = $this->received($user, $library);
         Http::fake(['immich.test/*' => Http::response(['id' => 'x', 'status' => 'created'], 201)]);
+        $this->decide($photo, 'keep', 5);
+        $this->export($library, 'xmp', $photo)->assertOk();
         $this->export($library, 'immich', $photo)->assertOk();
-        Http::assertSent(fn ($r) => $r->url() === 'https://immich.test/api/assets' && $r->hasHeader('x-api-key', 'k3y') && $r->hasFile('assetData', filename: 'IMG_1.DNG'));
+        Http::assertSent(fn ($r) => $r->url() === 'https://immich.test/api/assets' && $r->hasHeader('x-api-key', 'k3y') && $r->hasFile('assetData', filename: 'IMG_1.DNG')
+            && $r->hasFile('sidecarData', filename: 'IMG_1.xmp')
+            // Immich 4 checks this name against both files, and refuses the photo.
+            && ! str_contains($r->body(), 'name="filename"'));
         $this->assertStringNotContainsString('k3y', DB::table('libraries')->value('immich_key'));
         $this->getJson('/api/v1/me')->assertDontSee('k3y');
     }
