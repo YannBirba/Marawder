@@ -80,7 +80,8 @@ jobs:
           before=$(count)
           docker compose exec -T server php artisan marawder:backup
           docker compose exec -T database psql -U marawder -c 'delete from decisions'
-          sudo cp data/backups/*.dump /tmp/backup.dump && sudo chmod a+r /tmp/backup.dump
+          # Only the server's user may list this folder.
+          sudo sh -c 'cat data/backups/*.dump' > /tmp/backup.dump
           .github/scripts/restore.sh /tmp/backup.dump
           test "$(count)" = "$before"
           for i in $(seq 30); do curl -fsS $SERVER/health && exit 0; sleep 2; done; exit 1

@@ -81,7 +81,7 @@ On a new machine, install as above but put your saved `data` folder in place fir
 docker compose stop server
 docker compose exec -T database dropdb -U marawder marawder
 docker compose exec -T database createdb -U marawder marawder
-docker compose exec -T database pg_restore -U marawder -d marawder --no-owner < data/backups/FILE.dump
+sudo cat data/backups/FILE.dump | docker compose exec -T database pg_restore -U marawder -d marawder --no-owner
 docker compose start server
 ```
 
