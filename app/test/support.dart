@@ -207,7 +207,8 @@ class Device {
   Future<void> close() async {
     engine.dispose();
     await server.stop();
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    store.close(); // Windows refuses to delete an open file.
     folder.deleteSync(recursive: true);
   }
 }
