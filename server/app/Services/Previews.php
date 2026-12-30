@@ -10,28 +10,71 @@ class Previews
 {
     public const SIZES = ['thumb' => 400, 'screen' => 2048];
 
-    /** Writes both preview sizes from the best JPEG found for this photo. */
+    /**
+     * Writes both preview sizes from the best JPEG found for this photo. No
+     * full-size copy is kept: for a large library it would fill the disk.
+     */
     public function build(Photo $photo): void
     {
-        $source = $this->fullJpeg($photo);
-        foreach (self::SIZES as $size => $edge) {
-            $path = $photo->previewPath($size);
-            File::ensureDirectoryExists(dirname($path));
-            $tmp = $path.'.'.bin2hex(random_bytes(4)).'.tmp';
-            Tools::run(['convert', '-define', "jpeg:size={$edge}x{$edge}", "jpeg:$source", '-auto-orient',
-                '-resize', "{$edge}x{$edge}>", '-strip', '-quality', '85', "jpeg:$tmp"]);
-            rename($tmp, $path);
+        File::ensureDirectoryExists(dirname($photo->previewPath('screen')));
+        $this->withJpeg($photo, fn (string $source) => $this->shrink($source, $photo, 'screen'));
+        $this->shrink($photo->previewPath('screen'), $photo, 'thumb');
+    }
+
+    /** Upright, in sRGB, never enlarged. libvips is much faster at this than ImageMagick. */
+    private function shrink(string $source, Photo $photo, string $size): void
+    {
+        $target = $photo->previewPath($size);
+        $edge = self::SIZES[$size];
+        $tmp = dirname($target).'/tmp-'.bin2hex(random_bytes(6)).'.jpg';
+        try {
+            Tools::run(['vipsthumbnail', $source, '--size', "{$edge}x{$edge}>", '--export-profile', 'srgb', '-o', $tmp.'[Q=85,strip]']);
+            rename($tmp, $target);
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
+    /** Gives a JPEG file to $use, and leaves nothing behind. */
+    private function withJpeg(Photo $photo, callable $use): void
+    {
+        $full = $photo->previewPath('full');
+        if (is_file($full)) {
+            $use($full);
+
+            return;
+        }
+        $file = $photo->original();
+        if (! $file || ! is_file($file->absolutePath())) {
+            throw new RuntimeException('original_missing');
+        }
+        if ($file->role === 'jpeg') {
+            $use($file->absolutePath());
+
+            return;
+        }
+        $tmp = $full.'.'.bin2hex(random_bytes(4)).'.tmp';
+        try {
+            $file->role === 'raw'
+                ? $this->fromRaw($photo, $file->absolutePath(), $tmp)
+                : Tools::run(['convert', "heic:{$file->absolutePath()}[0]", '-auto-orient', '-quality', '92', "jpeg:$tmp"], 120);
+            $use($tmp);
+        } finally {
+            @unlink($tmp);
         }
     }
 
     /**
-     * Path of an upright full-size JPEG, made once and kept: the camera's own
-     * JPEG when there is one, else a development of the RAW file.
+     * Path of an upright full-size JPEG, for zooming: the camera's own JPEG when
+     * there is one, else a development of the RAW file. Made on demand, deleted
+     * after a week without use.
      */
     public function fullJpeg(Photo $photo): string
     {
         $target = $photo->previewPath('full');
         if (is_file($target)) {
+            touch($target);
+
             return $target;
         }
         $file = $photo->original();
@@ -59,8 +102,13 @@ class Previews
 
     private function fromRaw(Photo $photo, string $source, string $tmp): void
     {
-        $orientation = (int) trim(Tools::run(['exiftool', '-n', '-s3', '-IFD0:Orientation', $source]) ?: '1');
+        // Starting ExifTool is slow: ask first which previews exist.
+        $info = json_decode(Tools::run(['exiftool', '-n', '-j', '-IFD0:Orientation', '-JpgFromRaw', '-PreviewImage', '-OtherImage', $source], partial: true), true)[0] ?? [];
+        $orientation = (int) ($info['Orientation'] ?? 1);
         foreach (['JpgFromRaw', 'PreviewImage', 'OtherImage'] as $tag) {
+            if (! isset($info[$tag])) {
+                continue;
+            }
             $jpeg = Tools::run(['exiftool', '-b', "-$tag", $source]);
             if (strlen($jpeg) < 4 || ! str_starts_with($jpeg, "\xFF\xD8")) {
                 continue;

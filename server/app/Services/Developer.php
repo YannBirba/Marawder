@@ -60,7 +60,8 @@ class Developer
         $mean = fn (array $args) => (float) Tools::run(['convert', ...$args, '-resize', '256x256',
             '-colorspace', 'Gray', '-format', '%[fx:mean]', 'info:'], 120);
         $raw = $mean(["tiff:$tif", '-set', 'colorspace', 'RGB']);
-        $camera = $mean(['jpeg:'.$this->previews->fullJpeg($photo), '-colorspace', 'RGB']);
+        $preview = $photo->previewPath('screen');
+        $camera = $mean(['jpeg:'.(is_file($preview) ? $preview : $this->previews->fullJpeg($photo)), '-colorspace', 'RGB']);
 
         return $raw > 0.0001 ? max(0.5, min(8, $camera / $raw)) : 1;
     }

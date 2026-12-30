@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Photo;
 use App\Models\PhotoFile;
+use App\Services\Maintenance;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -23,6 +24,18 @@ class UploadTest extends TestCase
         $this->get("/api/v1/photos/{$photo['id']}/previews/thumb")->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         $this->assertSame([], glob($this->data.'/incoming/*'));
         $this->send($user, $photo, $bytes)->assertOk()->assertJson(['status' => 'already_received']);
+
+        // A picture smaller than the screen size is not enlarged.
+        $this->assertLessThanOrEqual(320, getimagesize($row->previewPath('screen'))[0]);
+
+        // Full-size pictures are made for zooming only, and do not stay.
+        $made = fn () => array_map(basename(...), glob($this->data.'/previews/*/*'));
+        $this->assertEqualsCanonicalizing(["{$row->id}-thumb.jpg", "{$row->id}-screen.jpg"], $made());
+        $this->get("/api/v1/photos/{$photo['id']}/previews/full")->assertOk();
+        $this->assertCount(3, $made());
+        touch($row->previewPath('full'), time() - 8 * 86400);
+        app(Maintenance::class)->tidy();
+        $this->assertCount(2, $made());
     }
 
     public function test_a_damaged_or_cut_file_is_refused_and_can_be_sent_again(): void

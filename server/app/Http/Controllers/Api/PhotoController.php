@@ -21,8 +21,8 @@ class PhotoController
     {
         $photo = Access::photo($request->user(), $photo, 'viewer');
         $path = $photo->previewPath($size);
-        if ($size === 'full' && ! is_file($path)) {
-            abort_if(in_array($photo->state, ['announced', 'not_sent']), 404, 'original_not_received');
+        if ($size === 'full') {
+            abort_if(! is_file($path) && in_array($photo->state, ['announced', 'not_sent']), 404, 'original_not_received');
             try {
                 $previews->fullJpeg($photo);
             } catch (\Throwable $e) {
