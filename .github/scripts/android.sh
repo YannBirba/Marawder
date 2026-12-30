@@ -32,9 +32,11 @@ adb logcat -c
 # Written as it comes: nothing can be read from an emulator that has died.
 adb logcat '*:W' flutter:I > "$1/logcat.txt" &
 status=0
+# Drawn by Skia. Impeller, which real phones use, kills the emulator: its software renderer
+# reads outside of its memory, on a different screen for each version of Android.
 # shellcheck disable=SC2086
-flutter test integration_test/journey_test.dart -d emulator-5554 $flags || status=$?
-flutter test integration_test/demo_test.dart -d emulator-5554 --dart-define=SHOTS=pictures || status=$?
+flutter test --no-enable-impeller integration_test/journey_test.dart -d emulator-5554 $flags || status=$?
+flutter test --no-enable-impeller integration_test/demo_test.dart -d emulator-5554 --dart-define=SHOTS=pictures || status=$?
 # adb waits forever for a device that is gone.
 timeout 60 adb pull /sdcard/Pictures/Marawder "$1" || true
 timeout 10 adb kill-server || true
