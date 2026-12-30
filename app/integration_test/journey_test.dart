@@ -155,7 +155,7 @@ void main() {
     await shoot('09-burst');
     await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
     await shoot('10-compare');
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Retour').last);
     await settle();
     await tester.tap(find.textContaining('Garder seulement'));
     await settle();
@@ -216,7 +216,7 @@ void main() {
     // Same screens on a computer.
     await size(1280, 800);
     await shoot('20-summary-wide');
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Retour').last);
     await shoot('21-grid-wide');
     await tester.tap(find.textContaining(RegExp(r'^(Trier|Revoir)')));
     await shoot('22-sort-wide');
