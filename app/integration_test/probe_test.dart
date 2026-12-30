@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:marawder/core/notifier.dart';
+import 'package:marawder/main.dart';
 import 'package:marawder/ui/app.dart';
 import 'package:marawder/ui/ink.dart';
 import 'package:marawder/ui/pieces.dart';
@@ -14,7 +15,6 @@ import 'package:marawder/ui/prints.dart';
 import 'package:marawder/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'stage.dart';
 
 const probe = String.fromEnvironment('PROBE');
 
