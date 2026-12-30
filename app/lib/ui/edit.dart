@@ -8,6 +8,7 @@ import '../core/i18n.dart';
 import '../core/models.dart';
 import 'app.dart';
 import 'theme.dart';
+import 'touch.dart';
 import 'widgets.dart';
 
 /// Exposure, white balance and crop, shown at once on the preview.
@@ -218,9 +219,15 @@ class _EditScreenState extends State<EditScreen> {
               min: -range,
               max: range,
               semanticFormatterCallback: (v) => v.toStringAsFixed(digits),
-              onChanged: (v) => setState(
-                () => set(double.parse(v.toStringAsFixed(digits + 1))),
-              ),
+              onChanged: (v) {
+                // Twenty notches, and a stronger one in the middle.
+                final before = (value / range * 10).round();
+                final now = (v / range * 10).round();
+                if (now != before) feel(now == 0 ? Feel.armed : Feel.notch);
+                setState(
+                  () => set(double.parse(v.toStringAsFixed(digits + 1))),
+                );
+              },
             ),
           ),
         ),

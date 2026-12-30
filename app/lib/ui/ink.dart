@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'snap.dart';
 import 'theme.dart';
 import 'touch.dart';
 
@@ -632,85 +633,84 @@ class _PressState extends State<Press> {
     if (!_over) _lean = Offset.zero;
   });
 
-  void _tap() {
-    widget.onTap!();
-  }
-
   @override
   Widget build(BuildContext context) {
     final on = widget.onTap != null;
-    final press = Semantics(
-      button: true,
-      enabled: on,
-      selected: widget.selected,
-      label: widget.label,
-      child: FocusableActionDetector(
+    final press = MetaData(
+      metaData: Hand.answers,
+      child: Semantics(
+        button: true,
         enabled: on,
-        mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
-        onShowHoverHighlight: (v) => setState(() {
-          _over = v;
-          if (!v) _lean = Offset.zero;
-        }),
-        onShowFocusHighlight: (v) => setState(() => _focused = v),
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              _tap();
-              return null;
-            },
-          ),
-        },
-        child: MouseRegion(
-          opaque: false,
-          onHover: on && widget.tilt ? (e) => _leanTo(e.localPosition) : null,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: on
-                ? (d) {
-                    feel(Feel.tick);
-                    setState(() {
-                      _down = true;
-                      _touched = d.localPosition;
-                      _drops++;
-                    });
-                    _leanTo(d.localPosition);
-                  }
-                : null,
-            onTapUp: on ? (_) => _release() : null,
-            onTapCancel: on ? _release : null,
-            onTap: on ? _tap : null,
-            child: AnimatedScale(
-              scale: still(context)
-                  ? 1
-                  : _down
-                  ? 1 - widget.depth
-                  : _over
-                  ? 1 + widget.depth * 0.3
-                  : 1,
-              duration: Duration(milliseconds: _down ? 70 : 380),
-              curve: _down ? Curves.easeOut : Curves.elasticOut,
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  border: _focused
-                      ? Border.all(
-                          color: Theme.of(context).colorScheme.secondary,
-                          width: 2,
-                        )
-                      : null,
-                ),
-                child: TweenAnimationBuilder(
-                  tween: Tween(end: _drops.toDouble()),
-                  duration: Duration(milliseconds: still(context) ? 0 : 520),
-                  curve: Curves.easeOutCubic,
-                  child: _leaning(widget.child),
-                  builder: (_, t, child) => CustomPaint(
-                    foregroundPainter: _Bloom(
-                      _touched,
-                      1 - (_drops - t).clamp(0, 1).toDouble(),
-                      Theme.of(context).colorScheme.onSurface,
+        selected: widget.selected,
+        label: widget.label,
+        child: FocusableActionDetector(
+          enabled: on,
+          mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
+          onShowHoverHighlight: (v) => setState(() {
+            _over = v;
+            if (!v) _lean = Offset.zero;
+          }),
+          onShowFocusHighlight: (v) => setState(() => _focused = v),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onTap!();
+                return null;
+              },
+            ),
+          },
+          child: MouseRegion(
+            opaque: false,
+            onHover: on && widget.tilt ? (e) => _leanTo(e.localPosition) : null,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: on
+                  ? (d) {
+                      feel(Feel.tick);
+                      setState(() {
+                        _down = true;
+                        _touched = d.localPosition;
+                        _drops++;
+                      });
+                      _leanTo(d.localPosition);
+                    }
+                  : null,
+              onTapUp: on ? (_) => _release() : null,
+              onTapCancel: on ? _release : null,
+              onTap: widget.onTap,
+              child: AnimatedScale(
+                scale: still(context)
+                    ? 1
+                    : _down
+                    ? 1 - widget.depth
+                    : _over
+                    ? 1 + widget.depth * 0.3
+                    : 1,
+                duration: Duration(milliseconds: _down ? 70 : 380),
+                curve: _down ? Curves.easeOut : Curves.elasticOut,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: _focused
+                        ? Border.all(
+                            color: Theme.of(context).colorScheme.secondary,
+                            width: 2,
+                          )
+                        : null,
+                  ),
+                  child: TweenAnimationBuilder(
+                    tween: Tween(end: _drops.toDouble()),
+                    duration: Duration(milliseconds: still(context) ? 0 : 520),
+                    curve: Curves.easeOutCubic,
+                    child: _leaning(widget.child),
+                    builder: (_, t, child) => CustomPaint(
+                      foregroundPainter: _Bloom(
+                        _touched,
+                        1 - (_drops - t).clamp(0, 1).toDouble(),
+                        Theme.of(context).colorScheme.onSurface,
+                      ),
+                      child: child,
                     ),
-                    child: child,
                   ),
                 ),
               ),

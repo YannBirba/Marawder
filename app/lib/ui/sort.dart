@@ -15,6 +15,7 @@ import 'ink.dart';
 import 'pieces.dart';
 import 'prints.dart';
 import 'summary.dart';
+import 'snap.dart';
 import 'theme.dart';
 import 'touch.dart';
 import 'widgets.dart';
@@ -681,6 +682,12 @@ class _SortScreenState extends State<SortScreen>
             child: Center(
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                physics: Snap(
+                  (page) => [
+                    for (var x = 0.0; x < page.maxScrollExtent; x += 84) x,
+                    page.maxScrollExtent,
+                  ],
+                ),
                 shrinkWrap: true,
                 itemCount: burst.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 4),

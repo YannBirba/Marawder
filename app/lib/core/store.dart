@@ -193,6 +193,16 @@ from photos p''';
     [shoot],
   );
 
+  /// A few photos that tell what a shoot is about: one of each burst, the best
+  /// first, never the cover.
+  List<Photo> samples(String shoot, {String? not, int limit = 4}) => _read(
+    "$_photo where p.shoot_id = ? and p.id <> ? and p.state <> 'trashed' "
+    'and p.verdict <> 2 and (p.local_preview = 1 or p.remote_preview = 1) '
+    'group by coalesce(p.stack_id, p.id) '
+    'order by p.stars desc, p.captured_at limit ?',
+    [shoot, not ?? '', limit],
+  );
+
   List<Photo> trashed(String library) => _read(
     "$_photo where p.library_id = ? and p.state = 'trashed' order by p.name",
     [library],

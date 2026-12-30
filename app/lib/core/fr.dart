@@ -184,6 +184,8 @@ const french = <String, String>{
   'Demo': 'Démo',
   'Birds of the lagoon': 'Oiseaux de la lagune',
   'Northern lights from space': "Aurores vues de l’espace",
+  'Night launch': 'Décollage de nuit',
+  'The osprey nest': 'Le nid des balbuzards',
   'Leave': 'Quitter',
   'Leave the demo?': 'Quitter la démo ?',
   'Slide right to keep, left to reject':

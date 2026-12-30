@@ -9,6 +9,12 @@ enum Feel {
   /// A finger lands on something.
   tick,
 
+  /// A list, a slider or a wheel passes a notch.
+  notch,
+
+  /// A list goes no further.
+  edge,
+
   /// A photo resists, more and more.
   pull,
 

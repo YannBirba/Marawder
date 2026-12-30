@@ -87,7 +87,7 @@ void main() {
     navigator.popUntil((r) => r.isFirst);
     await settle();
     // Back to the top of the map: a small screen may have left it.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 1600));
     await settle();
     await tester.tap(find.byTooltip('Réglages'));
     await shoot('36-demo-settings');
