@@ -36,6 +36,7 @@ flutter:
   shaders:
     - shaders/edit.frag
     - shaders/paper.frag
+    - shaders/wax.frag
   assets:
     - assets/fonts/OFL-imfellenglish.txt
     - assets/fonts/OFL-alegreyasans.txt

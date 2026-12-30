@@ -8,6 +8,7 @@ import '../core/models.dart';
 import 'app.dart';
 import 'import.dart';
 import 'ink.dart';
+import 'life.dart';
 import 'pieces.dart';
 import 'prints.dart';
 import 'settings.dart';
@@ -15,6 +16,7 @@ import 'shoot.dart';
 import 'system_notifier.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'wax.dart';
 
 /// Shoots are the places of a map, joined by a trail. The footprints on it
 /// show how far each one is sorted.
@@ -31,70 +33,78 @@ class HomeScreen extends StatelessWidget {
     final libraries = app.store.libraries();
     final canImport = library != null && library.isManaged && library.canSort;
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column720(
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(24, 14, 10, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: libraries.length < 2
-                            ? Text(
-                                library?.name ?? 'Marawder',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .displayMedium,
-                              )
-                            : _LibraryPicker(libraries, library!),
-                      ),
-                      Press(
-                        tooltip: tr('Settings'),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SettingsScreen(),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Column720(
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 14, 10, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: libraries.length < 2
+                                ? Text(
+                                    library?.name ?? 'Marawder',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .displayMedium,
+                                  )
+                                : _LibraryPicker(libraries, library!),
                           ),
-                        ),
-                        child: const _Compass(),
+                          Press(
+                            tooltip: tr('Settings'),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => const SettingsScreen(),
+                              ),
+                            ),
+                            child: const _Compass(),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              const SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 24),
-                sliver: SliverToBoxAdapter(
-                  child: Column(children: [_DemoNotice(), TransferStatus()]),
-                ),
-              ),
-              if (shoots.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _Empty(canImport: library?.canSort ?? false),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.only(bottom: 104),
-                  sliver: SliverList.builder(
-                    itemCount: shoots.length,
-                    itemBuilder: (context, i) => _Place(
-                      shoots[i],
-                      key: ValueKey(shoots[i].id),
-                      cover: shoots[i].coverId == null
-                          ? null
-                          : app.store.photo(shoots[i].coverId!),
-                      index: i,
-                      last: i == shoots.length - 1,
                     ),
                   ),
-                ),
-            ],
+                  const SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        children: [_DemoNotice(), TransferStatus()],
+                      ),
+                    ),
+                  ),
+                  if (shoots.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _Empty(canImport: library?.canSort ?? false),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.only(bottom: 104),
+                      sliver: SliverList.builder(
+                        itemCount: shoots.length,
+                        itemBuilder: (context, i) => _Place(
+                          shoots[i],
+                          key: ValueKey(shoots[i].id),
+                          cover: shoots[i].coverId == null
+                              ? null
+                              : app.store.photo(shoots[i].coverId!),
+                          index: i,
+                          last: i == shoots.length - 1,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
+          const Dust(),
+        ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: canImport
@@ -102,7 +112,7 @@ class HomeScreen extends StatelessWidget {
               width: 300,
               child: SealButton(
                 onTap: () => startImport(context),
-                icon: Icons.add_photo_alternate_outlined,
+                emblem: Emblem.photos,
                 label: tr('Import photos'),
               ),
             )
@@ -116,13 +126,32 @@ class _Compass extends StatelessWidget {
   const _Compass();
 
   @override
-  Widget build(BuildContext context) => Once(
-    duration: const Duration(milliseconds: 2200),
-    delay: const Duration(milliseconds: 500),
-    curve: Curves.elasticOut,
-    builder: (_, t) => CustomPaint(
-      size: const Size.square(76),
-      painter: _CompassPainter((1 - t) * -1.9 + 0.12),
+  Widget build(BuildContext context) => Swing(
+    loose: 5,
+    limit: 2.4,
+    pivot: Alignment.center,
+    child: Once(
+      duration: const Duration(milliseconds: 2200),
+      delay: const Duration(milliseconds: 500),
+      curve: Curves.elasticOut,
+      builder: (_, t) => RepaintBoundary(
+        child: Forever(
+          every: const Duration(seconds: 9),
+          // Never quite still.
+          builder: (_, idle) => AnimatedBuilder(
+            animation: idle,
+            builder: (_, _) => CustomPaint(
+              size: const Size.square(76),
+              painter: _CompassPainter(
+                (1 - t) * -1.9 +
+                    0.12 +
+                    0.05 * math.sin(idle.value * 2 * math.pi) +
+                    0.03 * math.sin(idle.value * 6 * math.pi),
+              ),
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }
@@ -279,6 +308,25 @@ class _PlaceState extends State<_Place> {
                     ),
                   ),
                 ),
+                if (!done)
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: Forever(
+                        every: Duration(seconds: 9 + index % 3 * 2),
+                        builder: (_, t) => CustomPaint(
+                          painter: _PasserPainter(
+                            t,
+                            index: index,
+                            last: last,
+                            print: width,
+                            from: shoot.total == 0
+                                ? 0
+                                : 1 - shoot.undecided / shoot.total,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 Positioned(
                   top: 22,
                   left: left ? 22 : null,
@@ -298,50 +346,58 @@ class _PlaceState extends State<_Place> {
                           ? CrossAxisAlignment.start
                           : CrossAxisAlignment.end,
                       children: [
-                        Transform.rotate(
-                          angle: left ? -0.028 : 0.024,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Print(
-                                seed: shoot.id.hashCode,
-                                mount: Mount.values[index % 4],
-                                ink: mood?.ink ?? Hue.line,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  height: photo - 14,
-                                  child: cover == null
-                                      ? const ColoredBox(
-                                          color: Color(0x33543620),
-                                          child: Center(
-                                            child: Pacing(width: 90),
+                        Swing(
+                          loose: const [0.18, 1.0, 0.4, 0.8][index % 4],
+                          child: Transform.rotate(
+                            angle: left ? -0.028 : 0.024,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Print(
+                                  seed: shoot.id.hashCode,
+                                  mount: Mount.values[index % 4],
+                                  ink: mood?.ink ?? Hue.line,
+                                  child: SizedBox(
+                                    width: double.infinity,
+                                    height: photo - 14,
+                                    child: cover == null
+                                        ? const ColoredBox(
+                                            color: Color(0x33543620),
+                                            child: Center(
+                                              child: Pacing(width: 90),
+                                            ),
+                                          )
+                                        : Hero(
+                                            tag: cover.id,
+                                            child: PreviewImage(cover),
                                           ),
-                                        )
-                                      : Hero(
-                                          tag: cover.id,
-                                          child: PreviewImage(cover),
-                                        ),
+                                  ),
                                 ),
-                              ),
-                              if (done)
-                                Positioned(
-                                  right: left ? -14 : null,
-                                  left: left ? null : -14,
-                                  bottom: -12,
-                                  child: Once(
-                                    delay: const Duration(milliseconds: 1300),
-                                    duration: const Duration(milliseconds: 460),
-                                    curve: Curves.easeOutBack,
-                                    builder: (_, t) => Opacity(
-                                      opacity: t.clamp(0, 1),
-                                      child: Transform.scale(
-                                        scale: 2 - t,
-                                        child: const Seal(size: 58),
+                                if (done)
+                                  Positioned(
+                                    right: left ? -14 : null,
+                                    left: left ? null : -14,
+                                    bottom: -12,
+                                    child: Once(
+                                      delay: const Duration(milliseconds: 1300),
+                                      duration: const Duration(
+                                        milliseconds: 460,
+                                      ),
+                                      curve: Curves.easeOutBack,
+                                      builder: (_, t) => Opacity(
+                                        opacity: t.clamp(0, 1),
+                                        child: Transform.scale(
+                                          scale: 2 - t,
+                                          child: Seal(
+                                            size: 68,
+                                            seed: index * 7.0,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -376,6 +432,105 @@ class _PlaceState extends State<_Place> {
   }
 }
 
+Path _trail(Size size, double print, int index, {required bool last}) {
+  // Drawn for a print on the left, mirrored for the others.
+  double x(double v) => index.isEven ? v : size.width - v;
+  final h = size.height, free = size.width - print - 22;
+  final side = print + 22 + free * 0.34;
+  final first = index == 0;
+  final path = Path();
+  if (first) {
+    path
+      ..moveTo(x(side + free * 0.18), 6)
+      ..quadraticBezierTo(x(side - free * 0.2), h * 0.1, x(side), h * 0.24);
+  } else {
+    path
+      ..moveTo(x(size.width * 0.5), 0)
+      ..cubicTo(
+        x(size.width * 0.66),
+        -4,
+        x(side + free * 0.05),
+        h * 0.08,
+        x(side),
+        h * 0.24,
+      );
+  }
+  if (last) {
+    path.cubicTo(
+      x(side - free * 0.14),
+      h * 0.34,
+      x(side + free * 0.3),
+      h * 0.4,
+      x(side + free * 0.04),
+      h * 0.52,
+    );
+  } else {
+    path
+      ..cubicTo(
+        x(side - free * 0.14),
+        h * 0.4,
+        x(side + free * 0.3),
+        h * 0.48,
+        x(side + free * 0.16),
+        h * 0.62,
+      )
+      ..cubicTo(
+        x(side - free * 0.06),
+        h * 0.83,
+        x(size.width * 0.74),
+        h + 6,
+        x(size.width * 0.5),
+        h,
+      );
+  }
+  return path;
+}
+
+/// Now and then, someone walks on along the trail that is left to do.
+class _PasserPainter extends CustomPainter {
+  _PasserPainter(
+    this.t, {
+    required this.index,
+    required this.last,
+    required this.print,
+    required this.from,
+  }) : super(repaint: t);
+
+  final Animation<double> t;
+  final int index;
+  final bool last;
+  final double print, from;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Each place waits for the walker to leave the one before.
+    final at = (t.value * 1.6 - 0.35) * 1.35;
+    if (at <= 0 || t.value == 0) return;
+    final m = _trail(size, print, index, last: last).computeMetrics().first;
+    const stride = 17.0;
+    var left = false;
+    for (var d = m.length * from + stride / 2; d < m.length; d += stride) {
+      left = !left;
+      final behind = at - (d / m.length - from) / math.max(1 - from, 0.05);
+      // Fresh prints are dark, then the paper drinks them.
+      if (behind < 0 || behind > 0.38) continue;
+      final p = m.getTangentForOffset(d)!;
+      final a = math.atan2(p.vector.dy, p.vector.dx);
+      footprint(
+        canvas,
+        p.position + Offset(-math.sin(a), math.cos(a)) * (left ? -4.6 : 4.6),
+        a + math.pi / 2,
+        left,
+        0.62 * math.min(1, behind / 0.03) * (1 - behind / 0.38),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PasserPainter old) =>
+      old.from != from || old.index != index || old.last != last;
+}
+
 /// The trail beside a place, down to the next one, and the land around it.
 class _TrailPainter extends CustomPainter {
   const _TrailPainter({
@@ -394,56 +549,10 @@ class _TrailPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Drawn for a print on the left, mirrored for the others.
     double x(double v) => index.isEven ? v : size.width - v;
     final h = size.height, free = size.width - print - 22;
     final side = print + 22 + free * 0.34;
-    final first = index == 0;
-    final path = Path();
-    if (first) {
-      path
-        ..moveTo(x(side + free * 0.18), 6)
-        ..quadraticBezierTo(x(side - free * 0.2), h * 0.1, x(side), h * 0.24);
-    } else {
-      path
-        ..moveTo(x(size.width * 0.5), 0)
-        ..cubicTo(
-          x(size.width * 0.66),
-          -4,
-          x(side + free * 0.05),
-          h * 0.08,
-          x(side),
-          h * 0.24,
-        );
-    }
-    if (last) {
-      path.cubicTo(
-        x(side - free * 0.14),
-        h * 0.34,
-        x(side + free * 0.3),
-        h * 0.4,
-        x(side + free * 0.04),
-        h * 0.52,
-      );
-    } else {
-      path
-        ..cubicTo(
-          x(side - free * 0.14),
-          h * 0.4,
-          x(side + free * 0.3),
-          h * 0.48,
-          x(side + free * 0.16),
-          h * 0.62,
-        )
-        ..cubicTo(
-          x(side - free * 0.06),
-          h * 0.83,
-          x(size.width * 0.74),
-          h + 6,
-          x(size.width * 0.5),
-          h,
-        );
-    }
+    final path = _trail(size, print, index, last: last);
     if (mood case final mood?) {
       wash(
         canvas,

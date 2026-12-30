@@ -31,6 +31,7 @@ class MainActivity : FlutterActivity() {
     private var pendingScan: MethodChannel.Result? = null
     private var pendingPhotos: MethodChannel.Result? = null
     private var channel: MethodChannel? = null
+    private val touch by lazy { Touch(this) }
     private val worker = Executors.newFixedThreadPool(3)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -72,6 +73,10 @@ class MainActivity : FlutterActivity() {
                         result.error("refused", e.toString(), null)
                     }
                     "initialLink" -> result.success(pairingLink(intent))
+                    "feel" -> {
+                        touch.play(call.argument<String>("what")!!, call.argument<Double>("force")!!.toFloat())
+                        result.success(null)
+                    }
                     "device" -> result.success("${Build.MANUFACTURER} ${Build.MODEL}")
                     else -> result.notImplemented()
                 }

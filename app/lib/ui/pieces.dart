@@ -2,76 +2,138 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ink.dart';
 import 'theme.dart';
+import 'touch.dart';
+import 'wax.dart';
 
-/// The one thing to do on a screen: a strip of ink closed by a wax seal.
-class SealButton extends StatelessWidget {
+/// The one thing to do on a screen: a wax seal, and the strip of ink that runs
+/// out of it.
+class SealButton extends StatefulWidget {
   const SealButton({
     super.key,
     required this.label,
-    required this.icon,
+    required this.emblem,
     required this.onTap,
     this.color = Hue.oxblood,
   });
 
   final String label;
-  final IconData icon;
+  final Emblem emblem;
   final VoidCallback? onTap;
   final Color color;
 
   @override
+  State<SealButton> createState() => _SealButtonState();
+}
+
+class _SealButtonState extends State<SealButton> {
+  bool _down = false;
+
+  void _press(bool down) {
+    if (widget.onTap != null) setState(() => _down = down);
+  }
+
+  @override
   Widget build(BuildContext context) => AnimatedOpacity(
     duration: const Duration(milliseconds: 200),
-    opacity: onTap == null ? 0.5 : 1,
-    child: Press(
-      onTap: onTap,
-      child: SizedBox(
-        height: 68,
-        child: Stack(
-          alignment: Alignment.centerLeft,
-          children: [
-            const Positioned.fill(
-              left: 26,
-              top: 6,
-              bottom: 6,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(9)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x59301A08),
-                      blurRadius: 10,
-                      offset: Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(color: Hue.ink, shape: HandCut()),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 78, right: 22),
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      fontFamily: headline,
-                      fontSize: 23,
-                      color: Hue.sheet,
+    opacity: widget.onTap == null ? 0.5 : 1,
+    child: Listener(
+      onPointerDown: (_) => _press(true),
+      onPointerUp: (_) => _press(false),
+      onPointerCancel: (_) => _press(false),
+      child: Press(
+        onTap: widget.onTap == null
+            ? null
+            : () {
+                feel(Feel.stamp);
+                widget.onTap!();
+              },
+        child: SizedBox(
+          height: 74,
+          child: Once(
+            delay: const Duration(milliseconds: 260),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.linear,
+            builder: (context, t) {
+              final drop = Curves.easeOutBack.transform((t / 0.4).clamp(0, 1));
+              final run = Curves.easeOutCubic.transform(
+                ((t - 0.3) / 0.7).clamp(0, 1),
+              );
+              return Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  Positioned.fill(
+                    left: 30,
+                    top: 9,
+                    bottom: 9,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: math.max(run, 0.02),
+                        heightFactor: 1,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.all(Radius.circular(9)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x59301A08),
+                                blurRadius: 10,
+                                offset: Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: Hue.ink,
+                              shape: HandCut(),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ),
-            Seal(size: 68, color: color, icon: icon),
-          ],
+                  Padding(
+                    padding: const EdgeInsets.only(left: 84, right: 22),
+                    child: Center(
+                      child: Opacity(
+                        opacity: ((run - 0.35) / 0.65).clamp(0, 1),
+                        child: Transform.translate(
+                          offset: Offset(-18 * (1 - run), 0),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.label,
+                              style: const TextStyle(
+                                fontFamily: headline,
+                                fontSize: 23,
+                                color: Hue.sheet,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Opacity(
+                    opacity: (t / 0.2).clamp(0, 1),
+                    child: Transform.scale(
+                      scale: 1.7 - 0.7 * drop,
+                      child: LiveSeal(
+                        size: 74,
+                        color: widget.color,
+                        emblem: widget.emblem,
+                        seed: 8,
+                        down: _down,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     ),
@@ -255,6 +317,7 @@ class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
     if (still(context)) {
       _play.value = 1;
     } else {
+      feel(Feel.unfold);
       unawaited(_play.forward());
     }
   }
@@ -422,8 +485,3 @@ class Reveal extends StatelessWidget {
     ),
   );
 }
-
-/// Firm for a kept photo, light for a rejected one.
-void thud({required bool kept}) => unawaited(
-  kept ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact(),
-);

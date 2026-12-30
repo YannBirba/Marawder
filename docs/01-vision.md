@@ -81,7 +81,8 @@ A magical world: parchment, ink, and animations inspired by an old map that draw
 - **Home is a map.** Shoots are places joined by a trail; footprints show how far each one is sorted, and a wax seal closes the finished ones.
 - **Every shoot has its own palette.** Two inks and a landscape (sea, stars, mountains, dunes, forest) are picked from the colors of its cover photo. Prints are held by paper corners, a brass tack, tape or a paper clip.
 - **Thumbnails are real prints.** Torn paper edge, lifted corners, light that follows the finger. Relief carries the decision: kept photos rise, rejected ones sink and fade to brown, a ribbon ties a burst together.
-- **Judging is physical.** Keeping presses a wax seal on the photo, rejecting strikes it out in ink, and a photo that is not thrown far enough springs back.
+- **Judging is physical.** A drop of wax grows as the photo is dragged and takes the stamp when it has gone far enough; rejecting strikes the photo out in ink and turns it brown. A photo that is not thrown far enough springs back.
+- **The hand feels it too.** Each gesture has its own vibration: the photo resists, the wax gives way, the pen strikes twice, a tap for each star. A setting turns them off.
 - **One main action per screen,** always the one with the wax seal. The rest waits behind "details" or a menu.
 
 - **Photos come first.** On the sorting screen, the area around the photo is plain dark ink, because a colored background distorts how exposure and tones are judged. Parchment is used for bars, home, import and summary screens.

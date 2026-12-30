@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/i18n.dart';
@@ -72,6 +74,12 @@ class SettingsScreen extends StatelessWidget {
               toggle('notify_export', tr('Export ready')),
             ],
             heading(tr('This device')),
+            if (Platform.isAndroid)
+              toggle(
+                'vibrations',
+                tr('Vibrations'),
+                tr('Feel the wax give way and the photos resist.'),
+              ),
             ListTile(
               title: Text(tr('Language')),
               trailing: DropdownButton<String>(

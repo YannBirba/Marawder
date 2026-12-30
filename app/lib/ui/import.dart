@@ -12,6 +12,7 @@ import 'pieces.dart';
 import 'shoot.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'wax.dart';
 
 Future<void> startImport(BuildContext context) async {
   final app = App.read(context);
@@ -275,7 +276,7 @@ class _ImportScreenState extends State<ImportScreen> {
             asBar: true,
             child: SealButton(
               onTap: photos == 0 ? null : _import,
-              icon: Icons.style_outlined,
+              emblem: Emblem.prints,
               label: tr('Import {n} photos', {'n': photos}),
             ),
           ),
@@ -311,7 +312,7 @@ class _ImportScreenState extends State<ImportScreen> {
                   scale: s.selected ? 1 : 0,
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeOutBack,
-                  child: const Seal(size: 46),
+                  child: Seal(size: 50, seed: i * 5.0),
                 ),
               ],
             ),

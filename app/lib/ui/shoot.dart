@@ -13,6 +13,7 @@ import 'sort.dart';
 import 'summary.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'wax.dart';
 
 enum _Filter { all, undecided, kept, rejected, suggested }
 
@@ -267,7 +268,7 @@ class _ShootScreenState extends State<ShootScreen> {
                   Expanded(
                     child: SealButton(
                       onTap: _summary,
-                      icon: Icons.check,
+                      emblem: Emblem.check,
                       color: Hue.moss,
                       label: tr('Summary'),
                     ),
@@ -279,7 +280,7 @@ class _ShootScreenState extends State<ShootScreen> {
                         onTap: all.isEmpty
                             ? null
                             : () => _open(all, from: InkRoute.of(context)),
-                        icon: Icons.style_outlined,
+                        emblem: Emblem.prints,
                         label: tr('Sort {n} photos', {'n': shoot.undecided}),
                       ),
                     ),
@@ -512,7 +513,7 @@ class _Tile extends StatelessWidget {
                   scale: kept ? 1 : 0,
                   duration: quick,
                   curve: Curves.easeOutBack,
-                  child: const Seal(size: 34),
+                  child: Seal(size: 42, seed: photo.id.hashCode % 90),
                 ),
               ),
               Positioned(
@@ -523,7 +524,11 @@ class _Tile extends StatelessWidget {
                   children: [
                     if (d.stars > 0) _Badge(text: '${d.stars} ★'),
                     if (d.color != PhotoColor.none)
-                      Seal(size: 19, color: starColors[d.color]!, icon: null),
+                      Seal(
+                        size: 19,
+                        color: starColors[d.color]!,
+                        emblem: Emblem.none,
+                      ),
                     if (suggestions && photo.reasons.isNotEmpty && !rejected)
                       const _Badge(icon: Icons.visibility_outlined),
                   ],

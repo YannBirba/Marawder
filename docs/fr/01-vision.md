@@ -81,7 +81,8 @@ Un univers magique : parchemin, encre et animations inspirées d'une vieille car
 - **L'accueil est une carte.** Les séances sont des lieux reliés par un sentier ; les empreintes montrent où en est le tri, et un sceau de cire ferme les séances terminées.
 - **Chaque séance a sa palette.** Deux encres et un paysage (mer, étoiles, montagnes, dunes, forêt) sont choisis d'après les couleurs de sa photo de couverture. Les tirages tiennent par des coins en papier, une punaise en laiton, de l'adhésif ou un trombone.
 - **Les miniatures sont de vrais tirages.** Bord de papier déchiré, coins relevés, lumière qui suit le doigt. Le relief dit la décision : les photos gardées se soulèvent, les rejetées s'enfoncent et brunissent, un ruban relie une rafale.
-- **Juger est un geste physique.** Garder presse un sceau de cire sur la photo, rejeter la raye à l'encre, et une photo lancée trop court revient comme un ressort.
+- **Juger est un geste physique.** Une goutte de cire grossit pendant qu'on tire la photo et reçoit le sceau quand elle est allée assez loin ; rejeter raye la photo à l'encre et la fait brunir. Une photo lancée trop court revient comme un ressort.
+- **La main le sent aussi.** Chaque geste a sa vibration : la photo résiste, la cire cède, la plume raye deux fois, une petite tape par étoile. Un réglage les coupe.
 - **Une action principale par écran,** toujours celle au sceau de cire. Le reste attend derrière « détails » ou un menu.
 
 - **Les photos d'abord.** Sur l'écran de tri, le tour de la photo est d'une encre sombre et unie, car un fond coloré fausse le jugement de l'exposition et des teintes. Le parchemin habille les barres, l'accueil, l'import et le bilan.

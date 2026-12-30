@@ -13,10 +13,13 @@ import 'compare.dart';
 import 'edit.dart';
 import 'ink.dart';
 import 'pieces.dart';
+import 'prints.dart';
 import 'summary.dart';
 import 'theme.dart';
+import 'touch.dart';
 import 'widgets.dart';
 import 'zoom.dart';
+import 'wax.dart';
 
 String verdictName(Verdict v) => tr(switch (v) {
   Verdict.keep => 'Kept',
@@ -217,7 +220,14 @@ class _SortScreenState extends State<SortScreen>
       if (at >= 0) _refresh(at);
     }
     if (before.isNotEmpty) _undo.add((_index, before));
-    verdict == Verdict.undecided ? tick() : thud(kept: verdict == Verdict.keep);
+    switch (verdict) {
+      case Verdict.keep:
+        feel(Feel.stamp);
+      case Verdict.reject:
+        feel(Feel.strike);
+      case Verdict.undecided:
+        break;
+    }
     next == null ? setState(() {}) : _go(next, verdict: verdict);
   }
 
@@ -237,6 +247,7 @@ class _SortScreenState extends State<SortScreen>
     final photo = _photo;
     if (photo == null) return;
     // A second tap on the same star removes them all.
+    if (photo.decision.stars != n && n > 0) feel(Feel.stars, n.toDouble());
     _decide({
       photo: photo.decision.withStars(photo.decision.stars == n ? 0 : n),
     });
@@ -245,6 +256,7 @@ class _SortScreenState extends State<SortScreen>
   void _color(PhotoColor c) {
     final photo = _photo;
     if (photo == null) return;
+    feel(Feel.armed);
     _decide({
       photo: photo.decision.withColor(
         photo.decision.color == c ? PhotoColor.none : c,
@@ -262,7 +274,7 @@ class _SortScreenState extends State<SortScreen>
       final at = widget.ids.indexOf(id);
       if (at >= 0) _refresh(at);
     }
-    tick();
+    feel(Feel.undo);
     if (index == _index) return setState(() {});
     // The verdict is gone already: say where the card comes from.
     final was = changes.length == 1 ? wasVerdict : null;
@@ -514,7 +526,7 @@ class _SortScreenState extends State<SortScreen>
           behavior: HitTestBehavior.opaque,
           onDoubleTap: _toggleZoom,
           onPanDown: (_) => _back.stop(),
-          onPanUpdate: (d) => _drag.value += d.delta,
+          onPanUpdate: (d) => _pull(d.delta, width),
           onPanCancel: _letGo,
           onPanEnd: (d) => _release(d, width, height),
           child: Stack(
@@ -547,21 +559,24 @@ class _SortScreenState extends State<SortScreen>
                   end: 1.0,
                 ),
                 duration: Duration(
-                  milliseconds: _enterFrom == Offset.zero ? 260 : 380,
+                  milliseconds: _enterFrom == Offset.zero ? 380 : 420,
                 ),
-                curve: Curves.easeOutCubic,
+                curve: Curves.easeOutBack,
                 child: ValueListenableBuilder(
                   valueListenable: _drag,
                   child: Hero(tag: photo.id, child: _Card(photo)),
                   builder: (_, drag, card) {
-                    final sideways = drag.dx.abs() >= drag.dy.abs();
-                    final force = sideways
-                        ? (drag.dx / (width * 0.22)).clamp(-1.0, 1.0)
-                        : 0.0;
+                    final force = _force(drag, width);
                     return Transform.translate(
                       offset: drag,
-                      child: Transform.rotate(
-                        angle: drag.dx / width * 0.16,
+                      child: Transform(
+                        // Held by the finger: it turns, and leans back.
+                        alignment: Alignment.center,
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.0009)
+                          ..rotateY((-drag.dx / width * 0.7).clamp(-0.32, 0.32))
+                          ..rotateX((drag.dy / height * 0.5).clamp(-0.2, 0.2))
+                          ..rotateZ(drag.dx / width * 0.16),
                         child: _Marked(
                           photo,
                           force: force,
@@ -580,9 +595,11 @@ class _SortScreenState extends State<SortScreen>
                     _enterFrom.dy * height * (1 - t),
                   ),
                   child: Transform.scale(
-                    scale: _enterFrom == Offset.zero ? 0.95 + 0.05 * t : 1,
+                    scale: _enterFrom == Offset.zero ? 0.92 + 0.08 * t : 1,
                     child: Opacity(
-                      opacity: _enterFrom == Offset.zero ? 0.6 + 0.4 * t : 1,
+                      opacity: _enterFrom == Offset.zero
+                          ? (0.6 + 0.4 * t).clamp(0, 1)
+                          : 1,
                       child: child,
                     ),
                   ),
@@ -606,6 +623,28 @@ class _SortScreenState extends State<SortScreen>
     );
   }
 
+  /// How far the photo is from being judged: -1 rejects it, 1 keeps it.
+  static double _force(Offset drag, double width) =>
+      drag.dx.abs() >= drag.dy.abs()
+      ? (drag.dx / (width * _far)).clamp(-1.0, 1.0)
+      : 0;
+
+  static const _far = 0.22;
+
+  /// The photo resists more and more, then gives way.
+  void _pull(Offset by, double width) {
+    final before = _force(_drag.value, width).abs();
+    _drag.value += by;
+    final now = _force(_drag.value, width).abs();
+    if (before < 1 && now >= 1) {
+      feel(Feel.armed);
+    } else if (before >= 1 && now < 1) {
+      feel(Feel.eased);
+    } else if ((before * 5).floor() != (now * 5).floor()) {
+      feel(Feel.pull, now);
+    }
+  }
+
   void _release(DragEndDetails d, double width, double height) {
     final drag = _drag.value, speed = d.velocity.pixelsPerSecond;
     final sideways = drag.dx.abs() >= drag.dy.abs();
@@ -613,7 +652,7 @@ class _SortScreenState extends State<SortScreen>
     bool passed(double distance, double limit, double velocity) =>
         distance.abs() > limit ||
         (distance.abs() > 24 && velocity * distance.sign > 700);
-    if (sideways && passed(drag.dx, width * 0.22, speed.dx)) {
+    if (sideways && passed(drag.dx, width * _far, speed.dx)) {
       _verdict(drag.dx > 0 ? Verdict.keep : Verdict.reject);
     } else if (!sideways && passed(drag.dy, height * 0.14, speed.dy)) {
       _go(_index + (drag.dy < 0 ? 1 : -1));
@@ -731,7 +770,11 @@ class _SortScreenState extends State<SortScreen>
                     onTap: () => _stars(n),
                     child: SizedBox.square(
                       dimension: 48,
-                      child: _Star(n <= d.stars, order: n),
+                      child: Sparks(
+                        on: n <= d.stars,
+                        color: Hue.gold,
+                        child: _Star(n <= d.stars, order: n),
+                      ),
                     ),
                   ),
                 const SizedBox(width: 14),
@@ -745,13 +788,19 @@ class _SortScreenState extends State<SortScreen>
                       dimension: 46,
                       child: Center(
                         child: AnimatedScale(
-                          scale: d.color == c ? 1.45 : 1,
+                          scale: d.color == c ? 1.4 : 1,
                           duration: const Duration(milliseconds: 420),
                           curve: Curves.elasticOut,
-                          child: Seal(
-                            size: 25,
+                          child: Sparks(
+                            on: d.color == c,
                             color: starColors[c]!,
-                            icon: d.color == c ? Icons.check : null,
+                            reach: 17,
+                            child: Seal(
+                              size: 28,
+                              color: starColors[c]!,
+                              emblem: d.color == c ? Emblem.check : Emblem.none,
+                              seed: c.index * 3,
+                            ),
                           ),
                         ),
                       ),
@@ -795,6 +844,8 @@ class _SortScreenState extends State<SortScreen>
               label: tr('Reject'),
               color: Hue.reject,
               onTap: () => _verdict(Verdict.reject),
+              pulled: -1,
+              drag: _drag,
               child: const DecoratedBox(
                 decoration: BoxDecoration(
                   color: Hue.nightRaised,
@@ -828,7 +879,11 @@ class _SortScreenState extends State<SortScreen>
                           size: 22,
                         ),
                       if (d.color != PhotoColor.none)
-                        Seal(size: 18, color: starColors[d.color]!, icon: null),
+                        Seal(
+                          size: 20,
+                          color: starColors[d.color]!,
+                          emblem: Emblem.none,
+                        ),
                       AnimatedRotation(
                         turns: _details ? 0.5 : 0,
                         duration: const Duration(milliseconds: 300),
@@ -847,7 +902,9 @@ class _SortScreenState extends State<SortScreen>
               label: tr('Keep'),
               color: Hue.keep,
               onTap: () => _verdict(Verdict.keep),
-              child: const Seal(size: 68),
+              pulled: 1,
+              drag: _drag,
+              child: const LiveSeal(size: 76),
             ),
           ],
         ),
@@ -862,12 +919,19 @@ class _Judge extends StatelessWidget {
     required this.color,
     required this.onTap,
     required this.child,
+    required this.drag,
+    required this.pulled,
   });
 
   final String label;
   final Color color;
   final VoidCallback onTap;
   final Widget child;
+
+  /// Grows while the photo is dragged to its side, 1 or -1, and shrinks when
+  /// it goes to the other.
+  final ValueNotifier<Offset> drag;
+  final int pulled;
 
   @override
   Widget build(BuildContext context) => Press(
@@ -876,7 +940,25 @@ class _Judge extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox.square(dimension: 68, child: child),
+        ValueListenableBuilder(
+          valueListenable: drag,
+          child: SizedBox.square(dimension: 72, child: child),
+          builder: (context, drag, child) {
+            final force =
+                _SortScreenState._force(
+                  drag,
+                  MediaQuery.sizeOf(context).width,
+                ) *
+                pulled;
+            return Transform.scale(
+              scale: 1 + (force > 0 ? 0.2 : 0.16) * force,
+              child: Opacity(
+                opacity: 1 + 0.55 * math.min(force, 0),
+                child: child,
+              ),
+            );
+          },
+        ),
         SizedBox(
           width: 84,
           child: Text(
@@ -947,9 +1029,13 @@ class _Marked extends StatelessWidget {
     required this.force,
     required this.verdict,
     required this.child,
+    this.stamped = false,
   });
 
   final Photo photo;
+
+  /// The seal was pressed before this photo was let go.
+  final bool stamped;
 
   /// From -1, struck out, to 1, sealed.
   final double force;
@@ -962,7 +1048,11 @@ class _Marked extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      child,
+      // A rejected photo goes brown.
+      ColorFiltered(
+        colorFilter: developed(1 + math.min(force, 0) * 0.85),
+        child: child,
+      ),
       if (force != 0 || verdict != Verdict.undecided)
         Center(
           child: AspectRatio(
@@ -971,16 +1061,14 @@ class _Marked extends StatelessWidget {
               children: [
                 if (force > 0)
                   Align(
-                    alignment: const Alignment(0.86, 0.84),
-                    child: Opacity(
-                      opacity: (force * 1.6).clamp(0, 1),
-                      child: Transform.scale(
-                        scale: 1.9 - 0.9 * Curves.easeIn.transform(force),
-                        child: Transform.rotate(
-                          angle: 0.5 - force * 0.6,
-                          child: const Seal(size: 104),
-                        ),
-                      ),
+                    // Below the subject, and away from the side that leaves
+                    // the screen first.
+                    alignment: const Alignment(0, 0.86),
+                    child: Stamping(
+                      force,
+                      stamped: stamped,
+                      size: 128,
+                      seed: photo.id.hashCode % 90,
                     ),
                   ),
                 if (force < 0) ...[
@@ -999,7 +1087,7 @@ class _Marked extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: verdict == Verdict.keep
-                          ? const Seal(size: 48)
+                          ? Seal(size: 56, seed: photo.id.hashCode % 90)
                           : const Cross(size: 34, color: Hue.reject),
                     ),
                   ),
@@ -1017,16 +1105,33 @@ class _StrikePainter extends CustomPainter {
   final double part;
 
   @override
-  void paint(Canvas canvas, Size size) => cross(
-    canvas,
-    Rect.fromCenter(
+  void paint(Canvas canvas, Size size) {
+    final area = Rect.fromCenter(
       center: size.center(Offset.zero),
       width: math.min(size.width * 0.6, size.height * 0.9),
       height: size.shortestSide * 0.6,
-    ),
-    part,
-    nib(size.shortestSide * 0.045, color: Hue.oxblood),
-  );
+    );
+    final wide = size.shortestSide * 0.055;
+    cross(canvas, area, part, nib(wide, color: Hue.oxblood));
+    // The pen spits where each stroke ends.
+    for (final (end, from) in [
+      (area.bottomRight, 0.42),
+      (area.bottomLeft, 0.92),
+    ]) {
+      final t = ((part - from) / 0.08).clamp(0.0, 1.0);
+      if (t == 0) continue;
+      final r = math.Random(from.hashCode);
+      for (var i = 0; i < 9; i++) {
+        final far = wide * (0.6 + 2.6 * r.nextDouble()) * t;
+        final a = (end - area.center).direction + (r.nextDouble() - 0.5) * 1.7;
+        canvas.drawCircle(
+          end + Offset(math.cos(a), math.sin(a)) * far,
+          wide * (0.06 + 0.18 * r.nextDouble()),
+          Paint()..color = Hue.oxblood,
+        );
+      }
+    }
+  }
 
   @override
   bool shouldRepaint(_StrikePainter old) => old.part != part;
@@ -1050,8 +1155,8 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: Duration(
       milliseconds: _thrown || widget.gone.verdict == Verdict.undecided
-          ? 300
-          : 460,
+          ? 360
+          : 640,
     ),
   )..forward().whenComplete(widget.onEnd);
 
@@ -1064,13 +1169,13 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final gone = widget.gone, area = widget.area;
-    final press = _thrown || gone.verdict == Verdict.undecided ? 0.0 : 0.42;
+    final press = _thrown || gone.verdict == Verdict.undecided ? 0.0 : 0.6;
     return AnimatedBuilder(
       animation: _time,
       child: _Card(gone.photo),
       builder: (_, card) {
         final t = _time.value;
-        final mark = press == 0 ? 1.0 : (t / press).clamp(0.0, 1.0);
+        final mark = press == 0 ? 1.0 : (t / press * 2.2).clamp(0.0, 1.0);
         final away = ((t - press) / (1 - press)).clamp(0.0, 1.0);
         final go = _thrown
             ? Curves.easeOut.transform(away)
@@ -1094,6 +1199,7 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
                   Verdict.undecided => 0,
                 },
                 verdict: Verdict.undecided,
+                stamped: gone.from.dx >= area.width * _SortScreenState._far,
                 child: card!,
               ),
             ),

@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
+import 'touch.dart';
 
 /// The materials of the app: vellum, ink, footprints and wax.
 
@@ -446,8 +446,10 @@ class Once extends StatefulWidget {
     this.duration = const Duration(milliseconds: 700),
     this.delay = Duration.zero,
     this.curve = Curves.easeOutCubic,
+    this.onEnd,
   });
 
+  final VoidCallback? onEnd;
   final Widget Function(BuildContext context, double t) builder;
   final Duration duration, delay;
   final Curve curve;
@@ -472,7 +474,15 @@ class _OnceState extends State<Once> with SingleTickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_play.isAnimating || _play.isCompleted) return;
-    still(context) ? _play.value = 1 : _play.forward();
+    if (still(context)) {
+      _play.value = 1;
+    } else {
+      unawaited(
+        _play.forward().then((_) {
+          if (mounted) widget.onEnd?.call();
+        }),
+      );
+    }
   }
 
   @override
@@ -550,102 +560,6 @@ class _PacingPainter extends CustomPainter {
   bool shouldRepaint(_PacingPainter old) => old.color != color;
 }
 
-// Wax
-
-/// A wax seal: verdigris for a kept photo, red for a call to act.
-class Seal extends StatelessWidget {
-  const Seal({
-    super.key,
-    this.size = 44,
-    this.color = Hue.moss,
-    this.icon = Icons.check,
-  });
-
-  final double size;
-  final Color color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _SealPainter(color),
-    child: SizedBox.square(
-      dimension: size,
-      child: icon == null
-          ? null
-          : Icon(
-              icon,
-              size: size * 0.5,
-              color: Color.lerp(color, Colors.white, 0.82),
-              shadows: [
-                Shadow(offset: Offset(0, -size * 0.02), color: Colors.black54),
-              ],
-            ),
-    ),
-  );
-}
-
-class _SealPainter extends CustomPainter {
-  const _SealPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = size.shortestSide / 2, at = size.center(Offset.zero);
-    final wax = Path();
-    for (var i = 0; i <= 72; i++) {
-      final a = i / 72 * 2 * math.pi;
-      final d =
-          r * (0.94 + 0.045 * math.sin(a * 5 + 1) + 0.03 * math.sin(a * 9 + 4));
-      final p = at + Offset(math.cos(a), math.sin(a)) * d;
-      i == 0 ? wax.moveTo(p.dx, p.dy) : wax.lineTo(p.dx, p.dy);
-    }
-    final light = Color.lerp(color, Colors.white, 0.28)!;
-    final dark = Color.lerp(color, Colors.black, 0.45)!;
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCircle(center: at.translate(0, r * 0.07), radius: r * 0.94),
-          Radius.circular(r * 0.94),
-        ),
-        shade(r * 0.1, alpha: 0.4, color: Colors.black),
-      )
-      // The gradient goes on a circle: three colors on the uneven edge crash the
-      // renderer of the Android emulator.
-      ..drawPath(wax, Paint()..color = Color.lerp(color, dark, 0.45)!)
-      ..drawCircle(
-        at,
-        r * 0.88,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            at.translate(-r * 0.35, -r * 0.45),
-            r * 1.7,
-            [light, color, dark],
-            const [0, 0.42, 1],
-          ),
-      )
-      // The rim left by the stamp.
-      ..drawCircle(at, r * 0.68, Paint()..color = dark.withValues(alpha: 0.35))
-      ..drawArc(
-        Rect.fromCircle(center: at, radius: r * 0.7),
-        math.pi * 0.95,
-        math.pi * 0.8,
-        false,
-        nib(r * 0.05, color: dark, alpha: 0.7),
-      )
-      ..drawArc(
-        Rect.fromCircle(center: at, radius: r * 0.7),
-        -math.pi * 0.05,
-        math.pi * 0.8,
-        false,
-        nib(r * 0.05, color: light, alpha: 0.7),
-      );
-  }
-
-  @override
-  bool shouldRepaint(_SealPainter old) => old.color != color;
-}
-
 // Touch
 
 /// Gives way under the finger, and springs back.
@@ -676,7 +590,8 @@ class Press extends StatefulWidget {
 
 class _PressState extends State<Press> {
   bool _down = false, _over = false, _focused = false;
-  Offset _lean = Offset.zero;
+  Offset _lean = Offset.zero, _touched = Offset.zero;
+  int _drops = 0;
 
   void _leanTo(Offset at) {
     if (!widget.tilt || still(context)) return;
@@ -718,7 +633,6 @@ class _PressState extends State<Press> {
   });
 
   void _tap() {
-    unawaited(HapticFeedback.selectionClick());
     widget.onTap!();
   }
 
@@ -753,7 +667,12 @@ class _PressState extends State<Press> {
             behavior: HitTestBehavior.opaque,
             onTapDown: on
                 ? (d) {
-                    setState(() => _down = true);
+                    feel(Feel.tick);
+                    setState(() {
+                      _down = true;
+                      _touched = d.localPosition;
+                      _drops++;
+                    });
                     _leanTo(d.localPosition);
                   }
                 : null,
@@ -780,7 +699,20 @@ class _PressState extends State<Press> {
                         )
                       : null,
                 ),
-                child: _leaning(widget.child),
+                child: TweenAnimationBuilder(
+                  tween: Tween(end: _drops.toDouble()),
+                  duration: Duration(milliseconds: still(context) ? 0 : 520),
+                  curve: Curves.easeOutCubic,
+                  child: _leaning(widget.child),
+                  builder: (_, t, child) => CustomPaint(
+                    foregroundPainter: _Bloom(
+                      _touched,
+                      1 - (_drops - t).clamp(0, 1).toDouble(),
+                      Theme.of(context).colorScheme.onSurface,
+                    ),
+                    child: child,
+                  ),
+                ),
               ),
             ),
           ),
@@ -791,6 +723,28 @@ class _PressState extends State<Press> {
         ? press
         : Tooltip(message: widget.tooltip, child: press);
   }
+}
+
+/// A drop of ink spreads where the finger landed.
+class _Bloom extends CustomPainter {
+  const _Bloom(this.at, this.t, this.color);
+
+  final Offset at;
+  final double t;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t >= 1) return;
+    canvas.drawCircle(
+      at,
+      12 + 44 * t,
+      Paint()..color = color.withValues(alpha: 0.17 * (1 - t)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Bloom old) => old.t != t || old.at != at;
 }
 
 /// Light on the raised side of something that leans.
@@ -848,12 +802,12 @@ class Rolling extends StatelessWidget {
 
 // Going from one screen to another
 
-/// Every screen lies on vellum; opening one is leaning over the map.
-class LeanIn extends PageTransitionsBuilder {
-  const LeanIn();
+/// Every screen lies on vellum; opening one throws a sheet on the map.
+class SheetOver extends PageTransitionsBuilder {
+  const SheetOver();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 420);
+  Duration get transitionDuration => const Duration(milliseconds: 460);
 
   @override
   Widget buildTransitions<T>(
@@ -871,17 +825,56 @@ class LeanIn extends PageTransitionsBuilder {
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
-    return ScaleTransition(
-      scale: Tween(begin: 1.0, end: 1.09).animate(
-        CurvedAnimation(parent: secondary, curve: Curves.easeInOutCubic),
-      ),
-      child: FadeTransition(
-        opacity: coming,
-        child: ScaleTransition(
-          scale: Tween(begin: 0.93, end: 1.0).animate(coming),
-          child: page,
-        ),
-      ),
+    final under = CurvedAnimation(
+      parent: secondary,
+      curve: Curves.easeInOutCubic,
+    );
+    return AnimatedBuilder(
+      animation: Listenable.merge([coming, under]),
+      child: page,
+      builder: (context, child) {
+        // A sheet thrown on the others: it lands straight. The one below
+        // steps back into the shade.
+        final away = 1 - coming.value, size = MediaQuery.sizeOf(context);
+        final back = under.value;
+        final sheet = Transform(
+          alignment: Alignment.bottomCenter,
+          transform: Matrix4.identity()
+            ..translateByDouble(
+              away * size.width * 0.16,
+              away * size.height,
+              0,
+              1,
+            )
+            ..rotateZ(away * 0.14)
+            ..scaleByDouble(1 - 0.05 * back, 1 - 0.05 * back, 1, 1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              boxShadow: [
+                if (away > 0)
+                  const BoxShadow(
+                    color: Color(0x99200F02),
+                    blurRadius: 34,
+                    offset: Offset(0, -6),
+                  ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            sheet,
+            if (back > 0)
+              IgnorePointer(
+                child: ColoredBox(
+                  color: Hue.ink.withValues(alpha: 0.42 * back),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -161,6 +161,9 @@ const french = <String, String>{
   'Notifications': 'Notifications',
   'Card safe to format': 'Carte prête à être formatée',
   'This device': 'Cet appareil',
+  'Vibrations': 'Vibrations',
+  'Feel the wax give way and the photos resist.':
+      'Sens la cire céder et les photos résister.',
   'Language': 'Langue',
   'Automatic': 'Automatique',
   'Previews on this device': 'Aperçus sur cet appareil',

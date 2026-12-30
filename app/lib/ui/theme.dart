@@ -82,7 +82,7 @@ ThemeData _theme(ColorScheme colors) {
         : Colors.transparent,
     splashFactory: InkRipple.splashFactory,
     pageTransitionsTheme: PageTransitionsTheme(
-      builders: {for (final p in TargetPlatform.values) p: const LeanIn()},
+      builders: {for (final p in TargetPlatform.values) p: const SheetOver()},
     ),
   );
   TextStyle? fell(TextStyle? s) =>
