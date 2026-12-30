@@ -125,8 +125,10 @@ class ScanLibrary implements ShouldBeUnique, ShouldQueue
             }
             $new = DB::transaction(function () use ($library, $stem, $files, $mains, $meta, $sidecar, $judgment) {
                 $library->newQuery()->whereKey($library->id)->lockForUpdate()->first();
-                $like = addcslashes($stem, '%_\\').'.%';
-                $photo = Photo::where('library_id', $library->id)->whereHas('files', fn ($q) => $q->where('path', 'like', $like))->first();
+                // The index ignores case; the disk may not: IMG_1 and img_1 are two photos.
+                $known = PhotoFile::where('library_id', $library->id)->startingWith("$stem.")->with('photo')->get()
+                    ->first(fn ($f) => str_starts_with($f->path, "$stem."));
+                $photo = $known?->photo;
                 $created = false;
                 if (! $photo) {
                     if (PhotoPaths::role($mains[$stem]) === 'xmp') {

@@ -62,7 +62,7 @@ class PhotoPaths
             $stem = $folder.'/'.pathinfo($paths[0], PATHINFO_FILENAME).'.';
             // Compared without case: IMG_1.JPG and img_1.jpg clash on Windows shares.
             $taken = PhotoFile::where('library_id', $library->id)
-                ->whereRaw('lower(left(path, ?)) = lower(?)', [mb_strlen($stem), $stem])->exists();
+                ->startingWith($stem)->exists();
             if (! $taken && count(array_unique(array_map('mb_strtolower', $paths))) === count($paths)) {
                 return array_combine($names, $paths);
             }
