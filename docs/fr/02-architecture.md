@@ -183,7 +183,7 @@ Une bibliothèque externe est en lecture seule par défaut. Écrire des XMP et s
 - Le nom du fichier varie : `IMG_1234.xmp` (Adobe) ou `IMG_1234.CR3.xmp` (darktable). C'est un réglage de la bibliothèque.
 - Beaucoup de logiciels lisent la note `-1` comme un rejet, mais [pas Capture One ni DxO](https://forum.dxo.com/t/like-unlike-flags-in-dxo-pl-are-they-written-to-xmp-files/35353).
 - Lightroom Classic a des champs de drapeau dans le XMP [depuis la version 13.2](https://exiftool.org/forum/index.php?msg=85176).
-- La couleur est enregistrée sous forme de texte (« Red », « Rouge »), selon la langue du logiciel. Le texte écrit est un réglage de la bibliothèque.
+- La couleur est enregistrée sous forme de texte (« Red », « Rouge »), selon la langue du logiciel. Le texte écrit est un réglage de la bibliothèque. darktable ne connaît que les noms anglais, donc il les reçoit toujours.
 - Un DNG, dont le ProRAW, contient souvent ses propres métadonnées. La prise en compte d'un XMP séparé est à tester.
 
 Un XMP existant est complété, jamais remplacé.
@@ -192,7 +192,7 @@ Un XMP existant est complété, jamais remplacé.
 
 **Galerie partagée.** Page web en lecture seule, avec lien secret, date d'expiration et mot de passe facultatif. Elle montre des JPEG, jamais les RAW.
 
-**Immich.** Envoi par l'API avec le XMP. Cette API a déjà changé entre versions : les versions testées seront indiquées.
+**Immich.** Envoi par l'API avec le XMP. Cette API a déjà changé entre versions. Testé avec Immich 4.0.1.
 
 ## Notifications
 

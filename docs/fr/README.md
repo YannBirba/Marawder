@@ -48,6 +48,7 @@ Photos des captures : NASA, raw.pixls.us et Unsplash.
 | [Plan](04-roadmap.md) | Étapes jusqu'à la V1 |
 | [Décisions](05-decisions.md) | Choix faits, risques, questions ouvertes |
 | [Installation](07-installation.md) | Installer, mettre à jour, sauvegarder, restaurer |
+| [Publication](08-releasing.md) | Publier une version |
 | [Résultats de l'étape 0](06-step0-results.md) | Ce que les premiers prototypes ont montré |
 
 ## Contribuer

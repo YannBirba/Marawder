@@ -9,8 +9,7 @@ Every chosen feature is in v1. The order follows two rules: first remove whateve
 - The whole app on an Android phone: card over USB-C, QR code, uploading with the screen off, smooth swiping
 - The Windows app, which has only been compiled so far
 - CR3, ARW, phone DNG and HEIC files
-- The XMP files in Lightroom Classic, Capture One and darktable
-- A real Immich server
+- The XMP files in Lightroom Classic and Capture One. darktable 4.6 and Immich 4.0.1 were tried and work
 - A 2-core, 2 GB machine, and an external library of 50,000 photos
 - AI suggestions on ordinary photos: the blur thresholds are first guesses
 
@@ -33,7 +32,7 @@ Small throwaway prototypes, tested on real Android, Windows and Linux devices.
 ## Step 1: the core loop
 
 - [x] Docker Compose, minimal web administration, first account, connecting a device by QR code or password
-- [ ] Reading a card, a folder and the phone's photo library, with previews in the app
+- [x] Reading a card, a folder and the phone's photo library, with previews in the app
 - [x] Shoots suggested at import, with rename, merge and split
 - [x] Managed library, uploading previews then RAW files
 - [x] Choice between "send everything" and "kept photos only"

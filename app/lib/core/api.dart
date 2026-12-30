@@ -117,11 +117,15 @@ class Api {
     }
   }
 
-  Future<Uint8List> download(String path) =>
-      _send(http.Request('GET', url(path))..headers.addAll(headers));
+  Future<Uint8List> download(String path) => _send(
+    http.Request('GET', url(path))
+      ..followRedirects = false
+      ..headers.addAll(headers),
+  );
 
   Future<void> putBytes(String path, Uint8List bytes) => _send(
     http.Request('PUT', url(path))
+      ..followRedirects = false
       ..headers.addAll(headers)
       ..headers['Content-Type'] = 'application/octet-stream'
       ..bodyBytes = bytes,

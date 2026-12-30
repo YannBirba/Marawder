@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Library;
 use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class WebTest extends TestCase
@@ -33,6 +34,19 @@ class WebTest extends TestCase
         preg_match('/code=(\w+)/', $page, $m);
         $this->travel(6)->minutes();
         $this->postJson('/api/v1/pair', ['code' => $m[1], 'device' => 'Pixel'])->assertStatus(422);
+    }
+
+    public function test_a_lost_password_can_be_replaced_from_the_server(): void
+    {
+        $token = $this->user()->createToken('Lost phone')->plainTextToken;
+        $this->artisan('marawder:reset-password', ['email' => 'nobody@example.com'])->assertExitCode(1);
+        $this->assertSame(0, Artisan::call('marawder:reset-password', ['email' => 'Ada@example.com']));
+        preg_match('/New password: (\S{16})/', Artisan::output(), $m);
+
+        $login = fn ($password) => $this->postJson('/api/v1/login', ['email' => 'ada@example.com', 'password' => $password, 'device' => 'x']);
+        $login('correct horse')->assertStatus(422);
+        $login($m[1])->assertOk();
+        $this->getJson('/api/v1/me', ['Authorization' => "Bearer $token"])->assertStatus(401);
     }
 
     public function test_every_page_opens_in_both_languages_for_an_administrator_only(): void

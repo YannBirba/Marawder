@@ -40,6 +40,13 @@ docker compose --profile vision up -d --build
 
 Mount it by uncommenting the example line in `compose.yaml`, set `MARAWDER_EXTERNAL_ROOTS=/photos`, restart, then add an external library in the administration. Marawder reads it and changes nothing, unless you allow it to write XMP files or to delete photos. In that case, remove `:ro` from the line.
 
+### Lightroom, darktable and Immich
+
+In the administration, each library has its own settings:
+
+- **XMP file names:** choose the darktable style if you use darktable. With the other one, it does not see rejected photos.
+- **Immich:** give the address of your server and an API key, whose only permission can be `asset.upload`.
+
 ## From outside your home
 
 The app refuses plain `http://` outside a home network or a private one such as Tailscale. To reach the server from the internet, put it behind a reverse proxy that provides HTTPS, set `MARAWDER_URL` to the `https://` address and `MARAWDER_TRUSTED_PROXIES` to the address of the proxy.
@@ -86,6 +93,16 @@ docker compose start server
 ```
 
 This procedure is run by the automated tests on every change to the server.
+
+## A lost password
+
+Marawder sends no email. Whoever runs the server can give an account a new password:
+
+```
+docker compose exec server php artisan marawder:reset-password someone@example.com
+```
+
+Every device of this account is disconnected.
 
 ## When something is wrong
 

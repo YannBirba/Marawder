@@ -48,6 +48,7 @@ Photos in the screenshots: NASA, raw.pixls.us and Unsplash.
 | [Roadmap](docs/04-roadmap.md) | Steps to v1 |
 | [Decisions](docs/05-decisions.md) | Choices made, risks, open questions |
 | [Installation](docs/07-installation.md) | Install, update, back up, restore |
+| [Releasing](docs/08-releasing.md) | Publish a version |
 | [Step 0 results](docs/06-step0-results.md) | What the first prototypes have shown |
 
 ## Contributing

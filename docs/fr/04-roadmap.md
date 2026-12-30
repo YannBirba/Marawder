@@ -9,8 +9,7 @@ Toutes les fonctions choisies sont dans la V1. L'ordre suit deux règles : lever
 - Toute l'app sur un téléphone Android : carte en USB-C, QR code, envoi écran éteint, fluidité du swipe
 - L'app Windows, seulement compilée jusqu'ici
 - Des fichiers CR3, ARW, DNG de téléphone et HEIC
-- Les XMP dans Lightroom Classic, Capture One et darktable
-- Un vrai serveur Immich
+- Les XMP dans Lightroom Classic et Capture One. darktable 4.6 et Immich 4.0.1 ont été essayés et fonctionnent
 - Une machine de 2 cœurs et 2 Go, et une bibliothèque externe de 50 000 photos
 - Les suggestions d'IA sur des photos ordinaires : les seuils de flou sont une première estimation
 
@@ -33,7 +32,7 @@ De petits prototypes jetables, à tester sur de vrais appareils Android, Windows
 ## Étape 1 : la boucle de base
 
 - [x] Docker Compose, administration web minimale, premier compte, connexion d'un appareil par QR code ou mot de passe
-- [ ] Lecture d'une carte, d'un dossier et de la photothèque du téléphone, aperçus dans l'app
+- [x] Lecture d'une carte, d'un dossier et de la photothèque du téléphone, aperçus dans l'app
 - [x] Séances proposées à l'import, à renommer, fusionner ou couper
 - [x] Bibliothèque gérée, envoi des aperçus puis des RAW
 - [x] Choix « tout envoyer » ou « seulement les photos gardées »
