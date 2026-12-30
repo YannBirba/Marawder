@@ -1,0 +1,2 @@
+# This is a package: the app's lock file is the one that pins versions.
+pubspec.lock

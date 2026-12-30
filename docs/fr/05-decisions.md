@@ -74,6 +74,8 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Notifications détectées par le serveur | Vérification en arrière-plan, sans service Google |
 | Page « Mon compte » | Ouverte à chaque utilisateur, séparée de l'administration |
 | Sauvegardes de la base conservées | Les 14 dernières |
+| Licence de LibRaw | CDDL 1.0, parmi les deux proposées |
+| Réduction des aperçus dans l'app | Une bibliothèque JPEG comme libjpeg-turbo |
 | Fond de l'écran de tri | Encre sombre et unie autour de la photo, parchemin ailleurs |
 
 ## Risques

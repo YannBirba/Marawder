@@ -4,7 +4,7 @@
 
 🇬🇧 [Read in English](../../README.md) (la version anglaise fait foi en cas d'écart)
 
-> **État : cadrage.** Il n'y a pas encore de code, ni rien à installer. Le plan est écrit et les avis sont bienvenus.
+> **État : premiers prototypes.** Il n'y a encore rien à installer. Les points les plus risqués du plan sont essayés en premier : voir les [résultats](06-step0-results.md).
 
 Une séance photo, c'est des centaines de RAW très lourds, et les trier demande en général un ordinateur et beaucoup de patience. Avec Marawder, on branche sa carte, on trie tout de suite au doigt, et on finit sur un autre appareil pendant que les fichiers partent vers le serveur.
 
@@ -41,6 +41,7 @@ Flutter pour les apps, Laravel et PostgreSQL pour le serveur, LibRaw pour lire l
 | [Données](03-data.md) | Entités, règles, cycle de vie d'une photo |
 | [Plan](04-roadmap.md) | Étapes jusqu'à la V1 |
 | [Décisions](05-decisions.md) | Choix faits, risques, questions ouvertes |
+| [Résultats de l'étape 0](06-step0-results.md) | Ce que les premiers prototypes ont montré |
 
 ## Contribuer
 
@@ -50,4 +51,4 @@ Le code, les tickets et les commits sont en anglais. L'interface et la documenta
 
 ## Licence
 
-Le serveur sera sous AGPL-3.0 et l'app sous MIT. Les fichiers de licence arriveront avec le premier code.
+Le serveur sera sous AGPL-3.0 et l'app sous MIT. Le [fichier de licence](../../app/LICENSE) de l'app est en place ; celui du serveur arrivera avec son code.
