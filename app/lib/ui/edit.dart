@@ -172,7 +172,7 @@ class _EditScreenState extends State<EditScreen> {
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             tr(
-              'The RAW file never changes. The exported JPEG may differ slightly.',
+              'Your RAW file stays untouched. The exported JPEG may differ slightly.',
             ),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Hue.nightSoft),

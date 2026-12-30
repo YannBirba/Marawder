@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +7,8 @@ import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/previews.dart';
 import 'app.dart';
-import 'theme.dart';
+import 'ink.dart';
+import 'prints.dart';
 
 const starColors = {
   PhotoColor.red: Color(0xFFD9503F),
@@ -17,6 +17,10 @@ const starColors = {
   PhotoColor.blue: Color(0xFF4A7FC1),
   PhotoColor.purple: Color(0xFF8E63B5),
 };
+
+/// Width over height, a usual one until the photo was read.
+double ratioOf(Photo p) =>
+    p.width > 0 && p.height > 0 ? p.width / p.height : 1.5;
 
 /// A preview that shows up as soon as the device has it.
 class PreviewImage extends StatefulWidget {
@@ -90,6 +94,24 @@ class _PreviewImageState extends State<PreviewImage> {
         gaplessPlayback: true,
         filterQuality: FilterQuality.medium,
         semanticLabel: widget.photo.name,
+        // It develops, unless it was ready.
+        frameBuilder: (context, child, frame, ready) => ready || still(context)
+            ? child
+            : TweenAnimationBuilder(
+                tween: Tween(end: frame == null ? 0.0 : 1.0),
+                duration: const Duration(milliseconds: 620),
+                curve: Curves.easeOut,
+                child: child,
+                builder: (_, t, child) => t >= 1
+                    ? child!
+                    : Opacity(
+                        opacity: (t * 2).clamp(0, 1),
+                        child: ColorFiltered(
+                          colorFilter: developed((t * 2 - 1).clamp(0, 1)),
+                          child: child,
+                        ),
+                      ),
+              ),
         errorBuilder: (_, _, _) =>
             Center(child: Icon(Icons.broken_image_outlined, color: soft)),
       );
@@ -110,143 +132,6 @@ class _PreviewImageState extends State<PreviewImage> {
       ),
     );
   }
-}
-
-/// Contour lines of an imaginary map. They draw themselves once, on opening.
-class MapBackground extends StatefulWidget {
-  const MapBackground({super.key, required this.child, this.seed = 3});
-
-  final Widget child;
-  final int seed;
-
-  @override
-  State<MapBackground> createState() => _MapBackgroundState();
-}
-
-class _MapBackgroundState extends State<MapBackground>
-    with SingleTickerProviderStateMixin {
-  late final _drawing = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_drawing.isAnimating || _drawing.isCompleted) return;
-    MediaQuery.disableAnimationsOf(context)
-        ? _drawing.value = 1
-        : _drawing.forward();
-  }
-
-  @override
-  void dispose() {
-    _drawing.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      RepaintBoundary(
-        child: CustomPaint(
-          painter: _ContourPainter(
-            CurvedAnimation(parent: _drawing, curve: Curves.easeOutCubic),
-            widget.seed,
-          ),
-        ),
-      ),
-      widget.child,
-    ],
-  );
-}
-
-class _ContourPainter extends CustomPainter {
-  _ContourPainter(this.progress, this.seed) : super(repaint: progress);
-
-  final Animation<double> progress;
-  final int seed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final random = math.Random(seed);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Hue.line.withValues(alpha: 0.55);
-    for (final (cx, cy, rings) in [
-      (0.92, 0.12, 9),
-      (0.02, 0.55, 8),
-      (0.78, 0.92, 10),
-    ]) {
-      final phase = random.nextDouble() * 6;
-      final bumps = 3 + random.nextInt(3);
-      for (var ring = 1; ring <= rings; ring++) {
-        final radius = 26.0 * ring + 5 * math.sin(ring + phase);
-        final path = Path();
-        for (var i = 0; i <= 90; i++) {
-          final a = i / 90 * 2 * math.pi;
-          final r =
-              radius *
-              (1 +
-                  0.13 * math.sin(a * bumps + phase + ring * 0.22) +
-                  0.06 * math.sin(a * 7 + phase * 2));
-          final p = Offset(
-            size.width * cx + r * 1.25 * math.cos(a),
-            size.height * cy + r * math.sin(a),
-          );
-          i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-        }
-        final metric = path.computeMetrics().first;
-        canvas.drawPath(
-          metric.extractPath(0, metric.length * progress.value),
-          line,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ContourPainter old) => old.seed != seed;
-}
-
-/// Kept, rejected and undecided photos on one line.
-class ProgressLine extends StatelessWidget {
-  const ProgressLine(this.shoot, {super.key, this.height = 6});
-
-  final Shoot shoot;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: tr('{k} kept, {r} rejected, {u} undecided', {
-      'k': shoot.kept,
-      'r': shoot.rejected,
-      'u': shoot.undecided,
-    }),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: SizedBox(
-        height: height,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (n, color) in [
-              (shoot.kept, Hue.moss),
-              (shoot.rejected, Hue.oxblood),
-              (shoot.undecided, Hue.line),
-            ])
-              if (n > 0)
-                Expanded(
-                  flex: n,
-                  child: ColoredBox(color: color),
-                ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// Width of a comfortable column on a large screen.
@@ -336,9 +221,9 @@ Future<String?> askText(
 }
 
 String errorText(Object error) {
-  if (error is! ApiException) return tr('Something went wrong.');
+  if (error is! ApiException) return tr('That did not work. Try again.');
   return tr(switch (error.code) {
-    'unreachable' => 'The server cannot be reached.',
+    'unreachable' => 'The server cannot be reached. Check your connection.',
     'wrong_credentials' => 'Wrong email or password.',
     'code_invalid_or_expired' =>
       'This code was already used or has expired. Show a new one.',
@@ -352,6 +237,6 @@ String errorText(Object error) {
     'no_received_photo' => 'These photos have not reached the server yet.',
     'no_photo_to_share' => 'These photos have not reached the server yet.',
     'feature_disabled' => 'This feature is turned off on the server.',
-    _ => 'Something went wrong.',
+    _ => 'That did not work. Try again.',
   });
 }

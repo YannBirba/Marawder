@@ -35,7 +35,17 @@ class Stage {
     }
   }
 
+  /// Taps something that a small screen may hide.
+  Future<void> press(Finder what) async {
+    if (what.hitTestable().evaluate().isEmpty) {
+      await tester.ensureVisible(what);
+      await settle(200);
+    }
+    await tester.tap(what);
+  }
+
   Future<void> shoot(String name) async {
+    debugPrint('Screen $name');
     await settle();
     if (_shots.isEmpty) return;
     final boundary =

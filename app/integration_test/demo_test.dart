@@ -24,11 +24,11 @@ void main() {
     final app = await App.open(folder: folder, notifier: _Silent());
     app.changeSetting('language', 'fr');
     final stage = Stage(tester, app);
-    final Stage(:until, :settle, :shoot, :size) = stage;
+    final Stage(:until, :settle, :shoot, :size, :press) = stage;
     await stage.open();
     await size(412, 892);
     await shoot('30-demo-connect');
-    await tester.tap(find.text('Essayer sans serveur'));
+    await tester.tap(find.text('Essayer la démo'));
     await until(
       () =>
           app.isDemo &&
@@ -42,7 +42,7 @@ void main() {
     final birds = app.store.shoots('demo').last;
     List<Photo> photos() => app.store.photos(birds.id);
 
-    await tester.tap(find.text(birds.name));
+    await press(find.text(birds.name));
     await shoot('32-demo-grid');
     await tester.tap(find.byTooltip('Renommer'));
     await settle();
@@ -50,14 +50,22 @@ void main() {
     await tester.tap(find.text('Renommer').last);
     await settle();
     expect(find.text('Matin à la lagune'), findsOneWidget);
+    await shoot('32b-demo-grid');
 
     await tester.tap(find.textContaining(RegExp(r'^Trier')));
     await shoot('33-demo-sort');
+    await tester.tap(find.byTooltip('Étoiles, couleurs et plus'));
+    await settle();
+    await tester.tap(find.byTooltip('4 étoiles'));
+    await tester.tap(find.byTooltip('Bleu'));
+    await shoot('33b-demo-details');
+    await tester.tap(find.byTooltip('Masquer les détails'));
+    await settle();
     await tester.drag(find.byType(Scaffold).last, const Offset(200, 0));
     await settle(300);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyX);
     await shoot('34-demo-burst');
-    await tester.tap(find.textContaining('Garder celle-ci'));
+    await tester.tap(find.textContaining('Garder seulement'));
     await settle();
     int count(Verdict v) =>
         photos().where((p) => p.decision.verdict == v).length;
@@ -65,18 +73,21 @@ void main() {
 
     navigator.popUntil((r) => r.isFirst);
     await settle();
-    await tester.tap(find.text('Matin à la lagune'));
+    await press(find.text('Matin à la lagune'));
     await settle();
     await tester.tap(find.text('Bilan'));
     await shoot('35-demo-summary');
-    expect(find.text('Demande un serveur.'), findsNWidgets(3));
-    await tester.tap(find.text('Faire le ménage dans les rejets'));
+    expect(find.text('Disponible avec un serveur.'), findsNWidgets(2));
+    await press(find.text('Mettre les rejets à la corbeille'));
     await settle();
     await tester.tap(find.text('Mettre à la corbeille'));
     await settle();
     expect(photos().length, 6);
 
     navigator.popUntil((r) => r.isFirst);
+    await settle();
+    // Back to the top of the map: a small screen may have left it.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
     await settle();
     await tester.tap(find.byTooltip('Réglages'));
     await shoot('36-demo-settings');

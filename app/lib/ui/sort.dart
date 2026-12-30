@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +11,8 @@ import '../core/previews.dart';
 import 'app.dart';
 import 'compare.dart';
 import 'edit.dart';
+import 'ink.dart';
+import 'pieces.dart';
 import 'summary.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -29,7 +33,19 @@ String reasonName(String reason) => tr(switch (reason) {
   _ => 'to be checked',
 });
 
-/// One photo, one gesture.
+/// A card on its way out of the pile.
+class _Leaving {
+  _Leaving(this.photo, this.from, this.verdict, this.towards);
+
+  final Photo photo;
+  final Offset from;
+  final Verdict verdict;
+
+  /// Where it goes, in screens.
+  final Offset towards;
+}
+
+/// One photo, one gesture: seal it, or strike it out.
 class SortScreen extends StatefulWidget {
   const SortScreen({
     super.key,
@@ -48,7 +64,8 @@ class SortScreen extends StatefulWidget {
   State<SortScreen> createState() => _SortScreenState();
 }
 
-class _SortScreenState extends State<SortScreen> {
+class _SortScreenState extends State<SortScreen>
+    with SingleTickerProviderStateMixin {
   late final App _app;
   final _focus = FocusNode();
   final _zoom = TransformationController();
@@ -56,7 +73,20 @@ class _SortScreenState extends State<SortScreen> {
   final _undo = <(int, List<(String, Decision)>)>[];
   late List<Photo?> _photos;
   int _index = 0;
-  bool _zoomed = false, _bar = true, _started = false;
+  bool _zoomed = false, _started = false;
+
+  /// Brings the card back when it was not thrown far enough.
+  late final AnimationController _back = AnimationController.unbounded(
+    vsync: this,
+  )..addListener(() => _drag.value = _held * _back.value);
+  Offset _held = Offset.zero;
+
+  final _leaving = <_Leaving>[];
+  Offset _enterFrom = Offset.zero;
+  int _shown = 0;
+
+  /// Stars, colors and the rest only show when asked for.
+  bool get _details => _app.flag('sort_details', or: false);
 
   @override
   void didChangeDependencies() {
@@ -103,17 +133,45 @@ class _SortScreenState extends State<SortScreen> {
     }
   }
 
-  void _go(int index) {
+  /// [verdict] seals or strikes out the card that leaves.
+  void _go(int index, {Verdict verdict = Verdict.undecided}) {
     if (index >= _photos.length) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute<void>(builder: (_) => SummaryScreen(widget.shootId)),
+        MaterialPageRoute<void>(
+          builder: (_) => SummaryScreen(widget.shootId, arrived: true),
+        ),
       );
       return;
     }
-    if (index < 0) return;
+    if (index < 0 || index == _index) return _letGo();
+    final photo = _photo, forward = index > _index;
+    final from = _drag.value;
+    _back.stop();
     _drag.value = Offset.zero;
     setState(() {
+      _shown++;
+      _enterFrom = Offset.zero;
+      if (photo != null && forward && !_zoomed && !still(context)) {
+        if (_leaving.length > 3) _leaving.removeAt(0);
+        _leaving.add(
+          _Leaving(photo, from, verdict, switch (verdict) {
+            Verdict.keep => const Offset(1.25, -0.12),
+            Verdict.reject => const Offset(-1.2, 0.35),
+            Verdict.undecided => const Offset(0, -1.1),
+          }),
+        );
+      } else if (!forward) {
+        // It comes back from where it went.
+        _enterFrom = switch (_app.store
+            .photo(widget.ids[index])
+            ?.decision
+            .verdict) {
+          Verdict.keep => const Offset(1.1, 0),
+          Verdict.reject => const Offset(-1.1, 0),
+          _ => const Offset(0, -1),
+        };
+      }
       _index = index;
       _zoomed = false;
       _refresh(index);
@@ -121,8 +179,35 @@ class _SortScreenState extends State<SortScreen> {
     unawaited(_prepare());
   }
 
+  void _letGo([Velocity velocity = Velocity.zero]) {
+    _held = _drag.value;
+    if (_held == Offset.zero) return;
+    if (still(context)) {
+      _drag.value = Offset.zero;
+      return;
+    }
+    final along =
+        (velocity.pixelsPerSecond.dx * _held.dx +
+            velocity.pixelsPerSecond.dy * _held.dy) /
+        _held.distanceSquared;
+    unawaited(
+      _back.animateWith(
+        SpringSimulation(
+          const SpringDescription(mass: 1, stiffness: 420, damping: 24),
+          1,
+          0,
+          along.clamp(-12, 12),
+        ),
+      ),
+    );
+  }
+
   /// Several photos at once count as one step to undo.
-  void _decide(Map<Photo, Decision> changes, {int? next}) {
+  void _decide(
+    Map<Photo, Decision> changes, {
+    int? next,
+    Verdict verdict = Verdict.undecided,
+  }) {
     if (!(_app.library?.canSort ?? false)) return;
     final before = <(String, Decision)>[];
     for (final MapEntry(key: photo, value: decision) in changes.entries) {
@@ -132,14 +217,19 @@ class _SortScreenState extends State<SortScreen> {
       if (at >= 0) _refresh(at);
     }
     if (before.isNotEmpty) _undo.add((_index, before));
-    tick();
-    next == null ? setState(() {}) : _go(next);
+    verdict == Verdict.undecided ? tick() : thud(kept: verdict == Verdict.keep);
+    next == null ? setState(() {}) : _go(next, verdict: verdict);
   }
 
   void _verdict(Verdict v) {
     final photo = _photo;
     if (photo != null) {
-      _decide({photo: photo.decision.withVerdict(v)}, next: _index + 1);
+      if (_app.flag('sort_hint')) _app.setFlag('sort_hint', false);
+      _decide(
+        {photo: photo.decision.withVerdict(v)},
+        next: _index + 1,
+        verdict: v,
+      );
     }
   }
 
@@ -165,13 +255,20 @@ class _SortScreenState extends State<SortScreen> {
   void _undoLast() {
     if (_undo.isEmpty) return;
     final (index, changes) = _undo.removeLast();
+    final wasVerdict = _app.store.photo(changes.first.$1)?.decision.verdict;
     for (final (id, decision) in changes) {
       final photo = _app.store.photo(id);
       if (photo != null) _app.decide(photo, decision);
       final at = widget.ids.indexOf(id);
       if (at >= 0) _refresh(at);
     }
+    tick();
+    if (index == _index) return setState(() {});
+    // The verdict is gone already: say where the card comes from.
+    final was = changes.length == 1 ? wasVerdict : null;
     _go(index);
+    if (was == Verdict.keep) _enterFrom = const Offset(1.1, 0);
+    if (was == Verdict.reject) _enterFrom = const Offset(-1.1, 0);
   }
 
   List<Photo> get _burst {
@@ -187,12 +284,16 @@ class _SortScreenState extends State<SortScreen> {
     final photo = _photo!;
     final burst = _burst;
     final last = widget.ids.indexOf(burst.last.id);
-    _decide({
-      for (final p in burst)
-        p: p.decision.withVerdict(
-          p.id == photo.id ? Verdict.keep : Verdict.reject,
-        ),
-    }, next: last + 1);
+    _decide(
+      {
+        for (final p in burst)
+          p: p.decision.withVerdict(
+            p.id == photo.id ? Verdict.keep : Verdict.reject,
+          ),
+      },
+      next: last + 1,
+      verdict: Verdict.keep,
+    );
   }
 
   Future<void> _compare() async {
@@ -289,6 +390,7 @@ class _SortScreenState extends State<SortScreen> {
     _app.removeListener(_changed);
     _focus.dispose();
     _zoom.dispose();
+    _back.dispose();
     _drag.dispose();
     super.dispose();
   }
@@ -307,8 +409,9 @@ class _SortScreenState extends State<SortScreen> {
               children: [
                 _top(context),
                 Expanded(child: _stage(context)),
-                if (_burst.length > 1) _burstStrip(context),
-                if (_bar) _judgments(context),
+                _under(context),
+                Reveal(_burst.length > 1 ? _burstStrip(context) : null),
+                Reveal(_details ? _judgments(context) : null),
                 _verdicts(context),
               ],
             ),
@@ -318,58 +421,69 @@ class _SortScreenState extends State<SortScreen> {
     ),
   );
 
-  Widget _top(BuildContext context) {
+  Widget _top(BuildContext context) => SizedBox(
+    height: 56,
+    child: Row(
+      children: [
+        IconButton(
+          tooltip: tr('Back'),
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.pop(context),
+        ),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: TrailProgress(
+                (_index + 0.6) / _photos.length,
+                label: '${_index + 1} / ${_photos.length}',
+                color: Hue.nightSoft,
+                goal: Hue.reject,
+              ),
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: tr('Undo'),
+          icon: const Icon(Icons.undo),
+          onPressed: _undo.isEmpty ? null : _undoLast,
+        ),
+      ],
+    ),
+  );
+
+  /// One line under the photo: what to know about it, if anything.
+  Widget _under(BuildContext context) {
     final photo = _photo;
     final reasons = _app.flag('suggestions')
         ? photo?.reasons ?? const <String>[]
         : const <String>[];
+    final (String text, Color color) = _app.flag('sort_hint')
+        ? (tr('Slide right to keep, left to reject'), Hue.nightText)
+        : reasons.isNotEmpty
+        ? (
+            tr('To check: {reasons}', {
+              'reasons': reasons.map(reasonName).join(', '),
+            }),
+            Hue.gold,
+          )
+        : (
+            '${_index + 1} / ${_photos.length}'
+                '${_details ? '   ${photo?.name ?? ''}' : ''}',
+            Hue.nightSoft,
+          );
     return SizedBox(
-      height: 52,
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: tr('Back'),
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context),
+      height: 34,
+      child: Center(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: Text(
+            text,
+            key: ValueKey(text),
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: color, fontSize: 17),
           ),
-          Text(
-            '${_index + 1} / ${_photos.length}',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: reasons.isEmpty
-                ? Text(
-                    photo?.name ?? '',
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Hue.nightSoft),
-                  )
-                : Text(
-                    tr('Suggestion: {reasons}', {
-                      'reasons': reasons.map(reasonName).join(', '),
-                    }),
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Hue.gold),
-                  ),
-          ),
-          IconButton(
-            tooltip: tr('Edit'),
-            icon: const Icon(Icons.tune),
-            onPressed: photo == null ? null : _edit,
-          ),
-          IconButton(
-            tooltip: _bar
-                ? tr('Hide stars and colors')
-                : tr('Show stars and colors'),
-            icon: Icon(_bar ? Icons.star : Icons.star_outline),
-            onPressed: () => setState(() => _bar = !_bar),
-          ),
-          IconButton(
-            tooltip: tr('Undo'),
-            icon: const Icon(Icons.undo),
-            onPressed: _undo.isEmpty ? null : _undoLast,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -392,58 +506,100 @@ class _SortScreenState extends State<SortScreen> {
         ),
       );
     }
+    final next = _index + 1 < _photos.length ? _photos[_index + 1] : null;
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth, height = box.maxHeight;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onDoubleTap: _toggleZoom,
+          onPanDown: (_) => _back.stop(),
           onPanUpdate: (d) => _drag.value += d.delta,
-          onPanCancel: () => _drag.value = Offset.zero,
+          onPanCancel: _letGo,
           onPanEnd: (d) => _release(d, width, height),
-          child: ValueListenableBuilder(
-            valueListenable: _drag,
-            child: PreviewImage(
-              photo,
-              size: PreviewSize.screen,
-              fit: BoxFit.contain,
-            ),
-            builder: (context, drag, image) {
-              final sideways = drag.dx.abs() >= drag.dy.abs();
-              final force = sideways
-                  ? (drag.dx / (width * 0.22)).clamp(-1.0, 1.0)
-                  : 0.0;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  Transform.translate(
-                    offset: drag,
-                    child: Transform.rotate(
-                      angle: drag.dx / width * 0.12,
-                      child: image,
-                    ),
-                  ),
-                  if (force != 0)
-                    Align(
-                      alignment: Alignment(force > 0 ? -0.8 : 0.8, -0.75),
-                      child: Opacity(
-                        opacity: force.abs(),
-                        child: _Stamp(
-                          force > 0 ? Verdict.keep : Verdict.reject,
+          child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              if (next != null)
+                ValueListenableBuilder(
+                  valueListenable: _drag,
+                  child: _Card(next),
+                  builder: (_, drag, card) {
+                    // The next one rises as this one goes.
+                    final away = (drag.distance / (width * 0.3)).clamp(
+                      0.0,
+                      1.0,
+                    );
+                    return Opacity(
+                      opacity: away * 0.75,
+                      child: Transform.scale(
+                        scale: 0.88 + 0.07 * away,
+                        child: card,
+                      ),
+                    );
+                  },
+                ),
+              TweenAnimationBuilder(
+                key: ValueKey(_shown),
+                tween: Tween(
+                  begin: _shown == 0 || still(context) ? 1.0 : 0.0,
+                  end: 1.0,
+                ),
+                duration: Duration(
+                  milliseconds: _enterFrom == Offset.zero ? 260 : 380,
+                ),
+                curve: Curves.easeOutCubic,
+                child: ValueListenableBuilder(
+                  valueListenable: _drag,
+                  child: Hero(tag: photo.id, child: _Card(photo)),
+                  builder: (_, drag, card) {
+                    final sideways = drag.dx.abs() >= drag.dy.abs();
+                    final force = sideways
+                        ? (drag.dx / (width * 0.22)).clamp(-1.0, 1.0)
+                        : 0.0;
+                    return Transform.translate(
+                      offset: drag,
+                      child: Transform.rotate(
+                        angle: drag.dx / width * 0.16,
+                        child: _Marked(
+                          photo,
+                          force: force,
+                          verdict: force == 0
+                              ? photo.decision.verdict
+                              : Verdict.undecided,
+                          child: card!,
                         ),
                       ),
-                    )
-                  else if (photo.decision.verdict != Verdict.undecided)
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: _Stamp(photo.decision.verdict, small: true),
-                      ),
+                    );
+                  },
+                ),
+                builder: (_, t, child) => Transform.translate(
+                  offset: Offset(
+                    _enterFrom.dx * width * (1 - t),
+                    _enterFrom.dy * height * (1 - t),
+                  ),
+                  child: Transform.scale(
+                    scale: _enterFrom == Offset.zero ? 0.95 + 0.05 * t : 1,
+                    child: Opacity(
+                      opacity: _enterFrom == Offset.zero ? 0.6 + 0.4 * t : 1,
+                      child: child,
                     ),
-                ],
-              );
-            },
+                  ),
+                ),
+              ),
+              for (final gone in _leaving)
+                IgnorePointer(
+                  key: ObjectKey(gone),
+                  child: _Flight(
+                    gone,
+                    area: box.biggest,
+                    onEnd: () {
+                      if (mounted) setState(() => _leaving.remove(gone));
+                    },
+                  ),
+                ),
+            ],
           ),
         );
       },
@@ -461,8 +617,9 @@ class _SortScreenState extends State<SortScreen> {
       _verdict(drag.dx > 0 ? Verdict.keep : Verdict.reject);
     } else if (!sideways && passed(drag.dy, height * 0.14, speed.dy)) {
       _go(_index + (drag.dy < 0 ? 1 : -1));
+    } else {
+      _letGo(d.velocity);
     }
-    _drag.value = Offset.zero;
   }
 
   Widget _burstStrip(BuildContext context) {
@@ -476,166 +633,283 @@ class _SortScreenState extends State<SortScreen> {
         sharpest = burst.reduce((a, b) => a.sharpness! >= b.sharpness! ? a : b);
       }
     }
-    return ColoredBox(
-      color: Hue.nightRaised,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 58,
-              child: Center(
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  shrinkWrap: true,
-                  itemCount: burst.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 4),
-                  itemBuilder: (_, i) => Semantics(
-                    button: true,
-                    selected: i == current,
-                    label: tr('Photo {i} of the burst', {'i': i + 1}),
-                    child: GestureDetector(
-                      onTap: () => _go(widget.ids.indexOf(burst[i].id)),
-                      child: Container(
-                        width: 80,
-                        foregroundDecoration: BoxDecoration(
-                          border: Border.all(
-                            width: 3,
-                            color: i == current ? Hue.gold : Colors.transparent,
-                          ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 64,
+            child: Center(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                shrinkWrap: true,
+                itemCount: burst.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 4),
+                itemBuilder: (_, i) => Semantics(
+                  button: true,
+                  selected: i == current,
+                  label: tr('Photo {i} of the burst', {'i': i + 1}),
+                  child: Press(
+                    tilt: true,
+                    onTap: () => _go(widget.ids.indexOf(burst[i].id)),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      width: 80,
+                      margin: EdgeInsets.only(
+                        top: i == current ? 0 : 7,
+                        bottom: i == current ? 5 : 0,
+                      ),
+                      foregroundDecoration: BoxDecoration(
+                        border: Border.all(
+                          width: i == current ? 2.5 : 1,
+                          color: i == current
+                              ? Hue.gold
+                              : const Color(0x33FFFFFF),
                         ),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Opacity(
-                              opacity:
-                                  burst[i].decision.verdict == Verdict.reject
-                                  ? 0.3
-                                  : 1,
-                              child: PreviewImage(burst[i]),
-                            ),
-                            if (burst[i].id == sharpest?.id)
-                              const Align(
-                                alignment: Alignment.topRight,
-                                child: Padding(
-                                  padding: EdgeInsets.all(5),
-                                  child: Icon(
-                                    Icons.auto_awesome,
-                                    size: 17,
-                                    color: Hue.gold,
-                                    shadows: [Shadow(blurRadius: 4)],
-                                  ),
+                      ),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Opacity(
+                            opacity: burst[i].decision.verdict == Verdict.reject
+                                ? 0.3
+                                : 1,
+                            child: PreviewImage(burst[i]),
+                          ),
+                          if (burst[i].id == sharpest?.id)
+                            const Align(
+                              alignment: Alignment.topRight,
+                              child: Padding(
+                                padding: EdgeInsets.all(5),
+                                child: Icon(
+                                  Icons.auto_awesome,
+                                  size: 17,
+                                  color: Hue.gold,
+                                  shadows: [Shadow(blurRadius: 4)],
                                 ),
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-            Wrap(
-              alignment: WrapAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: _keepOnlyThis,
-                  child: Text(
-                    tr('Keep this one, reject the {n} others', {
-                      'n': burst.length - 1,
-                    }),
-                  ),
-                ),
-                TextButton(onPressed: _compare, child: Text(tr('Compare'))),
-              ],
-            ),
-          ],
-        ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: _keepOnlyThis,
+                child: Text(tr('Keep only this one')),
+              ),
+              TextButton(onPressed: _compare, child: Text(tr('Compare'))),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   Widget _judgments(BuildContext context) {
     final d = _photo?.decision ?? const Decision();
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        children: [
-          for (var n = 1; n <= 5; n++)
-            IconButton(
-              tooltip: tr('{n} stars', {'n': n}),
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                n <= d.stars ? Icons.star : Icons.star_outline,
-                color: n <= d.stars ? Hue.gold : Hue.nightSoft,
-                size: 27,
-              ),
-              onPressed: () => _stars(n),
-            ),
-          const SizedBox(width: 10),
-          for (final c in PhotoColor.values.skip(1))
-            IconButton(
-              tooltip: colorName(c),
-              isSelected: d.color == c,
-              visualDensity: VisualDensity.compact,
-              icon: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: starColors[c],
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    width: 3,
-                    color: d.color == c ? Hue.nightText : Hue.night,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                for (var n = 1; n <= 5; n++)
+                  Press(
+                    depth: 0.25,
+                    tooltip: tr('{n} stars', {'n': n}),
+                    selected: n <= d.stars,
+                    onTap: () => _stars(n),
+                    child: SizedBox.square(
+                      dimension: 48,
+                      child: _Star(n <= d.stars, order: n),
+                    ),
                   ),
-                ),
-              ),
-              onPressed: () => _color(c),
+                const SizedBox(width: 14),
+                for (final c in PhotoColor.values.skip(1))
+                  Press(
+                    depth: 0.25,
+                    tooltip: colorName(c),
+                    selected: d.color == c,
+                    onTap: () => _color(c),
+                    child: SizedBox.square(
+                      dimension: 46,
+                      child: Center(
+                        child: AnimatedScale(
+                          scale: d.color == c ? 1.45 : 1,
+                          duration: const Duration(milliseconds: 420),
+                          curve: Curves.elasticOut,
+                          child: Seal(
+                            size: 25,
+                            color: starColors[c]!,
+                            icon: d.color == c ? Icons.check : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-        ],
-      ),
+          ),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            for (final (icon, label, act) in [
+              (Icons.tune, tr('Edit'), _edit),
+              (Icons.zoom_in, tr('Zoom'), _toggleZoom),
+              (Icons.skip_next, tr('Skip'), () => _go(_index + 1)),
+            ])
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Hue.nightText),
+                onPressed: act,
+                icon: Icon(icon, size: 20),
+                label: Text(label),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
-  /// The same as swiping, for a mouse or when swiping is not possible.
-  Widget _verdicts(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-    child: Column720(
-      width: 520,
-      child: SizedBox(
-        height: 52,
+  /// The same as sliding, for a mouse or when sliding is not possible.
+  Widget _verdicts(BuildContext context) {
+    final d = _photo?.decision ?? const Decision();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
+      child: Column720(
+        width: 440,
+        asBar: true,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
           children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Hue.reject,
-                  side: const BorderSide(color: Hue.reject),
+            _Judge(
+              label: tr('Reject'),
+              color: Hue.reject,
+              onTap: () => _verdict(Verdict.reject),
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Hue.nightRaised,
+                  shape: BoxShape.circle,
                 ),
-                onPressed: () => _verdict(Verdict.reject),
-                icon: const Icon(Icons.close),
-                label: Text(tr('Reject')),
+                child: Center(
+                  child: Cross(size: 30, color: Hue.reject, width: 5),
+                ),
               ),
             ),
-            IconButton(
-              tooltip: tr('Skip'),
-              icon: const Icon(Icons.skip_next),
-              onPressed: () => _go(_index + 1),
-            ),
             Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Hue.keep,
-                  side: const BorderSide(color: Hue.keep),
+              child: Press(
+                tooltip: _details
+                    ? tr('Hide the details')
+                    : tr('Stars, colors and more'),
+                selected: _details,
+                onTap: () => _app.setFlag('sort_details', !_details),
+                child: SizedBox(
+                  height: 64,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 4,
+                    children: [
+                      if (d.stars > 0) ...[
+                        Rolling(d.stars, style: const TextStyle(fontSize: 19)),
+                        const Icon(Icons.star, color: Hue.gold, size: 20),
+                      ] else
+                        const Icon(
+                          Icons.star_outline,
+                          color: Hue.nightSoft,
+                          size: 22,
+                        ),
+                      if (d.color != PhotoColor.none)
+                        Seal(size: 18, color: starColors[d.color]!, icon: null),
+                      AnimatedRotation(
+                        turns: _details ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutBack,
+                        child: const Icon(
+                          Icons.expand_less,
+                          color: Hue.nightSoft,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                onPressed: () => _verdict(Verdict.keep),
-                icon: const Icon(Icons.check),
-                label: Text(tr('Keep')),
               ),
+            ),
+            _Judge(
+              label: tr('Keep'),
+              color: Hue.keep,
+              onTap: () => _verdict(Verdict.keep),
+              child: const Seal(size: 68),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Judge extends StatelessWidget {
+  const _Judge({
+    required this.label,
+    required this.color,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Press(
+    depth: 0.14,
+    onTap: onTap,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(dimension: 68, child: child),
+        SizedBox(
+          width: 84,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: color, fontSize: 16),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Lights up one after the other.
+class _Star extends StatelessWidget {
+  const _Star(this.lit, {required this.order});
+
+  final bool lit;
+  final int order;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween(end: lit ? 1.0 : 0.0),
+    duration: Duration(milliseconds: still(context) ? 0 : 240 + order * 70),
+    curve: lit ? Curves.easeOutBack : Curves.easeOut,
+    builder: (_, t, _) => Transform.scale(
+      scale: 0.88 + 0.18 * t,
+      child: Transform.rotate(
+        angle: (1 - t) * -0.5,
+        child: Icon(
+          t > 0.5 ? Icons.star : Icons.star_outline,
+          color: Color.lerp(Hue.nightSoft, Hue.gold, t.clamp(0, 1)),
+          size: 30,
         ),
       ),
     ),
@@ -651,37 +925,181 @@ String colorName(PhotoColor c) => tr(switch (c) {
   PhotoColor.none => 'No color',
 });
 
-/// Like a rubber stamp on a contact sheet.
-class _Stamp extends StatelessWidget {
-  const _Stamp(this.verdict, {this.small = false});
+/// The photo and nothing else, at its own shape.
+class _Card extends StatelessWidget {
+  const _Card(this.photo);
 
+  final Photo photo;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: AspectRatio(
+      aspectRatio: ratioOf(photo),
+      child: PreviewImage(photo, size: PreviewSize.screen, fit: BoxFit.contain),
+    ),
+  );
+}
+
+/// The seal pressed on a photo, or the two strokes across it.
+class _Marked extends StatelessWidget {
+  const _Marked(
+    this.photo, {
+    required this.force,
+    required this.verdict,
+    required this.child,
+  });
+
+  final Photo photo;
+
+  /// From -1, struck out, to 1, sealed.
+  final double force;
+
+  /// The mark of a photo judged earlier, in its corner.
   final Verdict verdict;
-  final bool small;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      child,
+      if (force != 0 || verdict != Verdict.undecided)
+        Center(
+          child: AspectRatio(
+            aspectRatio: ratioOf(photo),
+            child: Stack(
+              children: [
+                if (force > 0)
+                  Align(
+                    alignment: const Alignment(0.86, 0.84),
+                    child: Opacity(
+                      opacity: (force * 1.6).clamp(0, 1),
+                      child: Transform.scale(
+                        scale: 1.9 - 0.9 * Curves.easeIn.transform(force),
+                        child: Transform.rotate(
+                          angle: 0.5 - force * 0.6,
+                          child: const Seal(size: 104),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (force < 0) ...[
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: Hue.night.withValues(alpha: -force * 0.5),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: CustomPaint(painter: _StrikePainter(-force)),
+                  ),
+                ],
+                if (verdict != Verdict.undecided)
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: verdict == Verdict.keep
+                          ? const Seal(size: 48)
+                          : const Cross(size: 34, color: Hue.reject),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+class _StrikePainter extends CustomPainter {
+  const _StrikePainter(this.part);
+
+  final double part;
+
+  @override
+  void paint(Canvas canvas, Size size) => cross(
+    canvas,
+    Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: math.min(size.width * 0.6, size.height * 0.9),
+      height: size.shortestSide * 0.6,
+    ),
+    part,
+    nib(size.shortestSide * 0.045, color: Hue.oxblood),
+  );
+
+  @override
+  bool shouldRepaint(_StrikePainter old) => old.part != part;
+}
+
+/// Marks the card if a button was used, then sends it away.
+class _Flight extends StatefulWidget {
+  const _Flight(this.gone, {required this.area, required this.onEnd});
+
+  final _Leaving gone;
+  final Size area;
+  final VoidCallback onEnd;
+
+  @override
+  State<_Flight> createState() => _FlightState();
+}
+
+class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
+  late final bool _thrown = widget.gone.from != Offset.zero;
+  late final _time = AnimationController(
+    vsync: this,
+    duration: Duration(
+      milliseconds: _thrown || widget.gone.verdict == Verdict.undecided
+          ? 300
+          : 460,
+    ),
+  )..forward().whenComplete(widget.onEnd);
+
+  @override
+  void dispose() {
+    _time.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final color = verdict == Verdict.keep ? Hue.keep : Hue.reject;
-    return Transform.rotate(
-      angle: small ? 0 : (verdict == Verdict.keep ? -0.14 : 0.14),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: small ? 8 : 16,
-          vertical: small ? 2 : 6,
-        ),
-        decoration: BoxDecoration(
-          color: const Color(0xB3151515),
-          border: Border.all(color: color, width: small ? 1.5 : 4),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Text(
-          verdictName(verdict),
-          style: TextStyle(
-            fontFamily: headline,
-            color: color,
-            fontSize: small ? 17 : 36,
+    final gone = widget.gone, area = widget.area;
+    final press = _thrown || gone.verdict == Verdict.undecided ? 0.0 : 0.42;
+    return AnimatedBuilder(
+      animation: _time,
+      child: _Card(gone.photo),
+      builder: (_, card) {
+        final t = _time.value;
+        final mark = press == 0 ? 1.0 : (t / press).clamp(0.0, 1.0);
+        final away = ((t - press) / (1 - press)).clamp(0.0, 1.0);
+        final go = _thrown
+            ? Curves.easeOut.transform(away)
+            : Curves.easeInCubic.transform(away);
+        final at = Offset.lerp(
+          gone.from,
+          Offset(gone.towards.dx * area.width, gone.towards.dy * area.height),
+          go,
+        )!;
+        return Transform.translate(
+          offset: at,
+          child: Transform.rotate(
+            angle: at.dx / area.width * 0.2,
+            child: Opacity(
+              opacity: 1 - Curves.easeIn.transform(away) * 0.6,
+              child: _Marked(
+                gone.photo,
+                force: switch (gone.verdict) {
+                  Verdict.keep => mark,
+                  Verdict.reject => -mark,
+                  Verdict.undecided => 0,
+                },
+                verdict: Verdict.undecided,
+                child: card!,
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

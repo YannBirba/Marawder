@@ -152,14 +152,14 @@ class Previews {
       );
       await _write(file(photo.id, PreviewSize.thumb), made.thumb);
       await _write(file(photo.id, PreviewSize.screen), made.screen);
-      final turned = source.rotation % 180 != 0;
+      final (w, h) = await _fullSize(source, screen.width >= screen.height);
       _store.previewDone(
         photo.id,
         ok: true,
         capturedAt: source.capturedAt,
         camera: source.camera,
-        width: turned ? source.rawHeight : source.rawWidth,
-        height: turned ? source.rawWidth : source.rawHeight,
+        width: w,
+        height: h,
         sharpness: made.sharpness,
         reasons: made.reasons,
       );
@@ -307,6 +307,19 @@ Future<ui.Image> _decode(_Extracted s, int? longEdge) async {
     descriptor.dispose();
     buffer.dispose();
   }
+}
+
+/// Size of the original, upright. Only RAW files say it themselves.
+Future<(int, int)> _fullSize(_Extracted s, bool landscape) async {
+  var (w, h) = (s.rawWidth, s.rawHeight);
+  if (w == 0) {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(s.bytes);
+    final descriptor = await ui.ImageDescriptor.encoded(buffer);
+    (w, h) = (descriptor.width, descriptor.height);
+    descriptor.dispose();
+    buffer.dispose();
+  }
+  return landscape == (w >= h) ? (w, h) : (h, w);
 }
 
 Future<ui.Image> _turned(ui.Image image, int quarters) async {

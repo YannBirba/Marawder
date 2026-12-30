@@ -31,6 +31,7 @@
 | 2026-12-29 | Four notifications | Card safe to format, upload stuck, AI finished, export or share ready |
 | 2026-12-29 | Automatic database backup, documented photo backup | Protects the sorting without rewriting a backup tool |
 | 2026-12-29 | Magical visual style | Project choice: parchment, ink, old map |
+| 2026-12-30 | Simple sorting screen, details on demand | Everything visible at once was judged ugly and heavy |
 | 2026-12-29 | Photos without RAW are sorted too | The app already sorts JPEG previews, so little extra work |
 | 2026-12-29 | Update check only, no statistics | Security updates get noticed without sending any data |
 

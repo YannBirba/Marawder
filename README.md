@@ -8,7 +8,7 @@
 
 A photo shoot means hundreds of heavy RAW files, and sorting them usually takes a computer and a lot of patience. Marawder lets you plug in your card, start sorting right away with a swipe, and finish on another device while the files upload to your server.
 
-![Marawder on a phone: import, grid, swipe, burst, comparison, crop and summary](docs/images/phone.jpg)
+![Marawder on a phone: welcome, map of the shoots, grid, sorting, details, burst, summary and settings](docs/images/phone.jpg)
 
 ## How it works
 

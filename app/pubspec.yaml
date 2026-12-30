@@ -35,6 +35,7 @@ flutter:
   uses-material-design: true
   shaders:
     - shaders/edit.frag
+    - shaders/paper.frag
   assets:
     - assets/fonts/OFL-imfellenglish.txt
     - assets/fonts/OFL-alegreyasans.txt
@@ -43,6 +44,8 @@ flutter:
     - family: IM Fell English
       fonts:
         - asset: assets/fonts/IMFeENrm28P.ttf
+        - asset: assets/fonts/IMFeENit28P.ttf
+          style: italic
     - family: Alegreya Sans
       fonts:
         - asset: assets/fonts/AlegreyaSans-Regular.ttf

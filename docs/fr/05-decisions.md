@@ -15,7 +15,7 @@
 | 2026-12-29 | Tri possible avant l'envoi | Gain de temps ; envoi des seules photos gardées en option |
 | 2026-12-29 | Serveur AGPL-3.0, app MIT | Serveur protégé d'une reprise fermée, app simple à publier sur les stores |
 | 2026-12-29 | Viser le plus petit serveur possible | Toucher un maximum d'auto-hébergeurs |
-| 2026-12-29 | Fonctions lourdes activées une par une | Plus précis que des niveaux ; chaque fonction a son test et son interrupteur |
+| 2026-12-29 | Fonctions gourmandes activées une par une | Plus précis que des niveaux ; chaque fonction a son test et son interrupteur |
 | 2026-12-29 | Web limité à l'administration et aux galeries | Le tri reste dans les apps |
 | 2026-12-29 | V1 sur Android, Windows et Linux | Les seules plateformes testables aujourd'hui ; iOS et macOS ensuite |
 | 2026-12-29 | Tous les formats RAW, cinq garantis | CR2, CR3, NEF, ARW et DNG de téléphone testés à chaque version |
@@ -31,6 +31,7 @@
 | 2026-12-29 | Quatre notifications | Carte sûre à formater, envoi bloqué, IA terminée, export ou partage prêt |
 | 2026-12-29 | Sauvegarde automatique de la base, documentée pour les photos | Protège le tri sans réécrire un outil de sauvegarde |
 | 2026-12-29 | Style visuel magique | Choix du projet : parchemin, encre, vieille carte |
+| 2026-12-30 | Écran de tri simple, détails à la demande | Tout montrer d'un coup a été jugé laid et chargé |
 | 2026-12-29 | Les photos sans RAW se trient aussi | L'app trie déjà des aperçus JPEG, donc peu de travail en plus |
 | 2026-12-29 | Vérification des mises à jour seulement, aucune statistique | Les correctifs de sécurité sont signalés sans rien envoyer |
 

@@ -11,14 +11,20 @@ import '../core/models.dart';
 import '../core/source.dart';
 import 'app.dart';
 import 'home.dart';
+import 'ink.dart';
+import 'pieces.dart';
+import 'prints.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
 /// Where a shoot ends: the counts, then what to do next. Nothing starts alone.
 class SummaryScreen extends StatefulWidget {
-  const SummaryScreen(this.shootId, {super.key});
+  const SummaryScreen(this.shootId, {super.key, this.arrived = false});
 
   final String shootId;
+
+  /// Reached by sorting the last photo.
+  final bool arrived;
 
   @override
   State<SummaryScreen> createState() => _SummaryScreenState();
@@ -27,6 +33,7 @@ class SummaryScreen extends StatefulWidget {
 class _SummaryScreenState extends State<SummaryScreen> {
   bool _busy = false;
   Timer? _follow;
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -48,6 +55,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   @override
   void dispose() {
     _follow?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -74,22 +82,35 @@ class _SummaryScreenState extends State<SummaryScreen> {
     await _refresh();
   }
 
-  Future<void> _export(String kind, List<Photo> photos) => _run((app) async {
-    await app.api.post('libraries/${app.library!.id}/exports', {
-      'kind': kind,
-      'photo_ids': [for (final p in photos) p.id],
+  Future<void> _export(String kind, List<Photo> photos) async {
+    var started = false;
+    await _run((app) async {
+      await app.api.post('libraries/${app.library!.id}/exports', {
+        'kind': kind,
+        'photo_ids': [for (final p in photos) p.id],
+      });
+      started = true;
+      return tr('Started. Follow the progress below.');
     });
-    return tr('Started. The result shows below.');
-  });
+    if (!started) return;
+    // The progress is the last thing on the screen, a phone hides it.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !_scroll.hasClients) return;
+    await _scroll.animateTo(
+      _scroll.position.maxScrollExtent,
+      duration: Duration(milliseconds: still(context) ? 1 : 400),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   Future<void> _cleanUp(Library library, List<Photo> rejected) async {
     if (!await confirm(
       context,
       tr('Move {n} photos to the trash?', {'n': rejected.length}),
       App.read(context).isDemo
-          ? tr('In the demo, no file is ever deleted.')
+          ? tr('In the demo, no file is deleted.')
           : tr(
-              'They can be restored for {days} days, then they are deleted for good.',
+              'You can restore them for {days} days. After that, they are deleted for good.',
               {'days': library.trashDays},
             ),
       tr('Move to the trash'),
@@ -134,7 +155,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
-            Text(tr('This link is shown only once.')),
+            Text(tr('Copy this link now: it will not be shown again.')),
             SelectableText(
               url!,
               style: const TextStyle(fontWeight: FontWeight.w700),
@@ -223,23 +244,26 @@ class _SummaryScreenState extends State<SummaryScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(shoot.name)),
-      body: MapBackground(
-        seed: 8,
-        child: Column720(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      body: Column720(
+        child: SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (kept.isNotEmpty) _Fan(kept.take(5).toList()),
+              _Arrival(done: shoot.undecided == 0, play: widget.arrived),
               Text(
                 shoot.undecided == 0
-                    ? tr('Every photo is sorted')
+                    ? tr('All sorted')
                     : tr('{n} photos still to sort', {'n': shoot.undecided}),
+                textAlign: TextAlign.center,
                 style: text.displaySmall,
               ),
-              const SizedBox(height: 16),
-              ProgressLine(shoot, height: 14),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 24,
+                alignment: WrapAlignment.center,
                 children: [
                   for (final (n, label, color) in [
                     (
@@ -252,21 +276,25 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       tr('Rejected photos', {'n': shoot.rejected}),
                       Hue.oxblood,
                     ),
-                    (shoot.undecided, tr('Undecided'), Hue.soft),
                   ])
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '$n ',
-                            style: TextStyle(
-                              fontFamily: headline,
-                              fontSize: 34,
-                              color: color,
+                    TweenAnimationBuilder(
+                      tween: IntTween(begin: still(context) ? n : 0, end: n),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, shown, _) => Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '$shown ',
+                              style: TextStyle(
+                                fontFamily: headline,
+                                fontSize: 40,
+                                color: color,
+                              ),
                             ),
-                          ),
-                          TextSpan(text: label, style: text.titleMedium),
-                        ],
+                            TextSpan(text: label, style: text.titleMedium),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -275,9 +303,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               if (app.isDemo) ...[
                 const SizedBox(height: 16),
                 Text(
-                  tr(
-                    'Demo: no photo is copied anywhere. Do not format your card.',
-                  ),
+                  tr('The demo copies nothing: do not format your card.'),
                   style: text.titleMedium,
                 ),
               ] else if (card.safe + card.onlyOnCard > 0) ...[
@@ -287,28 +313,26 @@ class _SummaryScreenState extends State<SummaryScreen> {
               const SizedBox(height: 20),
               if (library.canSort) ...[
                 _Action(
-                  icon: Icons.label_outline,
-                  title: tr('Write XMP files'),
+                  icon: Icons.link,
+                  title: tr('Share a gallery'),
                   text: tr(
-                    'Stars, colors and rejections, for Lightroom, darktable and others.',
+                    'The kept photos on a web page, opened by a secret link.',
                   ),
                   blocked: app.isDemo
-                      ? tr('Needs a server.')
-                      : !library.canWriteXmp
-                      ? tr('Not allowed in this library.')
-                      : judged.isEmpty
-                      ? tr('No sorted photo has reached the server yet.')
+                      ? tr('Available with a server.')
+                      : kept.isEmpty
+                      ? tr('Keep a photo first.')
                       : null,
-                  onTap: _busy ? null : () => _export('xmp', judged),
+                  onTap: _busy ? null : () => _share(shoot, kept),
                 ),
                 _Action(
                   icon: Icons.photo_library_outlined,
-                  title: tr('Export {n} JPEG files', {
+                  title: tr('Export {n} photos as JPEG', {
                     'n': app.isDemo ? kept.length : keptThere.length,
                   }),
-                  text: tr('Kept photos, with your edits.'),
+                  text: tr('The kept photos, with your edits.'),
                   blocked: app.isDemo
-                      ? tr('Needs a server.')
+                      ? tr('Available with a server.')
                       : editing?['enabled'] != true
                       ? tr('This feature is turned off on the server.')
                       : keptThere.isEmpty
@@ -316,41 +340,58 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       : null,
                   onTap: _busy ? null : () => _export('jpeg', keptThere),
                 ),
-                _Action(
-                  icon: Icons.link,
-                  title: tr('Share a gallery'),
-                  text: tr(
-                    'A web page with the kept photos, behind a secret link.',
-                  ),
-                  blocked: app.isDemo
-                      ? tr('Needs a server.')
-                      : kept.isEmpty
-                      ? tr('Keep a photo first.')
-                      : null,
-                  onTap: _busy ? null : () => _share(shoot, kept),
-                ),
-                if (library.hasImmich)
-                  _Action(
-                    icon: Icons.cloud_upload_outlined,
-                    title: tr('Send to Immich'),
-                    text: tr('Kept photos, with their XMP file if it exists.'),
-                    blocked: keptThere.isEmpty
-                        ? tr('No kept photo has reached the server yet.')
-                        : null,
-                    onTap: _busy ? null : () => _export('immich', keptThere),
-                  ),
               ],
               if (library.isOwner)
                 _Action(
                   icon: Icons.delete_outline,
-                  title: tr('Clean up the rejected photos'),
-                  text: tr('{n} photos to the trash.', {'n': rejected.length}),
+                  title: tr('Move rejected photos to the trash'),
+                  text: tr('{n} photos, restorable for {days} days.', {
+                    'n': rejected.length,
+                    'days': library.trashDays,
+                  }),
                   blocked: !library.canDelete
                       ? tr('Not allowed in this library.')
                       : rejected.isEmpty
-                      ? tr('Nothing to clean up.')
+                      ? tr('No rejected photos.')
                       : null,
                   onTap: _busy ? null : () => _cleanUp(library, rejected),
+                ),
+              if (library.canSort)
+                More(
+                  title: tr('Use in other software'),
+                  child: Column(
+                    children: [
+                      _Action(
+                        icon: Icons.label_outline,
+                        title: tr('Create XMP files'),
+                        text: tr(
+                          'Your stars, colors and rejections, readable by Lightroom and darktable.',
+                        ),
+                        blocked: app.isDemo
+                            ? tr('Available with a server.')
+                            : !library.canWriteXmp
+                            ? tr('Not allowed in this library.')
+                            : judged.isEmpty
+                            ? tr('No sorted photo has reached the server yet.')
+                            : null,
+                        onTap: _busy ? null : () => _export('xmp', judged),
+                      ),
+                      if (library.hasImmich)
+                        _Action(
+                          icon: Icons.cloud_upload_outlined,
+                          title: tr('Send to Immich'),
+                          text: tr(
+                            'The kept photos, with their XMP files if you created them.',
+                          ),
+                          blocked: keptThere.isEmpty
+                              ? tr('No kept photo has reached the server yet.')
+                              : null,
+                          onTap: _busy
+                              ? null
+                              : () => _export('immich', keptThere),
+                        ),
+                    ],
+                  ),
                 ),
               for (final e in exports.take(5))
                 _ExportLine(
@@ -391,11 +432,11 @@ class _CardStatus extends StatelessWidget {
         child: Text(
           onlyOnCard == 0
               ? tr(
-                  'All {n} photos are on the server and checked. You can format the card.',
+                  'All {n} photos are safe on the server. You can format the card.',
                   {'n': safe},
                 )
               : tr(
-                  '{n} photos are safe, {m} exist only on the card. Do not format it.',
+                  'Do not format the card yet. Safe on the server: {n}. Only on the card: {m}.',
                   {'n': safe, 'm': onlyOnCard},
                 ),
           style: Theme.of(context).textTheme.titleMedium,
@@ -422,23 +463,155 @@ class _Action extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Material(
-      color: Hue.sheet,
-      child: ListTile(
-        minVerticalPadding: 12,
-        enabled: blocked == null,
-        leading: Icon(icon),
-        title: Text(title, style: const TextStyle(fontSize: 19)),
-        subtitle: Text(
-          blocked ?? text,
-          style: const TextStyle(fontSize: 15, color: Hue.soft),
+  Widget build(BuildContext context) => Press(
+    depth: 0.02,
+    onTap: blocked == null ? onTap : null,
+    child: CustomPaint(
+      painter: const _Ruled(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
+        child: Opacity(
+          opacity: blocked == null ? 1 : 0.62,
+          child: Row(
+            spacing: 16,
+            children: [
+              Icon(icon, size: 28),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontFamily: headline,
+                        fontSize: 22,
+                        height: 1.15,
+                      ),
+                    ),
+                    Text(blocked ?? text, style: const TextStyle(fontSize: 16)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        onTap: onTap,
       ),
     ),
   );
+}
+
+/// A line drawn by hand between two actions.
+class _Ruled extends CustomPainter {
+  const _Ruled();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    Path()
+      ..moveTo(0, size.height)
+      ..quadraticBezierTo(
+        size.width * 0.45,
+        size.height - 2.5,
+        size.width,
+        size.height - 0.5,
+      ),
+    nib(1.1, color: Hue.line),
+  );
+
+  @override
+  bool shouldRepaint(_Ruled old) => false;
+}
+
+/// The kept photos, spread out like a hand of cards.
+class _Fan extends StatelessWidget {
+  const _Fan(this.photos);
+
+  final List<Photo> photos;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 176,
+    child: Once(
+      delay: const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutBack,
+      builder: (context, t) => Stack(
+        alignment: Alignment.center,
+        children: [
+          for (final (i, p) in photos.indexed)
+            Transform.translate(
+              offset: Offset(
+                (i - (photos.length - 1) / 2) *
+                    (photos.length > 3 ? 50 : 92) *
+                    t,
+                (i - (photos.length - 1) / 2).abs() * 9 * t,
+              ),
+              child: Transform.rotate(
+                angle: (i - (photos.length - 1) / 2) * 0.09 * t,
+                child: Print(
+                  seed: p.id.hashCode,
+                  border: 5,
+                  child: SizedBox(
+                    height: 112,
+                    width: 112 * ratioOf(p).clamp(0.7, 1.35),
+                    child: PreviewImage(p),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The last steps, up to the cross.
+class _Arrival extends StatelessWidget {
+  const _Arrival({required this.done, required this.play});
+
+  final bool done, play;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Once(
+      delay: Duration(milliseconds: play ? 500 : 0),
+      duration: Duration(milliseconds: play ? 1500 : 500),
+      curve: Curves.linear,
+      builder: (_, t) => CustomPaint(
+        size: const Size(230, 58),
+        painter: _ArrivalPainter(t, done),
+      ),
+    ),
+  );
+}
+
+class _ArrivalPainter extends CustomPainter {
+  const _ArrivalPainter(this.t, this.done);
+
+  final double t;
+  final bool done;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height, end = size.width - 40;
+    final path = Path()
+      ..moveTo(4, h * 0.7)
+      ..cubicTo(end * 0.35, h * 0.1, end * 0.6, h * 1.05, end - 12, h * 0.5);
+    if (!done) dashes(canvas, path, 1, nib(2.2, color: Hue.oxblood));
+    walk(canvas, path, done ? (t / 0.75).clamp(0, 1) : 0.45 * t);
+    cross(
+      canvas,
+      Rect.fromCenter(
+        center: Offset(size.width - 20, h * 0.48),
+        width: 34,
+        height: 34,
+      ),
+      done ? ((t - 0.75) / 0.25).clamp(0, 1) : 1,
+      nib(7, color: Hue.oxblood),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArrivalPainter old) => old.t != t || old.done != done;
 }
 
 class _ExportLine extends StatelessWidget {
@@ -516,7 +689,7 @@ class _ShareDialogState extends State<_ShareDialog> {
           ),
           DropdownButtonFormField<int>(
             initialValue: _days,
-            decoration: InputDecoration(labelText: tr('Closes after')),
+            decoration: InputDecoration(labelText: tr('Link valid for')),
             items: [
               for (final d in [7, 30, 90, 365])
                 DropdownMenuItem(
@@ -530,7 +703,7 @@ class _ShareDialogState extends State<_ShareDialog> {
             controller: _password,
             decoration: InputDecoration(
               labelText: tr('Password (optional)'),
-              helperText: tr('4 characters or more'),
+              helperText: tr('At least 4 characters'),
             ),
           ),
         ],

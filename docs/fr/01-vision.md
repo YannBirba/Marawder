@@ -58,8 +58,8 @@ Quand une carte est branchée, l'app découpe les photos en séances à chaque l
 | Rejeter | Glisser à gauche | `X` |
 | Passer sans décider | Glisser vers le haut | `→` |
 | Revenir | Glisser vers le bas | `←` |
-| Étoiles | Barre en bas de l'écran | `0` à `5` |
-| Couleur | Barre en bas de l'écran | `6` à `9` |
+| Étoiles | Détails, ouverts par le bouton entre les deux sceaux | `0` à `5` |
+| Couleur | Détails | `6` à `9` |
 | Zoom 100 % | Double appui | `Z` |
 | Comparer | Bouton dans une rafale | `C` |
 | Annuler | Bouton toujours visible | `Ctrl` ou `Cmd` + `Z` |
@@ -70,7 +70,7 @@ Tous les jugements sont disponibles en permanence, sans mode à changer :
 
 - **Garder et rejeter font avancer.** Étoiles et couleurs ne font pas avancer, pour pouvoir les combiner avant le geste final.
 - **Mettre une étoile à une photo non triée la garde.** L'annulation revient sur les deux.
-- Sur téléphone, étoiles et couleurs tiennent sur une seule barre, que l'on peut masquer.
+- **L'écran commence simple :** la photo, rejeter, garder. Un bouton ouvre étoiles, couleurs, retouche et zoom, et ils restent ouverts pour qui les veut. Les raccourcis clavier marchent dans tous les cas.
 
 Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres en une fois.
 
@@ -78,8 +78,14 @@ Dans une rafale, choisir la meilleure photo propose de rejeter toutes les autres
 
 Un univers magique : parchemin, encre et animations inspirées d'une vieille carte qui se dessine toute seule.
 
+- **L'accueil est une carte.** Les séances sont des lieux reliés par un sentier ; les empreintes montrent où en est le tri, et un sceau de cire ferme les séances terminées.
+- **Chaque séance a sa palette.** Deux encres et un paysage (mer, étoiles, montagnes, dunes, forêt) sont choisis d'après les couleurs de sa photo de couverture. Les tirages tiennent par des coins en papier, une punaise en laiton, de l'adhésif ou un trombone.
+- **Les miniatures sont de vrais tirages.** Bord de papier déchiré, coins relevés, lumière qui suit le doigt. Le relief dit la décision : les photos gardées se soulèvent, les rejetées s'enfoncent et brunissent, un ruban relie une rafale.
+- **Juger est un geste physique.** Garder presse un sceau de cire sur la photo, rejeter la raye à l'encre, et une photo lancée trop court revient comme un ressort.
+- **Une action principale par écran,** toujours celle au sceau de cire. Le reste attend derrière « détails » ou un menu.
+
 - **Les photos d'abord.** Sur l'écran de tri, le tour de la photo est d'une encre sombre et unie, car un fond coloré fausse le jugement de l'exposition et des teintes. Le parchemin habille les barres, l'accueil, l'import et le bilan.
-- **Les animations ne ralentissent jamais le tri.** Elles se jouent entre les écrans, pas entre les photos, et respectent le réglage « réduire les animations » de l'appareil.
+- **Les animations ne ralentissent jamais le tri.** La photo suivante est là tout de suite et peut être jugée pendant que la précédente s'envole. Elles respectent le réglage « réduire les animations » de l'appareil.
 - **Un univers original.** À part le clin d'œil du nom, rien ne vient des films ou des livres Harry Potter : ni image, ni personnage, ni police, ni citation.
 - Le texte sur parchemin garde un contraste lisible (WCAG AA).
 
