@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [vellum+wax, vellum+icon, vellum+strip, vellum+press, connect --no-enable-impeller, vellum+seal --no-enable-impeller]
+        probe: [wax-shadow, wax-path, wax-arcs, wax-other, tack, clip]
         gpu: [swiftshader_indirect]
     steps:
       - uses: actions/checkout@v4

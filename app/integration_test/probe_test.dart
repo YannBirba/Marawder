@@ -110,6 +110,10 @@ void main() {
             child: SealButton(label: 'Seal', icon: Icons.key, onTap: () {}),
           ),
         ),
+        'wax-shadow' ||
+        'wax-path' ||
+        'wax-arcs' ||
+        'wax-other' => Vellum(child: paint((c, s) => _wax(c, s, probe))),
         'vellum+wax' => const Vellum(
           child: Center(child: Seal(size: 68, color: Hue.oxblood, icon: null)),
         ),
@@ -204,3 +208,52 @@ void main() {
 }
 
 class _N extends Notifier {}
+
+void _wax(Canvas canvas, Size s, String part) {
+  const r = 34.0, color = Hue.oxblood;
+  final at = s.center(Offset.zero);
+  final wax = Path();
+  for (var i = 0; i <= 72; i++) {
+    final a = i / 72 * 2 * math.pi;
+    final d =
+        r * (0.94 + 0.045 * math.sin(a * 5 + 1) + 0.03 * math.sin(a * 9 + 4));
+    final p = at + Offset(math.cos(a), math.sin(a)) * d;
+    i == 0 ? wax.moveTo(p.dx, p.dy) : wax.lineTo(p.dx, p.dy);
+  }
+  final light = Color.lerp(color, Colors.white, 0.28)!;
+  final dark = Color.lerp(color, Colors.black, 0.45)!;
+  final fill = Paint()
+    ..shader = ui.Gradient.radial(
+      at.translate(-r * 0.35, -r * 0.45),
+      r * 1.7,
+      [light, color, dark],
+      const [0, 0.42, 1],
+    );
+  if (part == 'wax-shadow') {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCircle(center: at.translate(0, r * 0.07), radius: r * 0.94),
+        const Radius.circular(r * 0.94),
+      ),
+      shade(r * 0.1, alpha: 0.4, color: Colors.black),
+    );
+  }
+  if (part == 'wax-path') canvas.drawPath(wax, fill);
+  if (part == 'wax-arcs') {
+    canvas
+      ..drawCircle(at, r * 0.68, Paint()..color = dark.withValues(alpha: 0.35))
+      ..drawArc(
+        Rect.fromCircle(center: at, radius: r * 0.7),
+        math.pi * 0.95,
+        math.pi * 0.8,
+        false,
+        nib(r * 0.05, color: dark, alpha: 0.7),
+      );
+  }
+  // Without a gradient on an uneven path.
+  if (part == 'wax-other') {
+    canvas
+      ..drawPath(wax, Paint()..color = color)
+      ..drawCircle(at, r * 0.88, fill);
+  }
+}
