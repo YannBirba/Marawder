@@ -31,6 +31,7 @@
 | 2026-12-29 | Quatre notifications | Carte sûre à formater, envoi bloqué, IA terminée, export ou partage prêt |
 | 2026-12-29 | Sauvegarde automatique de la base, documentée pour les photos | Protège le tri sans réécrire un outil de sauvegarde |
 | 2026-12-29 | Style visuel magique | Choix du projet : parchemin, encre, vieille carte |
+| 2026-12-30 | Écran de tri simple, détails à la demande | Tout montrer d'un coup a été jugé laid et chargé |
 | 2026-12-29 | Les photos sans RAW se trient aussi | L'app trie déjà des aperçus JPEG, donc peu de travail en plus |
 | 2026-12-29 | Vérification des mises à jour seulement, aucune statistique | Les correctifs de sécurité sont signalés sans rien envoyer |
 

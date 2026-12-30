@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,8 @@ import '../core/i18n.dart';
 import '../core/shoots.dart';
 import '../core/source.dart';
 import 'app.dart';
+import 'ink.dart';
+import 'pieces.dart';
 import 'shoot.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -198,16 +201,14 @@ class _ImportScreenState extends State<ImportScreen> {
     final photos = chosen.fold(0, (n, s) => n + s.photos.length);
     final size = chosen.fold(0, (n, s) => n + s.bytes);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Import'))),
+      appBar: AppBar(),
       body: Column720(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           children: [
             Text(
-              tr('{n} shoots found, split wherever you paused for a while.', {
-                'n': _shoots.length,
-              }),
-              style: text.titleMedium,
+              tr('{n} shoots found', {'n': _shoots.length}),
+              style: text.displaySmall,
             ),
             if (widget.known > 0)
               Padding(
@@ -222,41 +223,47 @@ class _ImportScreenState extends State<ImportScreen> {
             const SizedBox(height: 16),
             for (final (i, s) in _shoots.indexed) _shoot(i, s, text),
             const SizedBox(height: 12),
-            if (!App.of(context).isDemo) ...[
-              Text(tr('Which originals to send?'), style: text.titleLarge),
-              RadioGroup<bool>(
-                groupValue: _keptOnly,
-                onChanged: (v) => setState(() => _keptOnly = v!),
+            if (!App.of(context).isDemo)
+              More(
+                title: tr('Which originals to send?'),
                 child: Column(
                   children: [
-                    RadioListTile(
-                      value: false,
-                      title: Text(tr('All of them')),
-                      subtitle: Text(
-                        tr('The safest: rejected photos are saved too.'),
+                    RadioGroup<bool>(
+                      groupValue: _keptOnly,
+                      onChanged: (v) => setState(() => _keptOnly = v!),
+                      child: Column(
+                        children: [
+                          RadioListTile(
+                            value: false,
+                            title: Text(tr('All of them')),
+                            subtitle: Text(
+                              tr('The safest: rejected photos are saved too.'),
+                            ),
+                          ),
+                          RadioListTile(
+                            value: true,
+                            title: Text(tr('Kept photos only')),
+                            subtitle: Text(
+                              tr('The others will exist only on the card.'),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    RadioListTile(
-                      value: true,
-                      title: Text(tr('Kept photos only')),
+                    SwitchListTile(
+                      value: _copyFirst,
+                      onChanged: (v) => setState(() => _copyFirst = v),
+                      title: Text(tr('Copy to this device first')),
                       subtitle: Text(
-                        tr('The others will exist only on the card.'),
+                        tr(
+                          'To unplug the card sooner. Needs {size} of free space.',
+                          {'size': bytes(size)},
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              SwitchListTile(
-                value: _copyFirst,
-                onChanged: (v) => setState(() => _copyFirst = v),
-                title: Text(tr('Copy to this device first')),
-                subtitle: Text(
-                  tr('To unplug the card sooner. Needs {size} of free space.', {
-                    'size': bytes(size),
-                  }),
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -266,15 +273,10 @@ class _ImportScreenState extends State<ImportScreen> {
           child: Column720(
             width: 420,
             asBar: true,
-            child: SizedBox(
-              height: 52,
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: photos == 0 ? null : _import,
-                child: Text(
-                  tr('Import {n} photos and start sorting', {'n': photos}),
-                ),
-              ),
+            child: SealButton(
+              onTap: photos == 0 ? null : _import,
+              icon: Icons.style_outlined,
+              label: tr('Import {n} photos and start sorting', {'n': photos}),
             ),
           ),
         ),
@@ -282,57 +284,87 @@ class _ImportScreenState extends State<ImportScreen> {
     );
   }
 
-  Widget _shoot(int i, ProposedShoot s, TextTheme text) => Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.fromLTRB(4, 8, 12, 4),
-    color: Hue.sheet,
+  Widget _shoot(int i, ProposedShoot s, TextTheme text) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Checkbox(
-          value: s.selected,
-          semanticLabel: _name(s).text,
-          onChanged: (v) => setState(() => s.selected = v!),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _name(s),
-                enabled: s.selected,
-                style: text.titleLarge,
-                maxLength: 200,
-                decoration: InputDecoration(
-                  counterText: '',
-                  isDense: true,
-                  filled: false,
-                  border: const UnderlineInputBorder(),
-                  hintText: tr('Name of the shoot'),
+        Press(
+          depth: 0.2,
+          selected: s.selected,
+          label: _name(s).text,
+          onTap: () => setState(() => s.selected = !s.selected),
+          child: SizedBox.square(
+            dimension: 58,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Hue.soft, width: 1.4),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${shortDay(s.start)}, ${hour(s.start)} – ${hour(s.end)} · '
-                '${tr('{n} photos', {'n': s.photos.length})} · ${bytes(s.bytes)}',
-              ),
-              Wrap(
-                children: [
-                  if (i > 0)
-                    TextButton(
-                      onPressed: () => _merge(i),
-                      child: Text(tr('Merge with the previous one')),
-                    ),
-                  if (s.photos.length > 1)
-                    TextButton(
-                      onPressed: () => _split(i),
-                      child: Text(tr('Split')),
-                    ),
-                ],
-              ),
-            ],
+                AnimatedScale(
+                  scale: s.selected ? 1 : 0,
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutBack,
+                  child: const Seal(size: 46),
+                ),
+              ],
+            ),
           ),
         ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: s.selected ? 1 : 0.45,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _name(s),
+                  enabled: s.selected,
+                  style: text.headlineSmall,
+                  maxLength: 200,
+                  decoration: InputDecoration(
+                    counterText: '',
+                    isDense: true,
+                    filled: false,
+                    border: const UnderlineInputBorder(),
+                    hintText: tr('Name of the shoot'),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${tr('{n} photos', {'n': s.photos.length})}, ${bytes(s.bytes)}\n'
+                  '${shortDay(s.start)}, ${hour(s.start)} – ${hour(s.end)}',
+                  style: const TextStyle(color: Hue.soft),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (i > 0 || s.photos.length > 1)
+          PopupMenuButton<VoidCallback>(
+            tooltip: tr('Merge or split'),
+            onSelected: (act) => act(),
+            itemBuilder: (_) => [
+              if (i > 0)
+                PopupMenuItem(
+                  value: () => _merge(i),
+                  child: Text(tr('Merge with the previous one')),
+                ),
+              if (s.photos.length > 1)
+                PopupMenuItem(
+                  value: () => unawaited(_split(i)),
+                  child: Text(tr('Split')),
+                ),
+            ],
+          ),
       ],
     ),
   );

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/i18n.dart';
 import '../core/models.dart';
+import 'ink.dart';
 import 'sort.dart';
 import 'theme.dart';
 import 'zoom.dart';
@@ -75,7 +76,8 @@ class _CompareScreenState extends State<CompareScreen> {
 
   Widget _pane(Photo p) {
     final verdict = _decisions[p]!.verdict;
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         border: Border.all(
@@ -113,18 +115,28 @@ class _CompareScreenState extends State<CompareScreen> {
                       tr('Keep {name}', {'name': p.name}),
                     ),
                   ])
-                    IconButton.filled(
+                    Press(
+                      depth: 0.2,
                       tooltip: label,
-                      isSelected: verdict == v,
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                        backgroundColor: verdict == v
-                            ? color
-                            : const Color(0xCC151515),
-                        foregroundColor: verdict == v ? Hue.night : color,
+                      selected: verdict == v,
+                      onTap: () => _set(p, v),
+                      child: SizedBox.square(
+                        dimension: 52,
+                        child: verdict == v && v == Verdict.keep
+                            ? const Seal(size: 52)
+                            : DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: verdict == v
+                                      ? Hue.oxblood
+                                      : const Color(0xCC131313),
+                                ),
+                                child: Icon(
+                                  icon,
+                                  color: verdict == v ? Hue.nightText : color,
+                                ),
+                              ),
                       ),
-                      onPressed: () => _set(p, v),
-                      icon: Icon(icon),
                     ),
                 ],
               ),
@@ -135,7 +147,7 @@ class _CompareScreenState extends State<CompareScreen> {
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Text(
-                verdict == Verdict.undecided ? p.name : verdictName(verdict),
+                verdict == Verdict.undecided ? '' : verdictName(verdict),
                 style: const TextStyle(shadows: [Shadow(blurRadius: 4)]),
               ),
             ),

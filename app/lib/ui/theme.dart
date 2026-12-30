@@ -1,24 +1,30 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Parchment for planning, dark neutral ink around the photos: a coloured
+import 'ink.dart';
+
+/// Vellum and ink for planning, neutral dark around the photos: a coloured
 /// surround distorts how exposure and tones are judged.
 abstract final class Hue {
-  static const paper = Color(0xFFEFE3C6);
-  static const sheet = Color(0xFFF8F0DC);
-  static const ink = Color(0xFF2B1D12);
-  static const soft = Color(0xFF6B5236);
-  static const line = Color(0xFFC9B48A);
-  static const oxblood = Color(0xFF7A2318);
-  static const moss = Color(0xFF3C5A2A);
+  static const paper = Color(0xFFDDC291);
+  static const sheet = Color(0xFFF3E3BD);
+  static const ink = Color(0xFF26150A);
+  static const soft = Color(0xFF4A2E18);
+  static const line = Color(0xFFA17C4C);
 
-  static const night = Color(0xFF151515);
-  static const nightRaised = Color(0xFF242424);
-  static const nightText = Color(0xFFE8E4DC);
-  static const nightSoft = Color(0xFFA5A19A);
-  static const keep = Color(0xFF8FBF6A);
-  static const reject = Color(0xFFE58A78);
-  static const gold = Color(0xFFE3B95B);
+  /// Sealing wax.
+  static const oxblood = Color(0xFF7E1A13);
+
+  /// Verdigris, the copper green of old maps.
+  static const moss = Color(0xFF17493F);
+
+  static const night = Color(0xFF131313);
+  static const nightRaised = Color(0xFF232323);
+  static const nightText = Color(0xFFEDEAE4);
+  static const nightSoft = Color(0xFFA8A6A1);
+  static const keep = Color(0xFF63B8A4);
+  static const reject = Color(0xFFE07A66);
+  static const gold = Color(0xFFDFB256);
 }
 
 const headline = 'IM Fell English';
@@ -66,14 +72,18 @@ ThemeData nightTheme() => _theme(
 );
 
 ThemeData _theme(ColorScheme colors) {
-  const shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(4)),
-  );
+  const shape = HandCut();
   final base = ThemeData(
     colorScheme: colors,
     fontFamily: 'Alegreya Sans',
-    scaffoldBackgroundColor: colors.surface,
+    // The vellum of each route shows through.
+    scaffoldBackgroundColor: colors.brightness == Brightness.dark
+        ? colors.surface
+        : Colors.transparent,
     splashFactory: InkRipple.splashFactory,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {for (final p in TargetPlatform.values) p: const LeanIn()},
+    ),
   );
   TextStyle? fell(TextStyle? s) =>
       s?.copyWith(fontFamily: headline, color: colors.onSurface, height: 1.15);
@@ -83,13 +93,15 @@ ThemeData _theme(ColorScheme colors) {
       .apply(fontSizeFactor: 1.08);
   return base.copyWith(
     textTheme: t.copyWith(
+      displayLarge: fell(t.displayLarge),
+      displayMedium: fell(t.displayMedium),
       displaySmall: fell(t.displaySmall),
       headlineMedium: fell(t.headlineMedium),
       headlineSmall: fell(t.headlineSmall),
       titleLarge: fell(t.titleLarge),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: colors.surface,
+      backgroundColor: Colors.transparent,
       foregroundColor: colors.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -101,16 +113,16 @@ ThemeData _theme(ColorScheme colors) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         shape: shape,
-        minimumSize: const Size(48, 48),
+        minimumSize: const Size(48, 52),
         textStyle: t.titleMedium?.copyWith(fontWeight: FontWeight.w500),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         shape: shape,
-        minimumSize: const Size(48, 48),
+        minimumSize: const Size(48, 52),
         foregroundColor: colors.onSurface,
-        side: BorderSide(color: colors.outline),
+        side: BorderSide(color: colors.outline, width: 1.4),
         textStyle: t.titleMedium?.copyWith(fontWeight: FontWeight.w500),
       ),
     ),
@@ -138,7 +150,13 @@ ThemeData _theme(ColorScheme colors) {
       backgroundColor: Hue.ink,
       contentTextStyle: t.bodyLarge?.copyWith(color: Hue.sheet),
       shape: shape,
-      width: 420,
+      width: 370,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: colors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
     ),
     dividerTheme: DividerThemeData(color: colors.outlineVariant, space: 1),
   );

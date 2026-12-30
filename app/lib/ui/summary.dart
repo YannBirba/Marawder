@@ -11,14 +11,19 @@ import '../core/models.dart';
 import '../core/source.dart';
 import 'app.dart';
 import 'home.dart';
+import 'ink.dart';
+import 'pieces.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
 /// Where a shoot ends: the counts, then what to do next. Nothing starts alone.
 class SummaryScreen extends StatefulWidget {
-  const SummaryScreen(this.shootId, {super.key});
+  const SummaryScreen(this.shootId, {super.key, this.arrived = false});
 
   final String shootId;
+
+  /// Reached by sorting the last photo.
+  final bool arrived;
 
   @override
   State<SummaryScreen> createState() => _SummaryScreenState();
@@ -223,45 +228,44 @@ class _SummaryScreenState extends State<SummaryScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(shoot.name)),
-      body: MapBackground(
-        seed: 8,
-        child: Column720(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            children: [
-              Text(
-                shoot.undecided == 0
-                    ? tr('Every photo is sorted')
-                    : tr('{n} photos still to sort', {'n': shoot.undecided}),
-                style: text.displaySmall,
-              ),
-              const SizedBox(height: 16),
-              ProgressLine(shoot, height: 14),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 24,
-                children: [
-                  for (final (n, label, color) in [
-                    (
-                      shoot.kept,
-                      tr('Kept photos', {'n': shoot.kept}),
-                      Hue.moss,
-                    ),
-                    (
-                      shoot.rejected,
-                      tr('Rejected photos', {'n': shoot.rejected}),
-                      Hue.oxblood,
-                    ),
-                    (shoot.undecided, tr('Undecided'), Hue.soft),
-                  ])
-                    Text.rich(
+      body: Column720(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            if (kept.isNotEmpty) _Fan(kept.take(5).toList()),
+            _Arrival(done: shoot.undecided == 0, play: widget.arrived),
+            Text(
+              shoot.undecided == 0
+                  ? tr('Every photo is sorted')
+                  : tr('{n} photos still to sort', {'n': shoot.undecided}),
+              textAlign: TextAlign.center,
+              style: text.displaySmall,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 24,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final (n, label, color) in [
+                  (shoot.kept, tr('Kept photos', {'n': shoot.kept}), Hue.moss),
+                  (
+                    shoot.rejected,
+                    tr('Rejected photos', {'n': shoot.rejected}),
+                    Hue.oxblood,
+                  ),
+                ])
+                  TweenAnimationBuilder(
+                    tween: IntTween(begin: still(context) ? n : 0, end: n),
+                    duration: const Duration(milliseconds: 900),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, shown, _) => Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: '$n ',
+                            text: '$shown ',
                             style: TextStyle(
                               fontFamily: headline,
-                              fontSize: 34,
+                              fontSize: 40,
                               color: color,
                             ),
                           ),
@@ -269,102 +273,114 @@ class _SummaryScreenState extends State<SummaryScreen> {
                         ],
                       ),
                     ),
-                ],
+                  ),
+              ],
+            ),
+            const TransferStatus(),
+            if (app.isDemo) ...[
+              const SizedBox(height: 16),
+              Text(
+                tr(
+                  'Demo: no photo is copied anywhere. Do not format your card.',
+                ),
+                style: text.titleMedium,
               ),
-              const TransferStatus(),
-              if (app.isDemo) ...[
-                const SizedBox(height: 16),
-                Text(
-                  tr(
-                    'Demo: no photo is copied anywhere. Do not format your card.',
-                  ),
-                  style: text.titleMedium,
-                ),
-              ] else if (card.safe + card.onlyOnCard > 0) ...[
-                const SizedBox(height: 16),
-                _CardStatus(card.safe, card.onlyOnCard),
-              ],
-              const SizedBox(height: 20),
-              if (library.canSort) ...[
-                _Action(
-                  icon: Icons.label_outline,
-                  title: tr('Write XMP files'),
-                  text: tr(
-                    'Stars, colors and rejections, for Lightroom, darktable and others.',
-                  ),
-                  blocked: app.isDemo
-                      ? tr('Needs a server.')
-                      : !library.canWriteXmp
-                      ? tr('Not allowed in this library.')
-                      : judged.isEmpty
-                      ? tr('No sorted photo has reached the server yet.')
-                      : null,
-                  onTap: _busy ? null : () => _export('xmp', judged),
-                ),
-                _Action(
-                  icon: Icons.photo_library_outlined,
-                  title: tr('Export {n} JPEG files', {
-                    'n': app.isDemo ? kept.length : keptThere.length,
-                  }),
-                  text: tr('Kept photos, with your edits.'),
-                  blocked: app.isDemo
-                      ? tr('Needs a server.')
-                      : editing?['enabled'] != true
-                      ? tr('This feature is turned off on the server.')
-                      : keptThere.isEmpty
-                      ? tr('No kept photo has reached the server yet.')
-                      : null,
-                  onTap: _busy ? null : () => _export('jpeg', keptThere),
-                ),
-                _Action(
-                  icon: Icons.link,
-                  title: tr('Share a gallery'),
-                  text: tr(
-                    'A web page with the kept photos, behind a secret link.',
-                  ),
-                  blocked: app.isDemo
-                      ? tr('Needs a server.')
-                      : kept.isEmpty
-                      ? tr('Keep a photo first.')
-                      : null,
-                  onTap: _busy ? null : () => _share(shoot, kept),
-                ),
-                if (library.hasImmich)
-                  _Action(
-                    icon: Icons.cloud_upload_outlined,
-                    title: tr('Send to Immich'),
-                    text: tr('Kept photos, with their XMP file if it exists.'),
-                    blocked: keptThere.isEmpty
-                        ? tr('No kept photo has reached the server yet.')
-                        : null,
-                    onTap: _busy ? null : () => _export('immich', keptThere),
-                  ),
-              ],
-              if (library.isOwner)
-                _Action(
-                  icon: Icons.delete_outline,
-                  title: tr('Clean up the rejected photos'),
-                  text: tr('{n} photos to the trash.', {'n': rejected.length}),
-                  blocked: !library.canDelete
-                      ? tr('Not allowed in this library.')
-                      : rejected.isEmpty
-                      ? tr('Nothing to clean up.')
-                      : null,
-                  onTap: _busy ? null : () => _cleanUp(library, rejected),
-                ),
-              for (final e in exports.take(5))
-                _ExportLine(
-                  e,
-                  onRetry: () => _run((app) async {
-                    await app.api.post('exports/${e['id']}/retry', {});
-                    return null;
-                  }),
-                  onSave: e['kind'] == 'jpeg' && ids.isNotEmpty
-                      ? () => _save(e, photos)
-                      : null,
-                ),
+            ] else if (card.safe + card.onlyOnCard > 0) ...[
+              const SizedBox(height: 16),
+              _CardStatus(card.safe, card.onlyOnCard),
             ],
-          ),
+            const SizedBox(height: 20),
+            if (library.canSort) ...[
+              _Action(
+                icon: Icons.link,
+                title: tr('Share a gallery'),
+                text: tr(
+                  'A web page with the kept photos, behind a secret link.',
+                ),
+                blocked: app.isDemo
+                    ? tr('Needs a server.')
+                    : kept.isEmpty
+                    ? tr('Keep a photo first.')
+                    : null,
+                onTap: _busy ? null : () => _share(shoot, kept),
+              ),
+              _Action(
+                icon: Icons.photo_library_outlined,
+                title: tr('Export {n} JPEG files', {
+                  'n': app.isDemo ? kept.length : keptThere.length,
+                }),
+                text: tr('Kept photos, with your edits.'),
+                blocked: app.isDemo
+                    ? tr('Needs a server.')
+                    : editing?['enabled'] != true
+                    ? tr('This feature is turned off on the server.')
+                    : keptThere.isEmpty
+                    ? tr('No kept photo has reached the server yet.')
+                    : null,
+                onTap: _busy ? null : () => _export('jpeg', keptThere),
+              ),
+            ],
+            if (library.isOwner)
+              _Action(
+                icon: Icons.delete_outline,
+                title: tr('Clean up the rejected photos'),
+                text: tr('{n} photos to the trash.', {'n': rejected.length}),
+                blocked: !library.canDelete
+                    ? tr('Not allowed in this library.')
+                    : rejected.isEmpty
+                    ? tr('Nothing to clean up.')
+                    : null,
+                onTap: _busy ? null : () => _cleanUp(library, rejected),
+              ),
+            if (library.canSort)
+              More(
+                title: tr('For Lightroom, darktable, Immich'),
+                child: Column(
+                  children: [
+                    _Action(
+                      icon: Icons.label_outline,
+                      title: tr('Write XMP files'),
+                      text: tr(
+                        'Stars, colors and rejections, for Lightroom, darktable and others.',
+                      ),
+                      blocked: app.isDemo
+                          ? tr('Needs a server.')
+                          : !library.canWriteXmp
+                          ? tr('Not allowed in this library.')
+                          : judged.isEmpty
+                          ? tr('No sorted photo has reached the server yet.')
+                          : null,
+                      onTap: _busy ? null : () => _export('xmp', judged),
+                    ),
+                    if (library.hasImmich)
+                      _Action(
+                        icon: Icons.cloud_upload_outlined,
+                        title: tr('Send to Immich'),
+                        text: tr(
+                          'Kept photos, with their XMP file if it exists.',
+                        ),
+                        blocked: keptThere.isEmpty
+                            ? tr('No kept photo has reached the server yet.')
+                            : null,
+                        onTap: _busy
+                            ? null
+                            : () => _export('immich', keptThere),
+                      ),
+                  ],
+                ),
+              ),
+            for (final e in exports.take(5))
+              _ExportLine(
+                e,
+                onRetry: () => _run((app) async {
+                  await app.api.post('exports/${e['id']}/retry', {});
+                  return null;
+                }),
+                onSave: e['kind'] == 'jpeg' && ids.isNotEmpty
+                    ? () => _save(e, photos)
+                    : null,
+              ),
+          ],
         ),
       ),
     );
@@ -422,23 +438,154 @@ class _Action extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Material(
-      color: Hue.sheet,
-      child: ListTile(
-        minVerticalPadding: 12,
-        enabled: blocked == null,
-        leading: Icon(icon),
-        title: Text(title, style: const TextStyle(fontSize: 19)),
-        subtitle: Text(
-          blocked ?? text,
-          style: const TextStyle(fontSize: 15, color: Hue.soft),
+  Widget build(BuildContext context) => Press(
+    depth: 0.02,
+    onTap: blocked == null ? onTap : null,
+    child: CustomPaint(
+      painter: const _Ruled(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
+        child: Opacity(
+          opacity: blocked == null ? 1 : 0.62,
+          child: Row(
+            spacing: 16,
+            children: [
+              Icon(icon, size: 28),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontFamily: headline,
+                        fontSize: 22,
+                        height: 1.15,
+                      ),
+                    ),
+                    Text(blocked ?? text, style: const TextStyle(fontSize: 16)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        onTap: onTap,
       ),
     ),
   );
+}
+
+/// A line drawn by hand between two actions.
+class _Ruled extends CustomPainter {
+  const _Ruled();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    Path()
+      ..moveTo(0, size.height)
+      ..quadraticBezierTo(
+        size.width * 0.45,
+        size.height - 2.5,
+        size.width,
+        size.height - 0.5,
+      ),
+    nib(1.1, color: Hue.line),
+  );
+
+  @override
+  bool shouldRepaint(_Ruled old) => false;
+}
+
+/// The kept photos, spread out like a hand of cards.
+class _Fan extends StatelessWidget {
+  const _Fan(this.photos);
+
+  final List<Photo> photos;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 176,
+    child: Once(
+      delay: const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutBack,
+      builder: (context, t) => Stack(
+        alignment: Alignment.center,
+        children: [
+          for (final (i, p) in photos.indexed)
+            Transform.translate(
+              offset: Offset(
+                (i - (photos.length - 1) / 2) *
+                    (photos.length > 3 ? 50 : 92) *
+                    t,
+                (i - (photos.length - 1) / 2).abs() * 9 * t,
+              ),
+              child: Transform.rotate(
+                angle: (i - (photos.length - 1) / 2) * 0.09 * t,
+                child: Print(
+                  border: 5,
+                  child: SizedBox(
+                    height: 112,
+                    width: 112 * ratioOf(p).clamp(0.7, 1.35),
+                    child: PreviewImage(p),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The last steps, up to the cross.
+class _Arrival extends StatelessWidget {
+  const _Arrival({required this.done, required this.play});
+
+  final bool done, play;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Once(
+      delay: Duration(milliseconds: play ? 500 : 0),
+      duration: Duration(milliseconds: play ? 1500 : 500),
+      curve: Curves.linear,
+      builder: (_, t) => CustomPaint(
+        size: const Size(230, 58),
+        painter: _ArrivalPainter(t, done),
+      ),
+    ),
+  );
+}
+
+class _ArrivalPainter extends CustomPainter {
+  const _ArrivalPainter(this.t, this.done);
+
+  final double t;
+  final bool done;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height, end = size.width - 40;
+    final path = Path()
+      ..moveTo(4, h * 0.7)
+      ..cubicTo(end * 0.35, h * 0.1, end * 0.6, h * 1.05, end - 12, h * 0.5);
+    if (!done) dashes(canvas, path, 1, nib(2.2, color: Hue.oxblood));
+    walk(canvas, path, done ? (t / 0.75).clamp(0, 1) : 0.45 * t);
+    cross(
+      canvas,
+      Rect.fromCenter(
+        center: Offset(size.width - 20, h * 0.48),
+        width: 34,
+        height: 34,
+      ),
+      done ? ((t - 0.75) / 0.25).clamp(0, 1) : 1,
+      nib(7, color: Hue.oxblood),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArrivalPainter old) => old.t != t || old.done != done;
 }
 
 class _ExportLine extends StatelessWidget {

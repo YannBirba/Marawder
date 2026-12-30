@@ -58,8 +58,8 @@ When a card is plugged in, the app splits the photos into shoots wherever there 
 | Reject | Swipe left | `X` |
 | Skip without deciding | Swipe up | `→` |
 | Go back | Swipe down | `←` |
-| Stars | Bar at the bottom of the screen | `0` to `5` |
-| Color | Bar at the bottom of the screen | `6` to `9` |
+| Stars | Details, opened by the button between the two seals | `0` to `5` |
+| Color | Details | `6` to `9` |
 | 100% zoom | Double tap | `Z` |
 | Compare | Button inside a burst | `C` |
 | Undo | Always-visible button | `Ctrl` or `Cmd` + `Z` |
@@ -70,7 +70,7 @@ Every kind of judgment is available at all times, with no mode to switch:
 
 - **Keep and reject move to the next photo.** Stars and colors do not, so they can be combined before the final gesture.
 - **Giving a star to an undecided photo keeps it.** Undo reverts both.
-- On a phone, stars and colors fit on a single bar that can be hidden.
+- **The screen starts simple:** the photo, reject, keep. One button opens stars, colors, editing and zoom, and stays open for those who want them. Keyboard shortcuts work either way.
 
 In a burst, picking the best photo offers to reject all the others at once.
 
@@ -78,8 +78,12 @@ In a burst, picking the best photo offers to reject all the others at once.
 
 A magical world: parchment, ink, and animations inspired by an old map that draws itself.
 
+- **Home is a map.** Shoots are places joined by a trail; footprints show how far each one is sorted, and a wax seal closes the finished ones.
+- **Judging is physical.** Keeping presses a wax seal on the photo, rejecting strikes it out in ink, and a photo that is not thrown far enough springs back.
+- **One main action per screen,** always the one with the wax seal. The rest waits behind "details" or a menu.
+
 - **Photos come first.** On the sorting screen, the area around the photo is plain dark ink, because a colored background distorts how exposure and tones are judged. Parchment is used for bars, home, import and summary screens.
-- **Animations never slow sorting down.** They play between screens, not between photos, and follow the device's "reduce motion" setting.
+- **Animations never slow sorting down.** The next photo is there at once and can be judged while the previous one flies away. They follow the device's "reduce motion" setting.
 - **An original world.** Apart from the wink in the project's name, nothing is taken from the Harry Potter films or books: no images, characters, fonts or quotes.
 - Text on parchment keeps a readable contrast (WCAG AA).
 

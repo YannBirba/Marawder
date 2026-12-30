@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'ui/app.dart';
 import 'ui/connect.dart';
 import 'ui/home.dart';
+import 'ui/ink.dart';
+import 'ui/pieces.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -46,9 +48,13 @@ class MarawderApp extends StatelessWidget {
       home: Builder(
         builder: (context) {
           final app = App.of(context);
-          return app.isConnected || app.isDemo
-              ? const HomeScreen()
-              : const ConnectScreen();
+          final inside = app.isConnected || app.isDemo;
+          return Unfold(
+            key: ValueKey(inside),
+            child: Vellum(
+              child: inside ? const HomeScreen() : const ConnectScreen(),
+            ),
+          );
         },
       ),
     ),

@@ -49,16 +49,18 @@ void main() {
     final app = await App.open(folder: folder, notifier: heard);
     app.changeSetting('language', 'fr');
     final stage = Stage(tester, app);
-    final Stage(:until, :settle, :shoot, :size) = stage;
+    final Stage(:until, :settle, :shoot, :size, :press) = stage;
     await stage.open();
 
     await size(412, 892);
     await shoot('01-connect');
+    await tester.tap(find.text('Me connecter avec mon mot de passe'));
+    await settle();
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), _server);
     await tester.enterText(fields.at(1), _email);
     await tester.enterText(fields.at(2), _password);
-    await tester.tap(find.text('Se connecter'));
+    await press(find.text('Se connecter'));
     await until(() => app.library != null, 'connection');
     app.selectLibrary(
       app.store.libraries().firstWhere((l) => l.name == 'Photos').id,
@@ -126,6 +128,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyX);
     await settle(200);
     expect(of(first[1]), Verdict.reject);
+    await tester.tap(find.byTooltip('Afficher les détails'));
+    await settle();
     await tester.tap(find.byTooltip('4 étoiles'));
     await tester.tap(find.byTooltip('Bleu'));
     await settle(200);
@@ -142,7 +146,7 @@ void main() {
         .photos(other.id)
         .where((p) => p.stackId != null)
         .toList();
-    await tester.tap(find.text(other.name).first);
+    await press(find.text(other.name).first);
     await settle();
     await tester.tap(find.textContaining(RegExp(r'^Trier')));
     await settle();
@@ -197,11 +201,13 @@ void main() {
     );
     expect(heard.transfers.map((t) => t.$2), everyElement(0));
 
-    await tester.tap(find.text(other.name).first);
+    await press(find.text(other.name).first);
     await settle();
     await tester.tap(find.text('Bilan'));
     await shoot('13-summary');
-    await tester.tap(find.text('Écrire les fichiers XMP'));
+    await press(find.text('Pour Lightroom, darktable, Immich'));
+    await settle();
+    await press(find.text('Écrire les fichiers XMP'));
     await until(
       () => find.textContaining('5 sur 5').evaluate().isNotEmpty,
       'XMP files',

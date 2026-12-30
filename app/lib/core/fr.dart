@@ -55,7 +55,6 @@ const french = <String, String>{
   'Sort your photos while they travel to your server.':
       'Trie tes photos pendant qu’elles voyagent vers ton serveur.',
   'Scan the QR code': 'Scanner le QR code',
-  'It is on your server, on the "My account" page. Or connect with your password:': 'Il est sur ton serveur, à la page « Mon compte ». Ou connecte-toi avec ton mot de passe :',
   'Server address': 'Adresse du serveur',
   'Email': 'E-mail',
   'Password': 'Mot de passe',
@@ -92,10 +91,6 @@ const french = <String, String>{
   'This folder cannot be read.': 'Ce dossier est illisible.',
   'Shoot of {day}': 'Séance du {day}',
   'Import': 'Importer',
-  '{n} shoots found, split wherever you paused for a while.':
-      '{n} séances trouvées, séparées à chaque longue pause.',
-  '{n} shoots found, split wherever you paused for a while.|1':
-      '{n} séance trouvée.',
   '{n} files already imported are left out.':
       '{n} fichiers déjà importés sont laissés de côté.',
   '{n} files already imported are left out.|1':
@@ -147,8 +142,6 @@ const french = <String, String>{
   'Back': 'Retour',
   'Suggestion: {reasons}': 'Suggestion : {reasons}',
   'Edit': 'Retoucher',
-  'Hide stars and colors': 'Masquer les étoiles et les couleurs',
-  'Show stars and colors': 'Afficher les étoiles et les couleurs',
   'Undo': 'Annuler le dernier choix',
   'This photo was deleted.': 'Cette photo a été supprimée.',
   'Photo {i} of the burst': 'Photo {i} de la rafale',
@@ -278,4 +271,16 @@ const french = <String, String>{
   'Demo: no photo is copied anywhere. Do not format your card.':
       "Démo : aucune photo n’est copiée ailleurs. Ne formate pas ta carte.",
   'Needs a server.': 'Demande un serveur.',
+  'Connect with my password': 'Me connecter avec mon mot de passe',
+  'It is on your server, on the "My account" page.':
+      'Il est sur ton serveur, dans la page « Mon compte ».',
+  'Slide right to keep, left to reject':
+      'Glisse à droite pour garder, à gauche pour rejeter',
+  'Zoom': 'Zoom',
+  'Show the details': 'Afficher les détails',
+  'Hide the details': 'Masquer les détails',
+  'For Lightroom, darktable, Immich': 'Pour Lightroom, darktable, Immich',
+  '{n} shoots found': '{n} séances trouvées',
+  '{n} shoots found|1': '{n} séance trouvée',
+  'Merge or split': 'Fusionner ou séparer',
 };
