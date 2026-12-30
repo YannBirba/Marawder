@@ -6,7 +6,24 @@ flags="--dart-define=SERVER=http://10.0.2.2:8080 --dart-define=EMAIL=test@exampl
   --dart-define=PASSWORD=journey-pass-1 --dart-define=SHOTS=pictures"
 integration_test/make_card.sh /tmp/phone/Camera
 adb push /tmp/phone/Camera /sdcard/DCIM/
-adb shell content call --uri content://media --method scan_volume --arg external_primary
+# Android 10 has no command to index a whole volume, only one file at a time.
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 30 ]; then
+  for file in /tmp/phone/Camera/*; do
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+      -d "file:///sdcard/DCIM/Camera/$(basename "$file")" < /dev/null > /dev/null
+  done
+else
+  adb shell content call --uri content://media --method scan_volume --arg external_primary
+fi
+want=$(find /tmp/phone/Camera -type f | wc -l)
+tries=0
+while :; do
+  found=$(adb shell content query --uri content://media/external/images/media --projection _display_name | grep -c IMG_0 || true)
+  [ "$found" -eq "$want" ] && break
+  tries=$((tries + 1))
+  [ "$tries" -lt 60 ] || { echo "Android indexed $found photos out of $want"; exit 1; }
+  sleep 1
+done
 # Installed first, to grant what a person would accept on the screen.
 # shellcheck disable=SC2086
 flutter build apk --debug --target-platform android-x64 -t integration_test/journey_test.dart $flags
