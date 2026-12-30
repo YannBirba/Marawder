@@ -29,10 +29,20 @@ done
 flutter build apk --debug --target-platform android-x64 -t integration_test/journey_test.dart $flags
 adb install -g build/app/outputs/flutter-apk/app-debug.apk
 adb logcat -c
+# Written as it comes: nothing can be read from an emulator that has died.
+adb logcat '*:W' flutter:I > "$1/logcat.txt" &
 status=0
 # shellcheck disable=SC2086
 flutter test integration_test/journey_test.dart -d emulator-5554 $flags || status=$?
 flutter test integration_test/demo_test.dart -d emulator-5554 --dart-define=SHOTS=pictures || status=$?
-adb logcat -d -t 400 '*:W' > "$1/logcat.txt" || true
-adb pull /sdcard/Pictures/Marawder "$1" || true
+# adb waits forever for a device that is gone.
+timeout 60 adb pull /sdcard/Pictures/Marawder "$1" || true
+timeout 10 adb kill-server || true
+if [ "$status" -ne 0 ]; then
+  echo '--- Last words of the phone'
+  tail -n 80 "$1/logcat.txt"
+  echo '--- Last words of the machine'
+  free -m
+  sudo dmesg | tail -n 30
+fi
 exit $status

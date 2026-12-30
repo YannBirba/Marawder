@@ -45,6 +45,7 @@ class Stage {
   }
 
   Future<void> shoot(String name) async {
+    debugPrint('Screen $name');
     await settle();
     if (_shots.isEmpty) return;
     final boundary =
