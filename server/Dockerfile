@@ -12,19 +12,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 RUN curl -fsSL "https://www.libraw.org/data/LibRaw-${LIBRAW_VERSION}.tar.gz" -o /libraw.tar.gz \
  && echo "${LIBRAW_SHA256}  /libraw.tar.gz" | sha256sum -c - \
  && mkdir /src && tar xzf /libraw.tar.gz -C /src --strip-components=1 \
- && cd /src && ./configure --prefix=/opt/libraw --disable-shared --enable-static --disable-openmp \
- && make -j"$(nproc)" && make install
+ && cd /src && ./configure --disable-shared --enable-static --disable-openmp \
+ && make -j"$(nproc)" bin/dcraw_emu
 
 FROM dunglas/frankenphp:1-php8.4-trixie
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl gnupg imagemagick libheif-plugin-libde265 libimage-exiftool-perl supervisor util-linux \
+      ca-certificates curl gnupg imagemagick libjpeg62-turbo libheif-plugin-libde265 libimage-exiftool-perl supervisor util-linux \
  && install -d /usr/share/postgresql-common/pgdg \
  && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/key.asc \
  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/key.asc] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
  && apt-get update && apt-get install -y --no-install-recommends postgresql-client-17 \
  && install-php-extensions pdo_pgsql pcntl intl opcache zip \
  && rm -rf /var/lib/apt/lists/*
-COPY --from=libraw /opt/libraw/bin/dcraw_emu /usr/local/bin/dcraw_emu
+COPY --from=libraw /src/bin/dcraw_emu /usr/local/bin/dcraw_emu
 COPY docker/php.ini /usr/local/etc/php/conf.d/marawder.ini
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 COPY docker/supervisord.conf /etc/supervisor/supervisord.conf

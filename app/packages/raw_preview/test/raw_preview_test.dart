@@ -10,6 +10,14 @@ import 'package:test/test.dart';
 import 'support/dng.dart';
 
 void main() {
+  test('encodes a JPEG and refuses a wrong size', () {
+    final pixels = Uint8List(64 * 48 * 4)..fillRange(0, 64 * 48 * 4, 200);
+    final jpeg = encodeJpeg(pixels, 64, 48);
+    expect(jpeg.sublist(0, 3), [0xFF, 0xD8, 0xFF]);
+    expect(jpeg.sublist(jpeg.length - 2), [0xFF, 0xD9]);
+    expect(() => encodeJpeg(pixels, 65, 48), throwsArgumentError);
+  });
+
   late Directory dir;
   setUpAll(() => dir = Directory.systemTemp.createTempSync('raw_preview_'));
   tearDownAll(() => dir.deleteSync(recursive: true));

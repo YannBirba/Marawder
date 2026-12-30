@@ -1,0 +1,51 @@
+name: marawder
+description: Sort RAW photos in seconds, on your own server.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  crypto: ^3.0.8
+  ffi: ^2.2.0
+  file_selector: ^1.1.0
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^23.2.0
+  http: ^1.7.0
+  material_ui: ^1.14.0
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  raw_preview:
+    path: packages/raw_preview
+  sqlite3: ^3.9.4
+  url_launcher: ^6.3.3
+  uuid: ^4.7.0
+  wakelock_plus: ^1.8.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  shaders:
+    - shaders/edit.frag
+  assets:
+    - assets/fonts/OFL-imfellenglish.txt
+    - assets/fonts/OFL-alegreyasans.txt
+  fonts:
+    - family: IM Fell English
+      fonts:
+        - asset: assets/fonts/IMFeENrm28P.ttf
+    - family: Alegreya Sans
+      fonts:
+        - asset: assets/fonts/AlegreyaSans-Regular.ttf
+        - asset: assets/fonts/AlegreyaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/AlegreyaSans-Bold.ttf
+          weight: 700
