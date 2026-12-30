@@ -1,0 +1,95 @@
+name: server
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: marawder
+          POSTGRES_PASSWORD: marawder
+          POSTGRES_DB: marawder_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U marawder" --health-interval 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: marawder
+      DB_PASSWORD: marawder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: 'pdo_pgsql, intl, gd', coverage: none }
+      - run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl imagemagick libraw-bin postgresql-client
+      - run: composer install --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpunit
+
+  vision:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vision
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13', cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests
+
+  # Installs Marawder as the documentation says, then uses it with the real app.
+  whole:
+    runs-on: ubuntu-latest
+    env:
+      SERVER: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: |
+          # Outside the checkout, which flutter-action reads in full.
+          mkdir /tmp/data && sudo chown 1000:1000 /tmp/data
+          printf 'MARAWDER_PHOTOS=/tmp/data\nDB_PASSWORD=only-for-this-test\nMARAWDER_VISION_URL=http://vision:8900\n' > .env
+          docker compose --profile vision up -d --build
+          for i in $(seq 60); do curl -fsS -o /dev/null $SERVER/setup && break; sleep 2; done
+          .github/scripts/first-account.sh $SERVER test@example.com journey-pass-1
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.50.4, cache: true }
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb imagemagick libimage-exiftool-perl
+      - name: From the card to the summary, with a second device
+        working-directory: app
+        run: |
+          integration_test/make_card.sh /tmp/card
+          mkdir -p /tmp/shots
+          xvfb-run -a -s '-screen 0 1400x1000x24' flutter test integration_test/journey_test.dart -d linux \
+            --dart-define=SERVER=$SERVER --dart-define=EMAIL=test@example.com \
+            --dart-define=PASSWORD=journey-pass-1 --dart-define=CARD=/tmp/card --dart-define=SHOTS=/tmp/shots
+      - name: Back up, then restore
+        run: |
+          count() { docker compose exec -T database psql -U marawder -At -c 'select count(*), sum(stars) from decisions'; }
+          before=$(count)
+          docker compose exec -T server php artisan marawder:backup
+          docker compose exec -T database psql -U marawder -c 'delete from decisions'
+          # Only the server's user may list this folder.
+          sudo sh -c 'cat /tmp/data/backups/*.dump' > /tmp/backup.dump
+          .github/scripts/restore.sh /tmp/backup.dump
+          test "$(count)" = "$before"
+          for i in $(seq 30); do curl -fsS $SERVER/health && exit 0; sleep 2; done; exit 1
+      - if: failure()
+        run: docker compose logs --tail 200
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: /tmp/shots

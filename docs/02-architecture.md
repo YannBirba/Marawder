@@ -31,8 +31,9 @@ Everything installs from a single Docker Compose file. Without the Vision contai
 | Database | PostgreSQL | Strong constraints and concurrent writes from workers |
 | Job queue | Laravel's database driver | Avoids Redis; more than enough for this load |
 | RAW reading | LibRaw | Embedded previews and decoding, under LGPL 2.1 or CDDL 1.0 |
+| JPEG in the app | Flutter's decoder, stb_image_write to encode | Nothing more to build on each platform |
 | Metadata and XMP | ExifTool | Updates an existing XMP file without losing the other fields |
-| Image analysis | Python, OpenCV, ONNX Runtime | Mature tools; isolated container with no database access |
+| Image analysis | Python and OpenCV, which also runs the models | Mature tools; isolated container with no database access |
 
 ## Features and hardware
 
@@ -40,7 +41,7 @@ The goal is to run on the smallest hardware possible: 2 64-bit cores (x86-64 or 
 
 **Always on:** upload, sorting, bursts, comparison, XMP, trash, galleries, Immich, in-app AI.
 
-**Tested one by one** (thresholds to be set from measurements in step 0):
+**Tested one by one** (the thresholds are first estimates):
 
 | Feature | What the test measures | Recommended if |
 |---|---|---|
@@ -81,7 +82,7 @@ Pages served by Laravel. None of them offers sorting.
 
 ## Connecting a device
 
-- **Phone:** scan the QR code shown on the "My account" page. It holds the server address and a code that works once and expires after 5 minutes. The app trades it for its own token.
+- **Phone:** scan the QR code shown on the "My account" page. It is read on the device, without Google Play services. It holds the server address and a code that works once and expires after 5 minutes. The app trades it for its own token.
 - **Computer:** enter the server address, email and password.
 - An invitation is a link that opens "My account": the person picks a password, then connects their devices.
 - Repeated failed attempts are slowed down, for passwords and codes alike.
@@ -105,10 +106,10 @@ In the second mode, a rejected or undecided photo **exists only on the card**. T
 
 **Why not chunked upload (tus)?** A RAW file is 25 to 60 MB: a dropped connection loses at worst one file per upload in progress, not the whole shoot. Later, on iOS, a chunked upload could also pause when the app goes to the background ([one developer's report](https://github.com/tus/TUSKit/issues/193)). Resuming therefore happens at batch level.
 
-**Background upload:** the [background_downloader](https://pub.dev/documentation/background_downloader/latest/) package hands uploads to the operating system and covers all 5 platforms. The system can stop them without warning, so the app compares its list with the server's each time it opens.
+**Background upload:** the app sends the files itself, reading them straight from the card. On Android, a permanent notification lets it go on with the screen off; Android 15 limits this to six hours a day, and closing the app stops it. Every step is written to the local database, so the app resumes where it stopped. The [background_downloader](https://pub.dev/documentation/background_downloader/latest/) package first considered would have needed a copy of each file.
 
 **SD card on a phone:** once unplugged, a card can no longer be read. The app therefore offers two modes and shows the space needed:
-- **Direct:** the card stays plugged in and the app stays open.
+- **Direct:** the card stays plugged in until the end.
 - **Copy first:** copy to the phone, then upload in the background.
 
 ## Photo formats
@@ -149,7 +150,7 @@ This simple rule is acceptable because no decision ever deletes a file.
 - A suggestion never changes a decision.
 - Each result keeps the model version, so the analysis can be run again after an update.
 - Face detection: [YuNet](https://huggingface.co/opencv/face_detection_yunet), a small MIT-licensed model that runs on the CPU.
-- Closed eyes: **model to be found**. No candidate under a free license has been validated yet.
+- Closed eyes: [open-closed-eye-0001](https://github.com/openvinotoolkit/open_model_zoo/tree/master/models/public/open-closed-eye-0001), a very small Apache 2.0 model. It has only been checked on three faces so far.
 
 Photos never leave the user's own server to be analyzed.
 
@@ -160,7 +161,7 @@ Three settings: exposure, white balance, crop (with straightening).
 - The RAW file is never modified. Settings are stored separately and can be reverted.
 - The app shows an approximate, immediate rendering on the preview.
 - The server develops the RAW file with LibRaw for JPEG export, one photo at a time. The RAW file must therefore have been uploaded.
-- The final result may differ slightly from the approximate rendering. The app shows the final JPEG before any sharing.
+- The final result may differ slightly from the approximate rendering. Galleries show the preview with the edits applied; the exported JPEG can be saved on the device.
 - Settings are not written to XMP: each program interprets them in its own way.
 
 ## Storage
@@ -204,14 +205,14 @@ An existing XMP file is completed, never replaced.
 
 - **"Card safe to format" is a promise.** In "kept photos only" mode, the app never says it while photos exist only on the card. It says instead: "120 photos are safe, 80 exist only on the card".
 - Each notification can be turned off, per device.
-- **No Google service.** Instant push on Android would require going through an outside relay. The app asks the server for news in the background instead, so notifications detected by the server may arrive 15 minutes late or more. On a computer they are immediate while the app is open.
+- **No Google service.** Instant push on Android would require going through an outside relay. The app asks the server for news instead, about once a minute while it is open or sending. Closed, it says nothing: the two notifications detected by the server then wait for the next opening, without a system notification.
 
 ## Backups
 
 - Every night, the server saves a copy of its database in a `backups/` folder next to the photos. The last 14 copies are kept.
 - The user backs up the photos and this folder with their usual tool. The documentation gives examples and the full restore procedure.
 - A failed or missing backup shows on the "Server status" page.
-- Restoring is tested automatically: a backup nobody has ever restored proves nothing.
+- Restoring is tested automatically: a backup nobody has ever restored proves nothing. The procedure is in the [installation guide](07-installation.md#restore).
 - XMP files are a second safety net: once exported, the sorting survives even without the database.
 
 ## Outbound connections
@@ -231,7 +232,9 @@ There are no statistics, not even anonymous ones.
 - Every access to a photo, preview or export checks library membership.
 - File paths are always computed by the server, never taken from the app.
 - A RAW file is untrusted input: decoders run without elevated rights, with time and memory limits.
-- HTTPS is required outside the local network.
+- HTTPS is required outside the local network: the app refuses anything else.
+- A pairing link opened from another app always asks for confirmation, showing the server's address.
+- The device's token is kept in the app's local database. On a computer, its folder can only be read by its user.
 
 ## When things go wrong
 
@@ -240,6 +243,7 @@ There are no statistics, not even anonymous ones.
 | Connection lost during upload | The incomplete file is discarded, then sent again |
 | Same file sent twice | Same identifier and same hash: the server answers "already received" |
 | Corrupted file | Refused with a clear message; the app reports it and carries on |
+| File deleted by hand on the server | Asked for again if another device imports the card |
 | Unrecognized RAW file | Kept and marked "no preview available", never lost |
 | Disk almost full | Uploads are refused before the disk fills up |
 | Job run twice | Same result; only one job per photo and per type |

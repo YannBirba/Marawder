@@ -66,7 +66,7 @@ These choices are part of the plan, but come from writing it rather than from an
 | Upload | One request per file, no chunking |
 | External library | Read-only by default |
 | Vision container | In Python, optional |
-| Heavy feature thresholds | Editing 20 s, faces 2 s, eyes 1 s: assumptions to measure |
+| Heavy feature thresholds | Editing 20 s, faces 2 s, eyes 1 s: not measured on a small server yet |
 | Default upload mode | Send everything |
 | Automatic advance | After keep or reject, not after stars or color |
 | Pause that starts a new shoot | 3 hours, adjustable |
@@ -75,7 +75,13 @@ These choices are part of the plan, but come from writing it rather than from an
 | "My account" page | Open to every user, separate from the administration |
 | Database backups kept | The last 14 |
 | LibRaw license | CDDL 1.0, of the two offered |
-| Shrinking previews in the app | A JPEG library such as libjpeg-turbo |
+| Previews in the app | Decoded by Flutter, written with stb_image_write, instead of building libjpeg-turbo |
+| Bursts | An identifier shared by the photos, instead of a table: nothing else had to be stored |
+| Upload | Sent by the app itself with an Android foreground service, instead of background_downloader |
+| QR codes | Read by ZXing, without Google services |
+| Renaming a shoot | The folder on the server keeps its first name, so that other programs do not lose the files |
+| Oldest Android version | Android 10 |
+| Exported JPEG | Brightness matched to the camera's own preview |
 | Sorting screen background | Plain dark ink around the photo, parchment elsewhere |
 
 ## Risks
@@ -87,14 +93,14 @@ These choices are part of the plan, but come from writing it rather than from an
 | Card larger than the phone's free space | Copying first is impossible | Direct mode, card plugged in |
 | LibRaw must be built for each platform | No sorting before upload, more work for the server | First prototype of step 0. Fallback: previews extracted by the server |
 | Rejected photos left only on the card | Lost if the card is formatted | Send everything by default, count shown and warning |
-| Final rendering differs from the in-app one | Unpleasant surprise when sharing | Final JPEG shown before sharing |
+| Final rendering differs from the in-app one | Unpleasant surprise when sharing | Same computation on both sides, brightness matched, and a notice on the editing screen |
 | 2 cores and 2 GB is too optimistic | Slow or overloaded server | Measurements in step 0 before any announcement |
 | No Apple hardware during v1 | Unpleasant surprises when moving to iOS and macOS | Avoid platform-specific code, build early for Apple |
 | "High efficiency" NEF files not decoded | No editing for some recent Nikon cameras | Check in step 0; sorting still possible with the preview |
 | Decoration distracts from the photos | Tones judged wrongly, slower sorting | Neutral area around the photo, no animation between photos, tried in the mockup |
 | HEIC not readable everywhere | iPhone photos missing on some computers | Check in step 0; the server can convert the preview |
 | Sorting screen too crowded | Sorting is no longer "super easy" | Mockup to try on a phone before step 1 |
-| No good free "closed eyes" model | Missing feature | Train a small model or postpone |
+| "Closed eyes" model checked on very few faces | Wrong suggestions | Measure on annotated photos; can be turned off |
 | XMP read differently by each program | Sorting lost on export | Real tests and a setting per program |
 | Camera too recent for LibRaw | No preview | File kept, LibRaw updated |
 | Size limit on a proxy or tunnel | Large RAW files refused | Common limits to check and document |

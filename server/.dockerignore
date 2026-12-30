@@ -1,0 +1,7 @@
+/vendor
+/storage
+/.env*
+/tests
+/node_modules
+/database/*.sqlite
+/bootstrap/cache/*.php

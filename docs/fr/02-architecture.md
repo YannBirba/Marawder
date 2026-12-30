@@ -31,8 +31,9 @@ Tout s'installe avec un seul fichier Docker Compose. Sans le conteneur Vision, l
 | Base | PostgreSQL | Contraintes solides et écritures simultanées des workers |
 | File de tâches | Pilote base de données de Laravel | Évite Redis ; largement suffisant pour cette charge |
 | Lecture des RAW | LibRaw | Aperçus intégrés et décodage, sous licence LGPL 2.1 ou CDDL 1.0 |
+| JPEG dans l'app | Décodeur de Flutter, stb_image_write pour encoder | Rien de plus à compiler sur chaque plateforme |
 | Métadonnées et XMP | ExifTool | Modifie un XMP existant sans perdre les autres champs |
-| Analyse d'image | Python, OpenCV, ONNX Runtime | Outils mûrs ; conteneur isolé, sans accès à la base |
+| Analyse d'image | Python et OpenCV, qui exécute aussi les modèles | Outils mûrs ; conteneur isolé, sans accès à la base |
 
 ## Fonctions selon le matériel
 
@@ -40,7 +41,7 @@ L'objectif est de tourner sur le plus petit matériel possible : 2 cœurs 64 bit
 
 **Toujours actives :** envoi, tri, rafales, comparaison, XMP, corbeille, galeries, Immich, IA de l'app.
 
-**Testées une par une** (seuils à fixer par des mesures à l'étape 0) :
+**Testées une par une** (les seuils sont une première estimation) :
 
 | Fonction | Ce que le test mesure | Recommandée si |
 |---|---|---|
@@ -81,7 +82,7 @@ Des pages servies par Laravel. Aucune ne permet de trier.
 
 ## Connecter un appareil
 
-- **Téléphone :** scanner le QR code de la page « Mon compte ». Il contient l'adresse du serveur et un code valable une seule fois, pendant 5 minutes. L'app l'échange contre son propre jeton.
+- **Téléphone :** scanner le QR code de la page « Mon compte ». Il est lu sur l'appareil, sans les services Google Play. Il contient l'adresse du serveur et un code valable une seule fois, pendant 5 minutes. L'app l'échange contre son propre jeton.
 - **Ordinateur :** saisir l'adresse du serveur, l'email et le mot de passe.
 - Une invitation est un lien qui ouvre « Mon compte » : la personne choisit un mot de passe, puis connecte ses appareils.
 - Les échecs répétés sont ralentis, pour les mots de passe comme pour les codes.
@@ -105,10 +106,10 @@ Avec le second mode, une photo rejetée ou non triée **n'existe que sur la cart
 
 **Pourquoi pas d'envoi découpé (tus) ?** Un RAW pèse 25 à 60 Mo : une coupure fait perdre au pire un fichier par envoi en cours, pas la séance. Plus tard, sur iOS, un envoi découpé pourrait en plus se mettre en pause quand l'app passe en arrière-plan ([retour d'un développeur](https://github.com/tus/TUSKit/issues/193)). La reprise se fait donc au niveau du lot.
 
-**Arrière-plan :** le paquet [background_downloader](https://pub.dev/documentation/background_downloader/latest/) confie l'envoi au système et couvre les 5 plateformes. Le système peut l'interrompre sans prévenir, donc l'app compare sa liste à celle du serveur à chaque ouverture.
+**Arrière-plan :** l'app envoie elle-même les fichiers, en les lisant directement sur la carte. Sur Android, une notification permanente lui permet de continuer écran éteint ; Android 15 limite cela à six heures par jour, et fermer l'app arrête l'envoi. Chaque étape est notée dans la base locale, donc l'app reprend où elle s'était arrêtée. Le paquet [background_downloader](https://pub.dev/documentation/background_downloader/latest/), envisagé au départ, aurait demandé une copie de chaque fichier.
 
 **Carte SD sur téléphone :** une carte débranchée devient illisible. L'app propose donc deux modes, avec l'espace nécessaire affiché :
-- **Direct :** la carte reste branchée et l'app ouverte.
+- **Direct :** la carte reste branchée jusqu'à la fin.
 - **Copier d'abord :** copie sur le téléphone, puis envoi en arrière-plan.
 
 ## Formats de photo
@@ -149,7 +150,7 @@ Ce choix simple est acceptable, car aucune décision ne supprime de fichier.
 - Une suggestion ne modifie jamais une décision.
 - Chaque résultat garde la version du modèle, pour pouvoir relancer l'analyse après une mise à jour.
 - Détection des visages : [YuNet](https://huggingface.co/opencv/face_detection_yunet), petit modèle sous licence MIT qui tourne sur processeur.
-- Yeux fermés : **modèle à trouver**. Aucun candidat sous licence libre n'est encore validé.
+- Yeux fermés : [open-closed-eye-0001](https://github.com/openvinotoolkit/open_model_zoo/tree/master/models/public/open-closed-eye-0001), un très petit modèle sous licence Apache 2.0. Il n'a été vérifié que sur trois visages.
 
 Les photos ne quittent jamais le serveur de l'utilisateur pour être analysées.
 
@@ -160,7 +161,7 @@ Trois réglages : exposition, balance des blancs, recadrage (avec redressement).
 - Le RAW n'est jamais modifié. Les réglages sont enregistrés à part et réversibles.
 - L'app montre un rendu approché sur l'aperçu, donc immédiat.
 - Le serveur développe le RAW avec LibRaw pour l'export JPEG, une photo à la fois. Le RAW doit donc avoir été envoyé.
-- Le résultat final peut différer légèrement du rendu approché. L'app montre le JPEG final avant tout partage.
+- Le résultat final peut différer légèrement du rendu approché. Les galeries montrent l'aperçu avec les retouches ; le JPEG exporté peut être enregistré sur l'appareil.
 - Les réglages ne sont pas écrits dans le XMP : chaque logiciel les interprète à sa façon.
 
 ## Stockage
@@ -204,14 +205,14 @@ Un XMP existant est complété, jamais remplacé.
 
 - **« Carte sûre à formater » est une promesse.** En mode « seulement les photos gardées », l'app ne le dit jamais tant que des photos n'existent que sur la carte. Elle dit à la place : « 120 photos sont en sécurité, 80 n'existent que sur la carte ».
 - Chaque notification se désactive, appareil par appareil.
-- **Aucun service Google.** Une notification instantanée sur Android obligerait à passer par un relais externe. L'app interroge plutôt le serveur en arrière-plan : les notifications détectées par le serveur peuvent donc arriver avec 15 minutes de retard ou plus. Sur ordinateur, elles sont immédiates tant que l'app est ouverte.
+- **Aucun service Google.** Une notification instantanée sur Android obligerait à passer par un relais externe. L'app interroge plutôt le serveur, environ une fois par minute, tant qu'elle est ouverte ou qu'elle envoie. Fermée, elle ne dit rien : les deux notifications détectées par le serveur attendent alors l'ouverture suivante, sans notification du système.
 
 ## Sauvegardes
 
 - Chaque nuit, le serveur enregistre une copie de sa base dans un dossier `backups/`, à côté des photos. Les 14 dernières copies sont conservées.
 - L'utilisateur sauvegarde les photos et ce dossier avec son outil habituel. La documentation donne des exemples et la procédure complète de restauration.
 - Une sauvegarde échouée ou absente est signalée sur la page « État du serveur ».
-- La restauration est testée automatiquement : une sauvegarde jamais restaurée ne prouve rien.
+- La restauration est testée automatiquement : une sauvegarde jamais restaurée ne prouve rien. La procédure est dans le [guide d'installation](07-installation.md#restaurer).
 - Les XMP sont une seconde sécurité : une fois exporté, le tri survit même sans la base.
 
 ## Connexions sortantes
@@ -231,7 +232,9 @@ Il n'y a aucune statistique, même anonyme.
 - Chaque accès à une photo, un aperçu ou un export vérifie l'appartenance à la bibliothèque.
 - Les chemins de fichiers sont toujours calculés par le serveur, jamais repris de l'app.
 - Un RAW est un fichier non fiable : les décodeurs tournent sans droits élevés, avec limites de temps et de mémoire.
-- HTTPS est obligatoire hors réseau local.
+- HTTPS est obligatoire hors réseau local : l'app refuse tout le reste.
+- Un lien d'appairage ouvert depuis une autre app demande toujours confirmation, en affichant l'adresse du serveur.
+- Le jeton de l'appareil est gardé dans la base locale de l'app. Sur ordinateur, seul son utilisateur peut lire ce dossier.
 
 ## Quand ça se passe mal
 
@@ -240,6 +243,7 @@ Il n'y a aucune statistique, même anonyme.
 | Coupure pendant l'envoi | Le fichier incomplet est jeté, puis renvoyé |
 | Même fichier envoyé deux fois | Même identifiant et même empreinte : le serveur répond « déjà reçu » |
 | Fichier corrompu | Refus avec un message clair ; l'app le signale et continue |
+| Fichier effacé à la main sur le serveur | Redemandé si un autre appareil importe la carte |
 | RAW non reconnu | Conservé et marqué « aperçu impossible », jamais perdu |
 | Disque presque plein | Les envois sont refusés avant de saturer le disque |
 | Tâche exécutée deux fois | Même résultat ; une seule tâche par photo et par type |

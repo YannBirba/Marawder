@@ -29,6 +29,13 @@ void main(List<String> args) async {
       // Android does not ship the C++ runtime with the system.
       cppLinkStdLib: os == OS.android ? 'c++_static' : null,
     ).run(input: input, output: output);
+
+    await CBuilder.library(
+      name: 'mw_jpeg',
+      assetName: 'src/jpeg.dart',
+      sources: ['src/mw_jpeg.c'],
+      libraries: [if (os == OS.linux || os == OS.android) 'm'],
+    ).run(input: input, output: output);
   });
 }
 

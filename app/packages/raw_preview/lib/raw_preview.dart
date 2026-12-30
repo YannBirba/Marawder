@@ -11,6 +11,8 @@ import 'package:ffi/ffi.dart';
 
 import 'src/bindings.dart' as native;
 
+export 'src/jpeg.dart' show encodeJpeg;
+
 /// Below this long edge, a preview is too small to sort full screen.
 const defaultMinLongEdge = 1600;
 

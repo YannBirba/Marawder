@@ -66,7 +66,7 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Envoi | Une requête par fichier, sans découpage |
 | Bibliothèque externe | Lecture seule par défaut |
 | Conteneur Vision | En Python, optionnel |
-| Seuils des fonctions lourdes | Retouche 20 s, visages 2 s, yeux 1 s : hypothèses à mesurer |
+| Seuils des fonctions lourdes | Retouche 20 s, visages 2 s, yeux 1 s : pas encore mesurés sur un petit serveur |
 | Mode d'envoi par défaut | Tout envoyer |
 | Avancer automatiquement | Après garder ou rejeter, pas après étoiles ou couleur |
 | Pause qui ouvre une nouvelle séance | 3 heures, réglable |
@@ -75,7 +75,13 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Page « Mon compte » | Ouverte à chaque utilisateur, séparée de l'administration |
 | Sauvegardes de la base conservées | Les 14 dernières |
 | Licence de LibRaw | CDDL 1.0, parmi les deux proposées |
-| Réduction des aperçus dans l'app | Une bibliothèque JPEG comme libjpeg-turbo |
+| Aperçus dans l'app | Décodés par Flutter, écrits avec stb_image_write, au lieu de compiler libjpeg-turbo |
+| Rafales | Un identifiant commun aux photos plutôt qu'une table : il n'y avait rien d'autre à enregistrer |
+| Envoi | Fait par l'app elle-même avec un service Android au premier plan, au lieu de background_downloader |
+| QR codes | Lus par ZXing, sans service Google |
+| Renommer une séance | Le dossier du serveur garde son premier nom, pour que les autres logiciels ne perdent pas les fichiers |
+| Version d'Android la plus ancienne | Android 10 |
+| JPEG exporté | Luminosité calée sur l'aperçu du boîtier |
 | Fond de l'écran de tri | Encre sombre et unie autour de la photo, parchemin ailleurs |
 
 ## Risques
@@ -87,14 +93,14 @@ Ces choix sont inscrits dans le plan, mais viennent de la rédaction et non d'un
 | Carte plus grosse que l'espace libre du téléphone | Copie préalable impossible | Mode direct, carte branchée |
 | LibRaw à compiler pour chaque plateforme | Pas de tri avant envoi, serveur plus sollicité | Premier prototype de l'étape 0. Repli : aperçus extraits par le serveur |
 | Photos rejetées restées sur la carte seulement | Perte si la carte est formatée | Tout envoyer par défaut, compte affiché et avertissement |
-| Rendu final différent du rendu dans l'app | Mauvaise surprise au partage | JPEG final montré avant partage |
+| Rendu final différent du rendu dans l'app | Mauvaise surprise au partage | Même calcul des deux côtés, luminosité calée, et avertissement sur l'écran de retouche |
 | Minimum de 2 cœurs et 2 Go trop optimiste | Serveur lent ou saturé | Mesures à l'étape 0 avant toute annonce |
 | Pas de matériel Apple pendant la V1 | Mauvaises surprises lors du passage à iOS et macOS | Éviter le code propre à une plateforme, compiler tôt pour Apple |
 | NEF « haute efficacité » non décodés | Pas de retouche pour certains Nikon récents | À vérifier à l'étape 0 ; tri possible avec l'aperçu |
 | Le décor distrait des photos | Teintes mal jugées, tri ralenti | Zone neutre autour de la photo, aucune animation entre deux photos, essai dans la maquette |
 | HEIC illisible sur certaines plateformes | Photos d'iPhone absentes sur certains ordinateurs | À vérifier à l'étape 0 ; le serveur peut convertir l'aperçu |
 | Écran de tri trop chargé | Le tri n'est plus « super facile » | Maquette à essayer sur téléphone avant l'étape 1 |
-| Aucun bon modèle « yeux fermés » libre | Fonction absente | Entraîner un petit modèle ou reporter |
+| Modèle « yeux fermés » vérifié sur très peu de visages | Suggestions fausses | Mesurer sur des photos annotées ; désactivable |
 | XMP lus différemment selon les logiciels | Tri perdu à l'export | Tests réels et réglage par logiciel |
 | Boîtier trop récent pour LibRaw | Pas d'aperçu | Fichier conservé, mise à jour de LibRaw |
 | Limite de taille d'un proxy ou d'un tunnel | Gros RAW refusés | Limites courantes à vérifier et à documenter |

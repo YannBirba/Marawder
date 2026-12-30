@@ -1,0 +1,318 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/i18n.dart';
+import '../core/shoots.dart';
+import '../core/source.dart';
+import 'app.dart';
+import 'shoot.dart';
+import 'theme.dart';
+import 'widgets.dart';
+
+Future<void> startImport(BuildContext context) async {
+  final app = App.read(context);
+  final navigator = Navigator.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final folder = await pickFolder();
+    if (folder == null) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(tr('Reading the card')),
+        duration: const Duration(minutes: 5),
+      ),
+    );
+    final files = await listFolder(folder);
+    final fresh = <SourceFile>[];
+    for (final f in files) {
+      final key = sourceKey(f);
+      app.store.isKnown(key) ? app.store.relink(key, f.uri) : fresh.add(f);
+    }
+    app.engine.wake();
+    messenger.clearSnackBars();
+    if (fresh.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            files.isEmpty
+                ? tr('No photo in this folder.')
+                : tr('Every photo here is already imported.'),
+          ),
+        ),
+      );
+      return;
+    }
+    await navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ImportScreen(
+          proposeShoots(pairFiles(fresh), Duration(hours: app.pauseHours)),
+          known: files.length - fresh.length,
+        ),
+      ),
+    );
+  } catch (_) {
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(content: Text(tr('This folder cannot be read.'))),
+      );
+  }
+}
+
+class ImportScreen extends StatefulWidget {
+  const ImportScreen(this.shoots, {super.key, this.known = 0});
+
+  final List<ProposedShoot> shoots;
+  final int known;
+
+  @override
+  State<ImportScreen> createState() => _ImportScreenState();
+}
+
+class _ImportScreenState extends State<ImportScreen> {
+  late final _shoots = widget.shoots;
+  final _names = <ProposedShoot, TextEditingController>{};
+  bool _keptOnly = false, _copyFirst = false;
+
+  TextEditingController _name(ProposedShoot s) => _names[s] ??=
+      TextEditingController(text: s.name.isEmpty ? _defaultName(s) : s.name);
+
+  /// Two shoots of the same day are told apart by their time.
+  String _defaultName(ProposedShoot s) {
+    final day = shortDay(s.start);
+    return _shoots.where((o) => shortDay(o.start) == day).length > 1
+        ? '$day, ${hour(s.start)}'
+        : tr('Shoot of {day}', {'day': day});
+  }
+
+  void _merge(int i) => setState(() {
+    _shoots[i - 1].photos.addAll(_shoots[i].photos);
+    _names.remove(_shoots.removeAt(i))?.dispose();
+  });
+
+  Future<void> _split(int i) async {
+    final shoot = _shoots[i];
+    final at = await showDialog<int>(
+      context: context,
+      builder: (_) => _SplitDialog(shoot),
+    );
+    if (at == null) return;
+    setState(() {
+      final rest = shoot.photos.sublist(at);
+      shoot.photos = shoot.photos.sublist(0, at);
+      _shoots.insert(i + 1, ProposedShoot(rest));
+    });
+  }
+
+  void _import() {
+    final app = App.read(context);
+    final chosen = _shoots.where((s) => s.selected).toList();
+    String? first;
+    for (final s in chosen) {
+      final name = _name(s).text.trim();
+      final id = app.store.addShoot(
+        app.library!.id,
+        name.isEmpty ? _defaultName(s) : name,
+        s.start,
+        _keptOnly,
+        [for (final p in s.photos) p.toNew()],
+        copyFirst: _copyFirst,
+      );
+      first ??= id;
+    }
+    app.engine.wake();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute<void>(builder: (_) => ShootScreen(first!)),
+    );
+  }
+
+  @override
+  void dispose() {
+    for (final c in _names.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final chosen = _shoots.where((s) => s.selected).toList();
+    final photos = chosen.fold(0, (n, s) => n + s.photos.length);
+    final size = chosen.fold(0, (n, s) => n + s.bytes);
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Import'))),
+      body: Column720(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          children: [
+            Text(
+              tr('{n} shoots found, split wherever you paused for a while.', {
+                'n': _shoots.length,
+              }),
+              style: text.titleMedium,
+            ),
+            if (widget.known > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  tr('{n} files already imported are left out.', {
+                    'n': widget.known,
+                  }),
+                  style: text.bodyMedium?.copyWith(color: Hue.soft),
+                ),
+              ),
+            const SizedBox(height: 16),
+            for (final (i, s) in _shoots.indexed) _shoot(i, s, text),
+            const SizedBox(height: 12),
+            Text(tr('Which originals to send?'), style: text.titleLarge),
+            RadioGroup<bool>(
+              groupValue: _keptOnly,
+              onChanged: (v) => setState(() => _keptOnly = v!),
+              child: Column(
+                children: [
+                  RadioListTile(
+                    value: false,
+                    title: Text(tr('All of them')),
+                    subtitle: Text(
+                      tr('The safest: rejected photos are saved too.'),
+                    ),
+                  ),
+                  RadioListTile(
+                    value: true,
+                    title: Text(tr('Kept photos only')),
+                    subtitle: Text(
+                      tr('The others will exist only on the card.'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SwitchListTile(
+              value: _copyFirst,
+              onChanged: (v) => setState(() => _copyFirst = v),
+              title: Text(tr('Copy to this device first')),
+              subtitle: Text(
+                tr('To unplug the card sooner. Needs {size} of free space.', {
+                  'size': bytes(size),
+                }),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column720(
+            width: 420,
+            asBar: true,
+            child: SizedBox(
+              height: 52,
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: photos == 0 ? null : _import,
+                child: Text(
+                  tr('Import {n} photos and start sorting', {'n': photos}),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _shoot(int i, ProposedShoot s, TextTheme text) => Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.fromLTRB(4, 8, 12, 4),
+    color: Hue.sheet,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Checkbox(
+          value: s.selected,
+          semanticLabel: _name(s).text,
+          onChanged: (v) => setState(() => s.selected = v!),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _name(s),
+                enabled: s.selected,
+                style: text.titleLarge,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  counterText: '',
+                  isDense: true,
+                  filled: false,
+                  border: const UnderlineInputBorder(),
+                  hintText: tr('Name of the shoot'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${shortDay(s.start)}, ${hour(s.start)} – ${hour(s.end)} · '
+                '${tr('{n} photos', {'n': s.photos.length})} · ${bytes(s.bytes)}',
+              ),
+              Wrap(
+                children: [
+                  if (i > 0)
+                    TextButton(
+                      onPressed: () => _merge(i),
+                      child: Text(tr('Merge with the previous one')),
+                    ),
+                  if (s.photos.length > 1)
+                    TextButton(
+                      onPressed: () => _split(i),
+                      child: Text(tr('Split')),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Proposes the longest pauses first: that is where people want to cut.
+class _SplitDialog extends StatelessWidget {
+  const _SplitDialog(this.shoot);
+
+  final ProposedShoot shoot;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = shoot.photos;
+    final cuts = [for (var i = 1; i < p.length; i++) i]
+      ..sort(
+        (a, b) => p[b].time
+            .difference(p[b - 1].time)
+            .compareTo(p[a].time.difference(p[a - 1].time)),
+      );
+    final best = cuts.take(8).toList()..sort();
+    return SimpleDialog(
+      title: Text(tr('Where does the new shoot start?')),
+      children: [
+        for (final i in best)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, i),
+            child: Text(
+              tr(
+                'At {time}, after a pause of {minutes} min ({n} photos before)',
+                {
+                  'time': hour(p[i].time),
+                  'minutes': p[i].time.difference(p[i - 1].time).inMinutes,
+                  'n': i,
+                },
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
