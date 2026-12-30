@@ -610,8 +610,12 @@ class _SealPainter extends CustomPainter {
         ),
         shade(r * 0.1, alpha: 0.4, color: Colors.black),
       )
-      ..drawPath(
-        wax,
+      // The gradient goes on a circle: three colors on the uneven edge crash the
+      // renderer of the Android emulator.
+      ..drawPath(wax, Paint()..color = Color.lerp(color, dark, 0.45)!)
+      ..drawCircle(
+        at,
+        r * 0.88,
         Paint()
           ..shader = ui.Gradient.radial(
             at.translate(-r * 0.35, -r * 0.45),
