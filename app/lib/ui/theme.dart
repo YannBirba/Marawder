@@ -140,19 +140,23 @@ ThemeData _theme(ColorScheme colors) {
         borderRadius: BorderRadius.all(Radius.circular(4)),
       ),
     ),
+    // No elevation on hand-cut shapes: see [shade].
     dialogTheme: DialogThemeData(
+      elevation: 0,
       backgroundColor: colors.surfaceContainer,
       shape: shape,
       titleTextStyle: fell(t.headlineSmall),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
+      elevation: 0,
       backgroundColor: Hue.ink,
       contentTextStyle: t.bodyLarge?.copyWith(color: Hue.sheet),
       shape: shape,
       width: 370,
     ),
     bottomSheetTheme: BottomSheetThemeData(
+      elevation: 0,
       backgroundColor: colors.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),

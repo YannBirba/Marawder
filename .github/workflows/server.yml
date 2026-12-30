@@ -127,9 +127,8 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
-          # The default software renderer, SwiftShader for GLES, crashes the emulator itself
-          # (SIGSEGV in its RenderThread) on some blurred shadows. Its output is kept for android.sh.
-          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim > /tmp/shots/emulator.txt 2>&1
+          # The last words of an emulator that dies: see android.sh.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > /tmp/shots/emulator.txt 2>&1
           working-directory: app
           script: ../.github/scripts/android.sh /tmp/shots
       - if: failure()

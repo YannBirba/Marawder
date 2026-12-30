@@ -546,11 +546,9 @@ class _Ribbon extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final all = Offset.zero & size;
     canvas
-      ..drawRect(
-        all.shift(const Offset(0, 1.5)),
-        Paint()
-          ..color = const Color(0x73301806)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+      ..drawRRect(
+        RRect.fromRectXY(all.shift(const Offset(0, 1.5)), 1, 1),
+        shade(1.6, alpha: 0.45),
       )
       ..drawRect(
         all,

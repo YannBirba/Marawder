@@ -209,24 +209,31 @@ class _PaperPainter extends CustomPainter {
     final w = size.width, h = size.height;
     final deep = math.min(h * 0.09, 13.0) * lift;
     if (lift > 0) {
-      canvas
-        // The corners at the bottom curl up, their shadow falls further.
-        ..drawPath(
-          Path()
-            ..moveTo(w * 0.04, h * 0.5)
-            ..lineTo(w * 0.97, h * 0.5)
-            ..lineTo(w * 1.01, h + deep)
-            ..quadraticBezierTo(w * 0.5, h - deep * 0.5, w * 0.01, h + deep),
-          Paint()
-            ..color = Color.fromRGBO(48, 24, 6, 0.5 * lift.clamp(0, 1))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 + deep * 0.55),
-        )
-        ..drawRect(
-          Rect.fromLTWH(0, 1, w, h),
-          Paint()
-            ..color = const Color(0x4D301806)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
-        );
+      // The corners at the bottom curl up, their shadow falls further.
+      for (final side in const [-1, 1]) {
+        canvas
+          ..save()
+          ..translate(side < 0 ? 0 : w, h)
+          ..rotate(side * 0.055)
+          ..drawRRect(
+            RRect.fromRectXY(
+              Rect.fromLTRB(
+                side < 0 ? w * 0.03 : -w * 0.52,
+                -h * 0.4,
+                side < 0 ? w * 0.52 : -w * 0.03,
+                deep * 0.55,
+              ),
+              3,
+              3,
+            ),
+            shade(1.5 + deep * 0.4, alpha: 0.42 * lift.clamp(0, 1)),
+          )
+          ..restore();
+      }
+      canvas.drawRRect(
+        RRect.fromRectXY(Rect.fromLTWH(0, 1, w, h), 1, 1),
+        shade(1.6, alpha: 0.3),
+      );
     }
     // The edge was torn along a ruler, never quite straight.
     final r = math.Random(seed);
@@ -328,12 +335,19 @@ class _MountPainter extends CustomPainter {
         ..lineTo(x - dx * 2.5, y + dy * s)
         ..close();
       canvas
-        ..drawPath(
-          corner.shift(const Offset(0, 1.5)),
-          Paint()
-            ..color = const Color(0x66301806)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+        ..save()
+        ..translate(x + dx * s / 2, y + dy * s / 2 + 1)
+        ..rotate(-dx * dy * math.pi / 4)
+        // Along the open side of the corner.
+        ..drawRRect(
+          RRect.fromRectXY(
+            Rect.fromCenter(center: Offset.zero, width: s * 1.2, height: 3.5),
+            1.7,
+            1.7,
+          ),
+          shade(1.8, alpha: 0.6),
         )
+        ..restore()
         ..drawPath(
           corner,
           Paint()
@@ -357,11 +371,13 @@ class _MountPainter extends CustomPainter {
   void _tack(Canvas canvas, Offset at) {
     const brass = Color(0xFFC79A3E);
     canvas
-      ..drawOval(
-        Rect.fromCenter(center: at.translate(5, 9), width: 19, height: 13),
-        Paint()
-          ..color = const Color(0x80301806)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      ..drawRRect(
+        RRect.fromRectXY(
+          Rect.fromCenter(center: at.translate(5, 9), width: 19, height: 14),
+          7,
+          7,
+        ),
+        shade(3, alpha: 0.5),
       )
       ..drawCircle(
         at,
@@ -401,11 +417,13 @@ class _MountPainter extends CustomPainter {
       strip.lineTo(-w / 2 - (i.isOdd ? 2.4 : 0), -h / 2 + h * i / 6);
     }
     canvas
-      ..drawPath(
-        strip.shift(const Offset(0, 1.2)),
-        Paint()
-          ..color = const Color(0x40301806)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+      ..drawRRect(
+        RRect.fromRectXY(
+          Rect.fromCenter(center: const Offset(0, 1.2), width: w, height: h),
+          1,
+          1,
+        ),
+        shade(1.2, alpha: 0.25),
       )
       ..drawPath(
         strip,
@@ -446,8 +464,11 @@ class _MountPainter extends CustomPainter {
     canvas
       ..drawPath(
         wire.shift(const Offset(1.6, 2.2)),
-        nib(2.4, color: const Color(0xFF301806), alpha: 0.45)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
+        nib(3.6, color: const Color(0xFF301806), alpha: 0.16),
+      )
+      ..drawPath(
+        wire.shift(const Offset(1.4, 1.9)),
+        nib(2.2, color: const Color(0xFF301806), alpha: 0.24),
       )
       ..drawPath(wire, nib(2.5, color: Color.lerp(ink, Colors.black, 0.35)!))
       ..drawPath(

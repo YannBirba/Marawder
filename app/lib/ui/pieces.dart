@@ -39,16 +39,18 @@ class SealButton extends StatelessWidget {
               top: 6,
               bottom: 6,
               child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: Hue.ink,
-                  shape: HandCut(),
-                  shadows: [
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(9)),
+                  boxShadow: [
                     BoxShadow(
                       color: Color(0x59301A08),
                       blurRadius: 10,
                       offset: Offset(0, 5),
                     ),
                   ],
+                ),
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(color: Hue.ink, shape: HandCut()),
                 ),
               ),
             ),

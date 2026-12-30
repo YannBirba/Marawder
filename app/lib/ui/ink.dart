@@ -167,6 +167,17 @@ Paint nib(double width, {double alpha = 1, Color color = Hue.ink}) => Paint()
   ..strokeJoin = StrokeJoin.round
   ..color = color.withValues(alpha: alpha);
 
+/// A soft shadow. Only for rounded rectangles, whose blur is computed directly:
+/// any other shape is drawn aside then blurred, which is slow in a grid of
+/// photos and crashes the software renderers of the Android emulator.
+Paint shade(
+  double blur, {
+  double alpha = 1,
+  Color color = const Color(0xFF301806),
+}) => Paint()
+  ..color = color.withValues(alpha: alpha)
+  ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
+
 /// Draws the first [part] of a path, as a pen would.
 void trace(Canvas canvas, Path path, double part, Paint paint) {
   if (part >= 1) return canvas.drawPath(path, paint);
@@ -586,11 +597,12 @@ class _SealPainter extends CustomPainter {
     final light = Color.lerp(color, Colors.white, 0.28)!;
     final dark = Color.lerp(color, Colors.black, 0.45)!;
     canvas
-      ..drawPath(
-        wax.shift(Offset(0, r * 0.07)),
-        Paint()
-          ..color = const Color(0x66000000)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.1),
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCircle(center: at.translate(0, r * 0.07), radius: r * 0.94),
+          Radius.circular(r * 0.94),
+        ),
+        shade(r * 0.1, alpha: 0.4, color: Colors.black),
       )
       ..drawPath(
         wax,
