@@ -6,3 +6,5 @@ analyzer:
     - android/**
     - windows/**
     - linux/**
+    # Has its own dependencies and is analyzed from its own folder.
+    - packages/**
